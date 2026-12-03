@@ -29,6 +29,8 @@ public class RTFFabric implements ModInitializer, DataGeneratorEntrypoint {
 		// the altitude cooling scale: the default set from the overworld's preset before its spawn chunks, the player's
 		// dimension's sent on join and on every change of dimension (raccoonman.reterraforged.world.worldgen.AltitudeCooling)
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(raccoonman.reterraforged.network.AltitudeCoolingPayload.TYPE, raccoonman.reterraforged.network.AltitudeCoolingPayload.STREAM_CODEC);
+		// a chunk's river current (raccoonman.reterraforged.world.current.RiverCurrentServer)
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(raccoonman.reterraforged.network.RiverCurrentPayload.TYPE, raccoonman.reterraforged.network.RiverCurrentPayload.STREAM_CODEC);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents.LOAD.register((server, level) -> {
 			if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
 				raccoonman.reterraforged.world.worldgen.AltitudeCooling.set(raccoonman.reterraforged.world.worldgen.AltitudeCooling.of(level));

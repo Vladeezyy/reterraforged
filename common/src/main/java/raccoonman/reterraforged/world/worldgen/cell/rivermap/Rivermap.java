@@ -37,6 +37,14 @@ public class Rivermap implements ExpiringEntry {
         }
     }
     
+    public Network[] networks() {
+        return this.networks;
+    }
+
+    public Domain riverWarp() {
+        return this.riverWarp;
+    }
+
     @Override
     public long getTimestamp() {
         return this.timestamp;
