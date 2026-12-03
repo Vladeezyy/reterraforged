@@ -65,6 +65,7 @@ public class RTFCommon {
 		raccoonman.reterraforged.config.WorldTileSize.clear();
 		OverworldRegistries.clear();
 		WorldInfo.onServerStopped();
+		raccoonman.reterraforged.world.current.RiverCurrentServer.clear();
 	}
 
 	// the commands of a normal game; the self tests' "rtf" is registered apart (RTFSelfTest, only with -Drtf.selftest=true)

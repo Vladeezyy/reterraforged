@@ -28,6 +28,8 @@
 		"MixinClimateSampler",
 		"MixinBiome",
 		"cooling.MixinServerLevel",
+		"current.MixinFlowingFluid",
+		"current.MixinPlayerChunkSender",
 		"cooling.MixinLevel",
 		"cooling.MixinChunkGenerator",
 		"cooling.MixinNoiseBasedChunkGenerator",
