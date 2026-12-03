@@ -11,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 
 // the Game tab of the create world screen: ReTerraForged or vanilla generation, and the settings button
-@Mixin(targets = "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen$GameTab")
+// priority above the default 1000: the callback runs after those of other mods, so our rows go under the widgets
+// they add to the tab (Road Weaver puts its button at a fixed row right after the vanilla ones, and ours covered it)
+@Mixin(targets = "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen$GameTab", priority = 2000)
 abstract class MixinCreateWorldGameTab extends GridLayoutTab {
 
 	private MixinCreateWorldGameTab(Component title) {
