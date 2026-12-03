@@ -12,6 +12,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.network.AltitudeCoolingPayload;
+import raccoonman.reterraforged.network.RiverCurrentPayload;
 import raccoonman.reterraforged.server.WorldInfo;
 import raccoonman.reterraforged.world.worldgen.AltitudeCooling;
 
@@ -24,7 +25,9 @@ final class RTFNeoForgeNetwork {
 	static void register(IEventBus modEventBus) {
 		// optional: players without the mod (or an older one) can still join
 		modEventBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").optional()
-			.playToClient(AltitudeCoolingPayload.TYPE, AltitudeCoolingPayload.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> AltitudeCooling.setClient(payload.scale()))));
+			.playToClient(AltitudeCoolingPayload.TYPE, AltitudeCoolingPayload.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> AltitudeCooling.setClient(payload.scale())))
+			// a chunk's river current (raccoonman.reterraforged.world.current.RiverCurrentServer)
+			.playToClient(RiverCurrentPayload.TYPE, RiverCurrentPayload.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> raccoonman.reterraforged.client.RiverCurrentReceiver.receive(payload))));
 		// before the spawn chunks are generated (their snow and ice depend on it)
 		NeoForge.EVENT_BUS.addListener((LevelEvent.Load event) -> {
 			if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {

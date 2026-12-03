@@ -32,6 +32,8 @@
 # #38); ISLANDS_REF=<file> says what differs from that run (tools/compareislands.py). With SKIP_SELFTEST=1 SKIP_STRUCTURES=1 about 1 minute.
 # COASTS=1 what the shores are ("rtf coasts", #38, #40): coast biomes, beaches on steep shores, stony shores, sand on slopes in real
 # chunks at the steepest shores; in the vanilla export world too, the reference (run/coasts-<loader>-<rtf|vanilla>.txt).
+# STREAMSFLOW=1 the water of the rivers flows downstream ("rtf streamsflow", #47; MODS=streams-reflowing, or riverCurrent=on in
+# run/server-<loader>/config/reterraforged/rivers.conf): run/streamsflow-<loader>.txt.
 # TILECACHE=1 biomes, surface heights and the structure rule asked before and after the tile is cached must agree.
 # SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # SNOWGRID="<biome> ..." snow layers on chunk edges against inside where each biome is (run/snowgrid-<loader>/, #28).
@@ -85,7 +87,8 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1; ARGS_FILE=win_args.txt ;; *) 
 # Git Bash has no pgrep and pkill (FAULT, VEGETATION and LOCATE ask whether the server still runs: without them "ended" came out
 # as a PASS after 1 s): the same through PowerShell, java processes by a part of their command line
 if [ -n "$WIN" ] && ! command -v pgrep > /dev/null 2>&1; then
-    winjava() { PAT="$1" powershell -NoProfile -Command '$p=$env:PAT; Get-CimInstance Win32_Process | Where-Object { $_.Name -like "java*" -and $_.CommandLine -and $_.CommandLine.Contains($p) } | ForEach-Object { $_.ProcessId }' | tr -d ''; }
+    winjava() { PAT="$1" powershell -NoProfile -Command '$p=$env:PAT; Get-CimInstance Win32_Process | Where-Object { $_.Name -like "java*" -and $_.CommandLine -and $_.CommandLine.Contains($p) } | ForEach-Object { $_.ProcessId }' | tr -d '
+'; }
     pgrep() { [ "$1" = "-f" ] && shift; local pids; pids=$(winjava "$1"); [ -n "$pids" ] && echo "$pids"; }
     pkill() { while [ "${1#-}" != "$1" ]; do shift; done; local p; for p in $(winjava "$1"); do taskkill //F //PID "$p" > /dev/null 2>&1; done; }
 fi
@@ -188,7 +191,8 @@ for loader in $LOADERS; do
     cp "$jar" "$dir/mods/"
     bash tools/extramods.sh $loader "$dir/mods" $MODS || { FAILS=$((FAILS+1)); continue; }
     echo "eula=true" > "$dir/eula.txt"
-    props="online-mode=false\nserver-port=$PORT\nlevel-seed=${SEED:-20261013}\nspawn-protection=0\nmax-players=5\nmax-tick-time=${MAX_TICK_TIME:--1}\nwhite-list=false\n"
+    # pause-when-empty-seconds (1.21.2+, 60 by default): a server with no one on it stops ticking, entities too
+    props="online-mode=false\nserver-port=$PORT\nlevel-seed=${SEED:-20261013}\nspawn-protection=0\nmax-players=5\nmax-tick-time=${MAX_TICK_TIME:--1}\nwhite-list=false\npause-when-empty-seconds=0\n"
 
     # pass 1: export the preset datapack
     rm -rf "$dir/world-export" "$dir/reterraforged-preset.zip"
@@ -364,6 +368,15 @@ for loader in $LOADERS; do
         grep -o 'RTF islands\] [0-9F].*' "$dir/console.log" | tail -1 | cut -c1-1200 | sed 's/^/  /'
         cp "$dir/rtf-islands.txt" "run/islands-$loader.txt" 2>/dev/null; cp "$dir/rtf-islands.png" "run/islands-$loader.png" 2>/dev/null
         [ -z "$ISLANDS_REF" ] || echo "  islands against $ISLANDS_REF: $($PY tools/compareislands.py "$ISLANDS_REF" "run/islands-$loader.txt")"
+    fi
+    # STREAMSFLOW=1: the rivers' water flows the way they run ("rtf streamsflow", #47, with MODS=streams-reflowing), the
+    # table copied to run/streamsflow-<loader>.txt
+    if [ -n "$STREAMSFLOW" ]; then
+        rm -f "$dir/rtf-streamsflow.txt" "run/streamsflow-$loader.txt"
+        echo "rtf streamsflow" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF streamsflow\] [0-9F]' 1800
+        grep -o 'RTF streamsflow\] [0-9F].*' "$dir/console.log" | tail -1 | cut -c1-1200 | sed 's/^/  /'
+        cp "$dir/rtf-streamsflow.txt" "run/streamsflow-$loader.txt" 2>/dev/null
     fi
     # COASTS=1: the shores ("rtf coasts", #38, #40), the table copied to run/coasts-<loader>-rtf.txt
     if [ -n "$COASTS" ]; then
