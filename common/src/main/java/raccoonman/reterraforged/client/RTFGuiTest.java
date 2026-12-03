@@ -150,6 +150,7 @@ public final class RTFGuiTest {
 			}
 			case 1 -> {
 				if (!createWorldReady(mc)) return;
+				if (round == 0) checkGameTab(mc);
 				// the World tab of the create world screen, then its Customize button (opens the preset screen)
 				if (!click(mc, (w) -> hasKey(w, "createWorld.tab.world.title"), 0.5)) fail("no World tab");
 				next(10);
@@ -476,6 +477,26 @@ public final class RTFGuiTest {
 		log("{} screenshots, {}", shot, FAILURES.isEmpty() ? "all checks passed" : FAILURES.size() + " failed: " + FAILURES);
 		log("done");
 		mc.stop();
+	}
+
+	// the Game tab the create world screen opens on: no widget on top of another (other mods add theirs to the tab too,
+	// Road Weaver's button was under ours)
+	private static void checkGameTab(Minecraft mc) {
+		shoot(mc, "gui-game-tab");
+		List<AbstractWidget> widgets = new ArrayList<>();
+		for (GuiEventListener child : mc.screen.children()) {
+			if (child instanceof AbstractWidget widget && widget.visible) widgets.add(widget);
+		}
+		for (int i = 0; i < widgets.size(); i++) {
+			for (int j = i + 1; j < widgets.size(); j++) {
+				AbstractWidget a = widgets.get(i), b = widgets.get(j);
+				if (a.getX() < b.getRight() && b.getX() < a.getRight() && a.getY() < b.getBottom() && b.getY() < a.getBottom()) {
+					fail("Game tab: \"" + a.getMessage().getString() + "\" overlaps \"" + b.getMessage().getString() + "\"");
+				}
+			}
+		}
+		log("Game tab: {} widgets", widgets.size());
+		for (AbstractWidget widget : widgets) log("  {} at y {}", widget.getMessage().getString(), widget.getY());
 	}
 
 	private static void next(int ticks) {
