@@ -129,6 +129,11 @@ public class RiverCarver implements Comparable<RiverCarver> {
         return this.config.createFork(bedHeight, bedWidth, bankWidth, levels);
     }
     
+    // how far (squared, in the river's warped space) its banks reach from its line at t (the river's current, RiverCurrent)
+    public float bankWidth2(float t) {
+        return this.getScaledSize(t, this.banksWidth);
+    }
+
     private float getDistance2(float x, float y, float t) {
         if (t <= 0.0F) {
             return Line.distSq(x, y, this.river.x1, this.river.z1);
@@ -175,7 +180,8 @@ public class RiverCarver implements Comparable<RiverCarver> {
         }
     }
     
-    private static float getMouthModifier(Cell cell) {
+    // below 1 towards the coast: the banks widen into an estuary (also the river's current, RiverCurrent)
+    public static float getMouthModifier(Cell cell) {
         float modifier = NoiseUtil.map(cell.continentEdge, 0.0F, 0.5F, 0.5F);
         modifier *= modifier;
         return modifier;
