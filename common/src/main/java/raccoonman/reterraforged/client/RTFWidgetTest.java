@@ -82,6 +82,10 @@ public final class RTFWidgetTest {
 				if (mc.screen instanceof TitleScreen title) {
 					CreateWorldScreen.openFresh(mc, () -> mc.setScreen(title));
 					next(60);
+				} else if (mc.screen != null && mc.screen.getClass().getSimpleName().equals("LoadingErrorScreen")) {
+					// NeoForge: mods with loading warnings (the deprecated logoFile of other mods, 26.2+) show a screen that waits
+					// for "Proceed": the test waited for the title screen until the watchdog stopped it
+					mc.setScreen(new TitleScreen());
 				}
 			}
 			case 1 -> {
