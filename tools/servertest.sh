@@ -46,6 +46,7 @@
 # VANILLA_CLIENT=1 a client without any mod joins the world first (tools/vanillaclient.sh, macOS).
 # EXTRA_JVM="..." more JVM arguments for the server.
 # MOD_JAR=<jar> (one loader) runs that jar instead of the newest build (a release's: the reference of FINGERPRINT_REF).
+# NEOFORGE=<version> the NeoForge server's (default: gradle.properties' neoforge_version), e.g. for a mod that needs a newer one.
 # FABRIC_LOADER=<version> FABRIC_API=<version> the Fabric server's (default: gradle.properties' fabric_*_test_version).
 # LEGACY_FABRIC_API=<version> the Fabric API the old release of LEGACY runs on (default: gradle.properties'
 # fabric_api_legacy_test_version, else FABRIC_API): a newer Fabric API can break an old release (#44: 0.0.32 on 26.3 with
@@ -58,7 +59,7 @@ LOADERS=${*:-"neoforge fabric"}
 prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '
 '; }
 MC=$(prop minecraft_version)
-NEOFORGE=$(prop neoforge_version)
+NEOFORGE=${NEOFORGE:-$(prop neoforge_version)}
 # the Fabric server runs the newest loader and Fabric API (fabric_*_test_version: current C2ME and Regions Unexplored
 # need them), not the ones the mod is built against and requires (fabric_*_version: the minimum, CI checks it apart);
 # FABRIC_LOADER= / FABRIC_API= override both
