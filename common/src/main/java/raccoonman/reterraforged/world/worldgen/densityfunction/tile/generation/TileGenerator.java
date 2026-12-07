@@ -42,6 +42,11 @@ public class TileGenerator {
 		return this.tileSizeBlocks.arraySize();
 	}
 
+	// the chunks a tile is for, without its border
+	public long tileChunkArea() {
+		return (long) this.tileSizeChunks.size() * this.tileSizeChunks.size();
+	}
+
 	public Heightmap getHeightmap() {
 		return this.heightmap;
 	}
