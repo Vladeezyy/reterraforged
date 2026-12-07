@@ -99,6 +99,30 @@ class StampedLongMapTest {
 		assertEquals(3, map.size());
 	}
 
+	// the tile cache with its entries' times: the finished one used longest ago leaves, not the first put
+	@Test
+	void theEvictableUsedLongestAgoLeaves() {
+		java.util.Map<String, Long> used = new java.util.HashMap<>();
+		used.put("done1", 30L);
+		used.put("done2", 10L);
+		used.put("busy3", 0L);
+		used.put("done4", 20L);
+		used.put("done5", 40L);
+		StampedLongMap<String> map = StampedLongMap.bounded(4, (value) -> !value.startsWith("busy"), used::get);
+		map.computeIfAbsent(1L, (k) -> "done1");
+		map.computeIfAbsent(2L, (k) -> "done2");
+		map.computeIfAbsent(3L, (k) -> "busy3");
+		map.computeIfAbsent(4L, (k) -> "done4");
+		map.computeIfAbsent(5L, (k) -> "done5");
+		assertNull(map.get(2L));
+		assertNotNull(map.get(1L));
+		assertNotNull(map.get(3L));
+		assertEquals(4, map.size());
+		map.computeIfAbsent(6L, (k) -> "done6");
+		assertNull(map.get(4L));
+		assertNotNull(map.get(3L));
+	}
+
 	// none can leave: the limit still holds, the oldest goes
 	@Test
 	void aFullMapOfBusyEntriesStillKeepsItsSize() {
