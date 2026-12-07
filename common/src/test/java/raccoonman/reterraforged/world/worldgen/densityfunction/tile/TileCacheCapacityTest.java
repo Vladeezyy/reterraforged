@@ -14,24 +14,39 @@ class TileCacheCapacityTest {
 		return Size.blocks(tileSize, 4).arraySize();
 	}
 
-	@Test
-	void largeTilesKeepToAThirdOfTheHeap() {
-		long cells = cells(5);
-		int capacity = TileCache.capacity(cells, 4L * GB);
-		assertTrue(capacity * cells * 132L <= 4L * GB / 3L || capacity == 8, "capacity " + capacity);
-		assertTrue(capacity < 256, "capacity " + capacity);
+	private static long chunks(int tileSize) {
+		long side = 1L << tileSize;
+		return side * side;
+	}
+
+	private static int capacity(int tileSize, long maxMemory) {
+		return TileCache.capacity(cells(tileSize), chunks(tileSize), maxMemory);
 	}
 
 	@Test
-	void smallTilesOnALargeHeapStopAtTheLimit() {
-		assertEquals(256, TileCache.capacity(cells(1), 64L * GB));
+	void largeTilesKeepToAnEighthOfTheHeap() {
+		int capacity = capacity(5, 4L * GB);
+		assertTrue(capacity * cells(5) * 132L <= 4L * GB / 8L || capacity == 8, "capacity " + capacity);
+		assertTrue(capacity < 256, "capacity " + capacity);
+	}
+
+	// the default tile size: 128 tiles of 8 x 8 chunks on a heap large enough
+	@Test
+	void theDefaultTilesKeepTheirArea() {
+		assertEquals(128, capacity(3, 16L * GB));
+		assertEquals(32, capacity(4, 64L * GB));
+	}
+
+	@Test
+	void smallTilesStopAtTheLimit() {
+		assertEquals(256, capacity(1, 64L * GB));
 	}
 
 	// fewer than the threads waiting on tiles would make them again and again
 	@Test
 	void neverFewerThanAFewTiles() {
-		assertEquals(8, TileCache.capacity(cells(5), 256L * 1024L * 1024L));
-		assertEquals(256, TileCache.capacity(0L, GB));
+		assertEquals(8, capacity(5, 256L * 1024L * 1024L));
+		assertEquals(256, TileCache.capacity(0L, 0L, GB));
 	}
 
 	@Test

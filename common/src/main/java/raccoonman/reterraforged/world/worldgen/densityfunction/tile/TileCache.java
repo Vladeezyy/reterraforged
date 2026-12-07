@@ -20,6 +20,9 @@ import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
 public class TileCache implements TileFactory {
 	private static final int MAX_TILES = 256;
+	// the chunks of the tiles kept: 128 tiles of size 3, the area around the players (4 walking apart made no more tiles
+	// again than with 256). 256 such tiles were 1.25 GB of a 4 GB heap after a GC, reported as a memory leak
+	private static final long MAX_CHUNKS = 8192L;
 	// a Cell object and its place in the array
 	private static final long BYTES_PER_CELL = 132L;
 	// a finished tile is used a little longer by the next tile's chunks: it stays about 20 to 40 s after its last use
@@ -44,16 +47,19 @@ public class TileCache implements TileFactory {
 		this.tileSize = tileSize;
 		this.queue = queue;
 		// a tile still being generated does not leave for a new one: its next chunk would start it again
-		this.cache = CacheManager.createCache(capacity(generator.tileCells(), Runtime.getRuntime().maxMemory()), 60L, 20L, TimeUnit.SECONDS, (size) -> StampedLongMap.<CacheEntry<Entry>>bounded(size, CacheEntry::isDone));
+		// one used longest ago leaves (a finished tile counts as 40 s older, so those go first)
+		this.cache = CacheManager.createCache(capacity(generator.tileCells(), generator.tileChunkArea(), Runtime.getRuntime().maxMemory()), 60L, 20L, TimeUnit.SECONDS, (size) -> StampedLongMap.<CacheEntry<Entry>>bounded(size, CacheEntry::isDone, CacheEntry::getTimestamp));
 		this.generator = generator;
 		CACHES.add(this);
 	}
 
 
-	// at most a third of the heap: 256 tiles of size 5 would be 10 GB. The tiles are the same whenever they are made, so a
-	// smaller cache only makes some of them again
-	static int capacity(long cells, long maxMemory) {
-		return (int) Math.max(8L, Math.min(MAX_TILES, maxMemory / 3L / Math.max(1L, cells * BYTES_PER_CELL)));
+	// MAX_CHUNKS' area, and at most an eighth of the heap (each dimension on the preset has a cache): 256 tiles of size 5
+	// would be 10 GB. The tiles are the same whenever they are made, so a smaller cache only makes some of them again
+	static int capacity(long cells, long chunksPerTile, long maxMemory) {
+		long byArea = MAX_CHUNKS / Math.max(1L, chunksPerTile);
+		long byHeap = maxMemory / 8L / Math.max(1L, cells * BYTES_PER_CELL);
+		return (int) Math.max(8L, Math.min(MAX_TILES, Math.min(byArea, byHeap)));
 	}
 
 	/**
