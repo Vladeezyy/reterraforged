@@ -43,6 +43,7 @@ import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.NoiseFunction;
+import raccoonman.reterraforged.world.worldgen.densityfunction.RepeatedInput;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBClimateSampler;
@@ -124,6 +125,10 @@ class MixinRandomState {
 				if(function instanceof CellSampler.Marker marker) {
 					MixinRandomState.this.hasContext = true;
 					return new CellSampler(lookup, marker.field());
+				}
+				// the children are visited first: a range choice over the preset's terrain has met its cells by now
+				if(MixinRandomState.this.hasContext) {
+					function = RepeatedInput.cacheRepeatedInput(function);
 				}
 				return visitor.apply(function);
 			}
