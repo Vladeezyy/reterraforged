@@ -33,15 +33,15 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 | Minecraft | Release | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
 | 26.3 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 Every release has a NeoForge jar, a Fabric jar (Fabric API required) and a preset datapack for servers.
 New versions are released for 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3; 1.21.3 to 1.21.10 stay at 0.0.25.
@@ -654,6 +654,8 @@ made twice. Now none are: at 2 GB 53.1 chunks/s against 44.6 (heap peak 1615 MB 
 
 Since 0.0.36 the terrain cache holds at most 128 areas with the default settings and never more than an eighth of the game's memory, dropping the areas used longest ago first (about 0.85 GB instead of 1.25 GB with default settings in our test).
 
+Since 0.0.37 ReTerraForged's final density reads Minecraft's sloped cheese once per block instead of twice (on 26.3 Minecraft already does): pregeneration with Chunky is 2–5 % faster in our test (1.21.1), and the world is the same.
+
 **spark during the generation** (`spark tps`, the same runs). 16 threads ask for chunks at once, far more than any player flying with elytra does, so TPS drops for the time of the test in vanilla as well and is back to 20 right after it:
 
 | | TPS 5 s / 10 s / 1 min | Tick min / median / 95 % / max, ms | CPU (process) |
@@ -734,15 +736,15 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 | Minecraft | Релиз | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
 | 26.3 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 В каждом релизе — jar для NeoForge, jar для Fabric (нужен Fabric API) и датапак пресета для серверов.
 Новые версии выходят для 1.21.1, 1.21.11, 26.1.2, 26.2 и 26.3; 1.21.3–1.21.10 остаются на 0.0.25.
@@ -1350,6 +1352,8 @@ stress: 935 variants in 126 s: 935 ok, 0 failed, 0 hung; slowest world().contine
 5,7 мс, 95 % 49,4 и 58,9 мс).
 
 С 0.0.36 кэш рельефа держит не больше 128 областей при настройках по умолчанию и никогда не больше восьмой части памяти игры, сначала выбрасывая области, которыми дольше всего не пользовались (около 0,85 ГБ вместо 1,25 ГБ при настройках по умолчанию в нашем тесте).
+
+С 0.0.37 итоговая плотность ReTerraForged читает ванильный sloped cheese один раз на блок вместо двух (на 26.3 это уже делает сама игра): прегенерация Chunky в нашем тесте на 2–5 % быстрее (1.21.1), мир тот же.
 
 **spark во время генерации** (`spark tps`, те же прогоны). 16 потоков запрашивают чанки одновременно, гораздо больше, чем игрок на элитрах, поэтому TPS на время теста проседает и у ванили и сразу после него возвращается к 20:
 
