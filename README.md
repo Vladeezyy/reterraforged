@@ -4,6 +4,7 @@ TerraForged-style world generation for Minecraft **1.21.1 – 26.3** · **NeoFor
 ReTerraForged 0.0.6, fixed and ported.
 
 <p align="center">
+  <a href="https://www.curseforge.com/minecraft/mc-mods/reterraforged-from-the-ashes"><img src="docs/curseforge.png" alt="Available on CurseForge" height="56"></a>
   <a href="https://discord.gg/FPCQumm8kn"><img src="docs/discord.png" alt="Chat with us on Discord" height="56"></a>
   <a href="https://github.com/Vladeezyy/reterraforged/issues"><img src="docs/report-a-bug.png" alt="Report a bug" height="56"></a>
 </p>
