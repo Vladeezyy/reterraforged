@@ -221,6 +221,8 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SWAMP_MAX_HEIGHT), "A swamp biome more than this many blocks above the sea is replaced by the biome a rougher place there would have. Biome mods such as Terralith put their swamps on hills in ReTerraForged worlds. Off: no limit.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SWAMP_BASINS, "Swamp Basins");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SWAMP_BASINS), "This percent of the terrain regions with a wet, not cold climate become flat land just above the sea, one big swamp each: room for big swamp structures. Changes the terrain. Off: no such regions.");
+			this.add(RTFTranslationKeys.GUI_SLIDER_FORESTS, "Forests");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FORESTS), "This percent of the land with a temperate forest climate is forest (forest, birch forest, dark forest), the rest is plains. 25%: as in ReTerraForged 0.0.6, where three quarters of it were plains. Dark forests follow more slowly: a tenth of their climate at 25%, all of it at 100%. Other climates keep their biomes.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_BRANCH_SIZE_FROM_MAIN, "Branch Size From Main River");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_BRANCH_SIZE_FROM_MAIN), "On: branch rivers take the size of the river they branch from where they meet it, as in TerraForged; the branch river sliders above (except Fade) are not used. Off: branch rivers have the bed and bank sizes of these sliders.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_PLAIN_STONE_EROSION, "Plain Stone Erosion");

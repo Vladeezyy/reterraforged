@@ -12,6 +12,9 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 
 public class ClimateSettings {
 	public static final int MAX_LOWLAND_SWAMPS = 16, MAX_SWAMP_HEIGHT = 64;
+	// Forests as in ReTerraForged 0.0.6: a quarter of the temperate forest regions and a tenth of the temperate
+	// rainforest regions are forests, the others plains (BiomeType's five extra plains pairs)
+	public static final float LEGACY_FORESTS = 0.25F;
 	public static final Codec<ClimateSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		RangeValue.CODEC.fieldOf("temperature").forGetter((o) -> o.temperature),
 		RangeValue.CODEC.fieldOf("moisture").forGetter((o) -> o.moisture),
@@ -23,13 +26,16 @@ public class ClimateSettings {
 		Codec.INT.optionalFieldOf("lowlandSwamps", 0).forGetter((o) -> o.lowlandSwamps),
 		Codec.INT.optionalFieldOf("swampMaxHeight", 0).forGetter((o) -> o.swampMaxHeight),
 		// 0 (off) for presets saved before: their worlds keep their terrain
-		Codec.FLOAT.optionalFieldOf("swampBasins", 0.0F).forGetter((o) -> o.swampBasins)
-	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins) -> {
+		Codec.FLOAT.optionalFieldOf("swampBasins", 0.0F).forGetter((o) -> o.swampBasins),
+		// the share of ReTerraForged 0.0.6 for presets saved before: their worlds keep their biomes
+		Codec.FLOAT.optionalFieldOf("forests", LEGACY_FORESTS).forGetter((o) -> o.forests)
+	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests) -> {
 		ClimateSettings settings = new ClimateSettings(temperature, moisture, biomeShape, biomeEdgeShape);
 		settings.warmRainforestOceans = warmRainforestOceans;
 		settings.lowlandSwamps = lowlandSwamps;
 		settings.swampMaxHeight = swampMaxHeight;
 		settings.swampBasins = swampBasins;
+		settings.forests = forests;
 		return settings;
 	}));
 	
@@ -51,7 +57,10 @@ public class ClimateSettings {
     // Swamp Basins: this share of the terrain regions with a wet, not cold climate at their center are flat land just
     // above the sea, one swamp each (SwampBasins); 0: off, no such regions, the terrain as without the setting
     public float swampBasins = 0.0F;
-    
+    // Forests: this share of the temperate forest regions (a forest climate, not cold, not dry) are forests, the others
+    // plains; the temperate rainforest regions follow it (a tenth at 0.25, all at 1). LEGACY_FORESTS: as in 0.0.6
+    public float forests = LEGACY_FORESTS;
+
     public ClimateSettings(RangeValue temperature, RangeValue moisture, BiomeShape biomeShape, BiomeNoise biomeEdgeShape) {
     	this.temperature = temperature;
     	this.moisture = moisture;
@@ -65,6 +74,7 @@ public class ClimateSettings {
     	copy.lowlandSwamps = this.lowlandSwamps;
     	copy.swampMaxHeight = this.swampMaxHeight;
     	copy.swampBasins = this.swampBasins;
+    	copy.forests = this.forests;
     	return copy;
     }
     
