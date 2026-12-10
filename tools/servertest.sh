@@ -35,6 +35,7 @@
 # STREAMSFLOW=1 the water of the rivers flows downstream ("rtf streamsflow", #47; MODS=streams-reflowing, or riverCurrent=on in
 # run/server-<loader>/config/reterraforged/rivers.conf): run/streamsflow-<loader>.txt.
 # TILECACHE=1 biomes, surface heights and the structure rule asked before and after the tile is cached must agree.
+# BIOMESHARE=1|"<step> <radius>" the share of the land each biome has, in both worlds ("rtf biomeshare", run/biomeshare-<loader>-<rtf|vanilla>.txt).
 # SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # SNOWGRID="<biome> ..." snow layers on chunk edges against inside where each biome is (run/snowgrid-<loader>/, #28).
 # VEGETATION=1|"<biome> ..." trees, empty ground and plants per biome ("rtf vegetation", #37, run/vegetation-<loader>.txt, maps in run/vegetation-<loader>/).
@@ -204,6 +205,13 @@ for loader in $LOADERS; do
         if [ -n "$MODS" ]; then
             echo "rtf biomemods" >> "$dir/console.in"
             wait_for "$dir/export.log" 'RTF biomemods\] \(vanilla\|FAIL\)' 1200
+        fi
+        if [ -n "$BIOMESHARE" ]; then
+            rm -f "$dir/rtf-biomeshare-vanilla.txt"
+            echo "rtf biomeshare$([ "$BIOMESHARE" = 1 ] || echo " $BIOMESHARE")" >> "$dir/console.in"
+            wait_for "$dir/export.log" 'RTF biomeshare\] \(vanilla\|FAIL\)' 1200
+            grep -o 'RTF biomeshare\] [vF].*' "$dir/export.log" | tail -1 | sed 's/^/  /'
+            cp "$dir/rtf-biomeshare-vanilla.txt" "run/biomeshare-$loader-vanilla.txt" 2>/dev/null
         fi
         if [ -n "$COASTS" ]; then
             rm -f "$dir/rtf-coasts-vanilla.txt"
@@ -397,6 +405,16 @@ for loader in $LOADERS; do
         echo "rtf tilecache" >> "$dir/console.in"
         wait_for "$dir/console.log" 'RTF tilecache\] [0-9]' 1200
         grep -o 'RTF tilecache\] [0-9].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
+    fi
+    # BIOMESHARE=1|"<step> <radius>": the share of the land each biome has at the surface ("rtf biomeshare", from the
+    # generator and the biome source on a grid, 128 blocks apart within 16384 by default; no chunk built), in the vanilla
+    # export world too: run/biomeshare-<loader>-<rtf|vanilla>.txt
+    if [ -n "$BIOMESHARE" ] && [ -z "$NOPRESET" ]; then
+        rm -f "$dir/rtf-biomeshare-rtf.txt"
+        echo "rtf biomeshare$([ "$BIOMESHARE" = 1 ] || echo " $BIOMESHARE")" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF biomeshare\] \(rtf\|FAIL\)' 1200
+        grep -o 'RTF biomeshare\] [rF].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
+        cp "$dir/rtf-biomeshare-rtf.txt" "run/biomeshare-$loader-rtf.txt" 2>/dev/null
     fi
     # VEGETATION=1 or VEGETATION="<biome> ...": trees, empty ground and plants per biome ("rtf vegetation", #37), first thing
     # in the new world: the time it reports is that of new chunks
