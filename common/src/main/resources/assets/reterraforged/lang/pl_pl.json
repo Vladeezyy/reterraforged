@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.swampMaxHeight.tooltip": "Biom bagna wyżej niż tyle bloków nad morzem zostaje zastąpiony biomem, jaki miałby tam bardziej nierówny teren. Mody biomów, takie jak Terralith, umieszczają swoje bagna na wzgórzach w światach ReTerraForged. Wył.: bez limitu.",
   "reterraforged.gui.slider.swampBasins": "Niecki bagienne",
   "reterraforged.gui.slider.swampBasins.tooltip": "Taki odsetek regionów terenu o wilgotnym, niezimnym klimacie staje się płaskim lądem tuż nad morzem, każdy jednym wielkim bagnem: jest miejsce na duże budowle bagienne. Zmienia teren. Wył.: brak takich regionów.",
+  "reterraforged.gui.slider.forests": "Lasy",
+  "reterraforged.gui.slider.forests.tooltip": "Taki odsetek lądu o klimacie lasu umiarkowanego to las (las, las brzozowy, ciemny las), reszta to równiny. 25%: jak w ReTerraForged 0.0.6, gdzie trzy czwarte z niego było równinami. Ciemne lasy rosną wolniej: jedna dziesiąta ich klimatu przy 25%, całość przy 100%. Pozostałe klimaty zachowują swoje biomy.",
   "reterraforged.gui.slider.gorgeChance": "Udział wąwozów",
   "reterraforged.gui.slider.gorgeChance.tooltip": "Jaka część rzek i dopływów płynie wąwozem: strome zbocza tuż przy wodzie, dalej łagodna dolina. 25 %: jak w ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.rockMin": "Skała min.",

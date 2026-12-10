@@ -38,6 +38,7 @@ class ClimateSettingsPage extends PresetEditorPage {
 	private Slider biomeEdgeGain;
 	private Slider biomeEdgeLacunarity;
 	private Slider biomeEdgeStrength;
+	private Slider forests;
 	private CycleButton<Boolean> warmRainforestOceans;
 	private Slider lowlandSwamps;
 	private Slider swampMaxHeight;
@@ -190,6 +191,12 @@ class ClimateSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.moistureMax);
 		this.left.addWidget(this.moistureBias);
 		
+		this.forests = PresetWidgets.createFloatSlider(climate.forests, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_FORESTS, (slider, value) -> {
+			climate.forests = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.forests);
 		this.warmRainforestOceans = PresetWidgets.createToggle(climate.warmRainforestOceans, RTFTranslationKeys.GUI_BUTTON_WARM_RAINFOREST_OCEANS, (button, value) -> {
 			climate.warmRainforestOceans = value;
 			this.regenerate();
