@@ -22,6 +22,9 @@ public class Presets {
 		Preset preset = makeLegacyDefault();
 		// new presets keep the biome mods' swamps low (#28); without them all swamps are that low anyway
 		preset.climate().swampMaxHeight = 12;
+		// new presets: most of the land with a forest climate is forest (0.0.6 made three quarters of it plains); about
+		// twice as much forest as plains, as in vanilla
+		preset.climate().forests = 0.8F;
 		return preset;
 	}
 
