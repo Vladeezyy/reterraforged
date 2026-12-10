@@ -46,13 +46,15 @@ public final class RTFBiomeShare {
 		var source = gen.getBiomeSource();
 		String kind = (Object) rs instanceof RTFRandomState s && s.generatorContext() != null ? "rtf" : "vanilla";
 
+		// one uncached climate sampler and biome resolver for the whole grid (26.3: RandomState has no shared sampler)
+		var resolver = source.createResolver(rs.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED));
 		Map<String, Integer> counts = new HashMap<>();
 		int total = 0, land = 0, forest = 0, taiga = 0;
 		long t0 = System.nanoTime();
 		for (int x = -radius; x <= radius; x += step) {
 			for (int z = -radius; z <= radius; z += step) {
 				int top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
-				Holder<Biome> biome = source.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z), rs.sampler());
+				Holder<Biome> biome = resolver.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z));
 				total++;
 				if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.STONY_SHORE) || biome.is(Biomes.MUSHROOM_FIELDS)) {
 					continue;
@@ -60,7 +62,7 @@ public final class RTFBiomeShare {
 				land++;
 				if (biome.is(BiomeTags.IS_FOREST)) forest++;
 				if (biome.is(BiomeTags.IS_TAIGA)) taiga++;
-				counts.merge(biome.unwrapKey().map((key) -> key.location().toString()).orElse("?"), 1, Integer::sum);
+				counts.merge(biome.unwrapKey().map((key) -> key.identifier().toString()).orElse("?"), 1, Integer::sum);
 			}
 		}
 		long ms = (System.nanoTime() - t0) / 1_000_000;
