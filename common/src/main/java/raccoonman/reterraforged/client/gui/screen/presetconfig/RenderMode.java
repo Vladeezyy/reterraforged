@@ -3,7 +3,9 @@ package raccoonman.reterraforged.client.gui.screen.presetconfig;
 import java.awt.Color;
 
 import raccoonman.reterraforged.world.worldgen.biome.Erosion;
+import raccoonman.reterraforged.world.worldgen.biome.Humidity;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
@@ -28,7 +30,9 @@ public enum RenderMode {
                     if (cell.height < levels.water) {
                         return RenderMode.getWaterColor(cell, levels);
                     } else {
-                        Color color = cell.biome.getColor();
+                        // a forest climate that the Forests slider made plains has the grassland's colour (PresetMapDrawer.climateColor)
+                        boolean plains = (cell.biome == BiomeType.TEMPERATE_FOREST || cell.biome == BiomeType.TEMPERATE_RAINFOREST) && cell.moisture == Humidity.LEVEL_1.mid();
+                        Color color = (plains ? BiomeType.GRASSLAND : cell.biome).getColor();
                         float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), new float[3]);
                         return rgba(hsb[0], hsb[1], (hsb[2] * scale) + bias);
                     }
