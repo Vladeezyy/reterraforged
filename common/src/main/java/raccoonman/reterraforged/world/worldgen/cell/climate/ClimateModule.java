@@ -3,6 +3,7 @@ package raccoonman.reterraforged.world.worldgen.cell.climate;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings.ControlPoints;
+import raccoonman.reterraforged.world.worldgen.biome.Humidity;
 import raccoonman.reterraforged.world.worldgen.biome.Temperature;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
@@ -31,6 +32,10 @@ public class ClimateModule {
 	private final Noise macroBiomeNoise;
 	// ClimateSettings.warmRainforestOceans
 	private final boolean warmRainforestOceans;
+	// ClimateSettings.forests: the share of the temperate forest and temperate rainforest regions that are forests
+	private final float forests;
+	private final float rainforests;
+	private final boolean legacyForests;
 	private final Continent continent;
 	private final ThreadLocal<Region> region = ThreadLocal.withInitial(Region::new);
 
@@ -58,6 +63,12 @@ public class ClimateModule {
 		
 		this.continent = continent;
 		this.warmRainforestOceans = climateSettings.warmRainforestOceans;
+		float forests = NoiseUtil.clamp(climateSettings.forests, 0.0F, 1.0F);
+		this.forests = forests;
+		// the rainforests follow the slider from 0.0.6's tenth at 0.25 to all of them at 1
+		this.rainforests = forests <= ClimateSettings.LEGACY_FORESTS ? forests * 0.4F : 0.1F + (forests - ClimateSettings.LEGACY_FORESTS) * 1.2F;
+		// 0.0.6's pair lists themselves, so that its worlds stay the same to the last column
+		this.legacyForests = forests == ClimateSettings.LEGACY_FORESTS;
 		this.seed = seed.next();
 		this.biomeFreq = 1.0F / biomeSize;
 		this.controlPoints = controlPoints;
@@ -164,8 +175,7 @@ public class ClimateModule {
 		cell.biome = BiomeType.get(cell.regionTemperature, cell.regionMoisture);
 		cell.regionTemperature = this.modifyTemp(cell.height, cell.regionTemperature, originalX, originalZ);
 
-        cell.temperature = cell.biome.getTemperature(cell.biomeRegionId);
-        cell.moisture = cell.biome.getMoisture(cell.biomeRegionId);
+        this.setClimate(cell);
         // the ocean of a rainforest region as warm as a desert's (#35): only the sea, the land keeps its biomes
         if (this.warmRainforestOceans && cell.biome == BiomeType.TROPICAL_RAINFOREST && (cell.terrain.isDeepOcean() || cell.terrain.isShallowOcean())) {
         	cell.temperature = Temperature.LEVEL_4.mid();
@@ -178,13 +188,34 @@ public class ClimateModule {
 			float islTemp = region.temperature;
 			float islMoist = region.moisture;
 			cell.biome = BiomeType.get(islTemp, islMoist);
-			cell.temperature = cell.biome.getTemperature(cell.biomeRegionId);
-			cell.moisture = cell.biome.getMoisture(cell.biomeRegionId);
+			this.setClimate(cell);
 			// a beach has the climate of its island (a snowy beach on a snowy one); this colour shows it in the preset screen's preview
 			if (cell.terrain == TerrainType.ISLAND_BEACH) {
 				cell.biome = BiomeType.SAVANNA;
 			}
 		}
+	}
+
+	// the climate of the cell's biome type, one of its pairs picked by the region's id. Forests (ClimateSettings.forests):
+	// a temperate forest region is a forest below its share of the ids and plains above it, a temperate rainforest region
+	// a dark forest or plains. Two of three forests are forest and one a birch forest, as vanilla's are about (0.0.6's
+	// pair lists made it one to two: more birch forests than forests)
+	private void setClimate(Cell cell) {
+		BiomeType biome = cell.biome;
+		float id = cell.biomeRegionId;
+		if (!this.legacyForests && (biome == BiomeType.TEMPERATE_FOREST || biome == BiomeType.TEMPERATE_RAINFOREST)) {
+			Humidity humidity;
+			if (biome == BiomeType.TEMPERATE_FOREST) {
+				humidity = id < this.forests || this.forests >= 1.0F ? (id * 3.0F < this.forests * 2.0F ? Humidity.LEVEL_2 : Humidity.LEVEL_3) : Humidity.LEVEL_1;
+			} else {
+				humidity = id < this.rainforests || this.rainforests >= 1.0F ? Humidity.LEVEL_4 : Humidity.LEVEL_1;
+			}
+			cell.temperature = Temperature.LEVEL_2.mid();
+			cell.moisture = humidity.mid();
+			return;
+		}
+		cell.temperature = biome.getTemperature(id);
+		cell.moisture = biome.getMoisture(id);
 	}
 
 	private float modifyTemp(float height, float temp, float x, float z) {
