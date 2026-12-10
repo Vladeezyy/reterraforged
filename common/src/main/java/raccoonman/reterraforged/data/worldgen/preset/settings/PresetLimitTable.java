@@ -33,6 +33,7 @@ final class PresetLimitTable {
 		PresetLimits.Limit.ofFloat("climate().biomeEdgeShape.gain", 0.0F, 5.5F, p -> p.climate().biomeEdgeShape.gain, (p, v) -> p.climate().biomeEdgeShape.gain = v),
 		PresetLimits.Limit.ofFloat("climate().biomeEdgeShape.lacunarity", 0.0F, 10.5F, p -> p.climate().biomeEdgeShape.lacunarity, (p, v) -> p.climate().biomeEdgeShape.lacunarity = v),
 		PresetLimits.Limit.ofInt("climate().biomeEdgeShape.strength", 1, 500, 1, p -> p.climate().biomeEdgeShape.strength, (p, v) -> p.climate().biomeEdgeShape.strength = v),
+		PresetLimits.Limit.ofFloat("climate().forests", 0.0F, 1.0F, p -> p.climate().forests, (p, v) -> p.climate().forests = v),
 		PresetLimits.Limit.ofInt("climate().lowlandSwamps", 0, ClimateSettings.MAX_LOWLAND_SWAMPS, 1, p -> p.climate().lowlandSwamps, (p, v) -> p.climate().lowlandSwamps = v),
 		PresetLimits.Limit.ofInt("climate().swampMaxHeight", 0, ClimateSettings.MAX_SWAMP_HEIGHT, 1, p -> p.climate().swampMaxHeight, (p, v) -> p.climate().swampMaxHeight = v),
 		PresetLimits.Limit.ofFloat("climate().swampBasins", 0.0F, 1.0F, p -> p.climate().swampBasins, (p, v) -> p.climate().swampBasins = v),

@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.swampMaxHeight.tooltip": "Um bioma de pântano a mais deste número de blocos acima do mar é trocado pelo bioma que um terreno mais acidentado teria ali. Mods de biomas como Terralith colocam seus pântanos em colinas em mundos do ReTerraForged. Desligado: sem limite.",
   "reterraforged.gui.slider.swampBasins": "Bacias pantanosas",
   "reterraforged.gui.slider.swampBasins.tooltip": "Esta porcentagem das regiões de terreno com clima úmido e não frio vira terra plana logo acima do mar, cada uma um grande pântano: há espaço para grandes estruturas de pântano. Muda o terreno. Desligado: nenhuma dessas regiões.",
+  "reterraforged.gui.slider.forests": "Florestas",
+  "reterraforged.gui.slider.forests.tooltip": "Esta porcentagem da terra com clima de floresta temperada é floresta (floresta, floresta de bétulas, floresta escura), o resto planícies. 25%: como no ReTerraForged 0.0.6, onde três quartos eram planícies. As florestas escuras acompanham mais devagar: um décimo do seu clima em 25%, todo em 100%. Os outros climas mantêm seus biomas.",
   "reterraforged.gui.slider.gorgeChance": "Proporção de gargantas",
   "reterraforged.gui.slider.gorgeChance.tooltip": "A parte dos rios e afluentes cujo vale é uma garganta: encostas íngremes junto à água e o resto do vale suave. 25 %: como em ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.rockMin": "Rocha mín.",
