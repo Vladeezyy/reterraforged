@@ -46,6 +46,7 @@ final class PresetStressTable {
 		Setting.ofFloat("climate().biomeEdgeShape.gain", 0.0F, 5.5F, (p, v) -> p.climate().biomeEdgeShape.gain = v),
 		Setting.ofFloat("climate().biomeEdgeShape.lacunarity", 0.0F, 10.5F, (p, v) -> p.climate().biomeEdgeShape.lacunarity = v),
 		Setting.ofInt("climate().biomeEdgeShape.strength", 1, 500, (p, v) -> p.climate().biomeEdgeShape.strength = v),
+		Setting.ofFloat("climate().forests", 0.0F, 1.0F, (p, v) -> p.climate().forests = v),
 		Setting.ofBoolean("climate().warmRainforestOceans", (p, v) -> p.climate().warmRainforestOceans = v),
 		Setting.ofInt("climate().lowlandSwamps", 0, ClimateSettings.MAX_LOWLAND_SWAMPS, (p, v) -> p.climate().lowlandSwamps = v),
 		Setting.ofInt("climate().swampMaxHeight", 0, ClimateSettings.MAX_SWAMP_HEIGHT, (p, v) -> p.climate().swampMaxHeight = v),

@@ -7,6 +7,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
+import raccoonman.reterraforged.world.worldgen.biome.Humidity;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
@@ -73,7 +74,7 @@ public final class PresetMapDrawer {
 				Cell cell = cells[Math.min(z, width - 1) * width + Math.min(x, width - 1)];
 				int i = z * n + x;
 				height[i] = (cell.height - levels.water) * levels.worldHeight;
-				climate[i] = climateColor(cell.biome);
+				climate[i] = climateColor(cell);
 				mountain[i] = cell.terrain != null && cell.terrain.isMountain();
 				river[i] = cell.terrain != null && (cell.terrain.isRiver() || cell.terrain.isLake());
 			}
@@ -83,6 +84,15 @@ public final class PresetMapDrawer {
 	}
 
 	private static final int SNOWY = 0xE6ECF2;
+
+	// the colour of a cell's climate on the map, RGB: a forest climate that the Forests slider made plains (the driest
+	// humidity of its pairs) has the grassland's colour, so the slider shows on the map
+	static int climateColor(Cell cell) {
+		if ((cell.biome == BiomeType.TEMPERATE_FOREST || cell.biome == BiomeType.TEMPERATE_RAINFOREST) && cell.moisture == Humidity.LEVEL_1.mid()) {
+			return climateColor(BiomeType.GRASSLAND);
+		}
+		return climateColor(cell.biome);
+	}
 
 	// the colour a biome type has on the map, RGB
 	static int climateColor(BiomeType type) {
