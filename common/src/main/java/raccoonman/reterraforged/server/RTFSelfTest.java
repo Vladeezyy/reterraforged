@@ -215,7 +215,15 @@ public final class RTFSelfTest {
 			String result = RTFBiomeModTest.dump(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}))).then(Commands.literal("surfacemap").then(Commands.argument("biome", net.minecraft.commands.arguments.ResourceLocationArgument.id()).executes(ctx -> {
+		}))).then(Commands.literal("biomeshare").executes(ctx -> {
+			String result = RTFBiomeShare.run(ctx.getSource().getServer(), 128, 16384);
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}).then(Commands.argument("step", IntegerArgumentType.integer(16, 4096)).then(Commands.argument("radius", IntegerArgumentType.integer(256, 65536)).executes(ctx -> {
+			String result = RTFBiomeShare.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "step"), IntegerArgumentType.getInteger(ctx, "radius"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		})))).then(Commands.literal("surfacemap").then(Commands.argument("biome", net.minecraft.commands.arguments.ResourceLocationArgument.id()).executes(ctx -> {
 			String result = RTFSurfaceMap.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(ctx, "biome").toString(), 12);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
