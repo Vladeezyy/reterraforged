@@ -73,6 +73,18 @@ class GenerationFixesCodecTest {
 		assertEquals(0.0F, ClimateSettings.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().swampBasins);
 	}
 
+	@Test
+	void forestsOfAPresetSavedBeforeThemAreAsIn006() {
+		ClimateSettings settings = new ClimateSettings(new RangeValue(0, 6, 2, 0.0F, 0.98F, 0.05F), new RangeValue(0, 6, 1, 0.0F, 1.0F, 0.0F), new BiomeShape(225, 8, 150, 80), new BiomeNoise(BiomeNoise.EdgeType.SIMPLEX, 24, 2, 0.5F, 2.65F, 14));
+		assertEquals(ClimateSettings.LEGACY_FORESTS, settings.forests);
+		settings.forests = 0.6F;
+		JsonObject saved = ClimateSettings.CODEC.encodeStart(JsonOps.INSTANCE, settings).getOrThrow().getAsJsonObject();
+		assertEquals(0.6F, ClimateSettings.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().forests);
+		assertEquals(0.6F, settings.copy().forests);
+		assertNotNull(saved.remove("forests"));
+		assertEquals(ClimateSettings.LEGACY_FORESTS, ClimateSettings.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().forests);
+	}
+
 	// Codec.intRange refused it before PresetLimits could cut it, and the server did not start
 	@Test
 	void aSwampHeightOutOfRangeIsNotRefused() {
