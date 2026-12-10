@@ -60,7 +60,7 @@ public final class RTFBiomeShare {
 				land++;
 				if (biome.is(BiomeTags.IS_FOREST)) forest++;
 				if (biome.is(BiomeTags.IS_TAIGA)) taiga++;
-				counts.merge(biome.unwrapKey().map((key) -> key.location().toString()).orElse("?"), 1, Integer::sum);
+				counts.merge(biome.unwrapKey().map((key) -> key.identifier().toString()).orElse("?"), 1, Integer::sum);
 			}
 		}
 		long ms = (System.nanoTime() - t0) / 1_000_000;
