@@ -204,19 +204,19 @@ public class WidgetList<T extends AbstractWidget> extends ContainerObjectSelecti
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
             int top = this.getContentY(), left = this.getContentX(), width = this.getContentWidth(), height = this.getContentHeight();
             int optionWidth = Math.min(450, width);
             int padding = (width - optionWidth) / 2;
             widget.setX(left + padding);
             widget.setY(top);
-            widget.visible = true;
+            widget.setVisible(true);
             widget.setWidth(optionWidth);
             widget.setHeight(height - 1);
             if(widget instanceof PresetEditorPage.Preview preview) {
             	widget.setHeight(widget.getWidth());
             }
-            widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+            widget.extractRenderState(guiGraphics);
             if(this.list != null) {
             	if(this.list.marked != null && this.list.marked.test(widget)) {
             		ChangeMarker.extractRenderState(guiGraphics, widget);

@@ -474,7 +474,7 @@ public final class RTFGuiTest {
 		shoot(mc, "gui-game-tab");
 		List<AbstractWidget> widgets = new ArrayList<>();
 		for (GuiEventListener child : mc.gui.screen().children()) {
-			if (child instanceof AbstractWidget widget && widget.visible) widgets.add(widget);
+			if (child instanceof AbstractWidget widget && widget.isVisible()) widgets.add(widget);
 		}
 		for (int i = 0; i < widgets.size(); i++) {
 			for (int j = i + 1; j < widgets.size(); j++) {
@@ -600,7 +600,7 @@ public final class RTFGuiTest {
 	static AbstractWidget find(@Nullable GuiEventListener parent, Predicate<AbstractWidget> predicate) {
 		if (parent instanceof ContainerEventHandler container) {
 			for (GuiEventListener child : container.children()) {
-				if (child instanceof AbstractWidget widget && widget.visible && predicate.test(widget)) return widget;
+				if (child instanceof AbstractWidget widget && widget.isVisible() && predicate.test(widget)) return widget;
 				AbstractWidget found = find(child, predicate);
 				if (found != null) return found;
 			}

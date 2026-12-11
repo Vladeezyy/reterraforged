@@ -23,7 +23,7 @@ public class Label extends Button {
     }
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
         graphics.text(minecraft.font, this.getMessage(), this.getX(), this.getY() + (this.height - 8) / 2, 0xFFFFFFFF);
 	}

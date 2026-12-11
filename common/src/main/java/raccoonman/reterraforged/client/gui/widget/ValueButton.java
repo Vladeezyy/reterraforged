@@ -30,7 +30,7 @@ public class ValueButton<T> extends Button {
 
 	// a plain button (Button is abstract since 1.21.11)
 	@Override
-	protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor guiGraphics) {
 		this.extractDefaultSprite(guiGraphics);
 		this.extractDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
 	}

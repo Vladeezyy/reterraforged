@@ -35,10 +35,11 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.ARGB;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import raccoonman.reterraforged.client.gui.GuiTexture;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -78,9 +79,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	private static final int SEARCH_MIN_WIDTH = 80;
 	// one texture for all the pages: a new one registered for each page stayed in the TextureManager after it was closed
 	@Nullable
-	private static DynamicTexture previewTexture;
-	@Nullable
-	private static Identifier previewTextureId;
+	private static GuiTexture previewTexture;
 	// Default's settings by page and setting id, for each preset screen (the same while it is open, built once). Plain
 	// data: no widget or page, which would hold the screen and keep it in the map
 	private static final Map<Screen, Map<Class<?>, Map<String, DefaultValue>>> DEFAULTS = new WeakHashMap<>();
@@ -287,7 +286,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 		if(value == null) {
 			return false;
 		}
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 		row.control().restore(value.value());
 		return true;
 	}
@@ -316,9 +315,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		for(Tab tab : this.tabs) {
-			if(tab.button().visible && this.hasChanges(tab.page())) {
+			if(tab.button().isVisible() && this.hasChanges(tab.page())) {
 				ChangeMarker.extractRenderState(graphics, tab.button());
 			}
 		}
@@ -511,11 +510,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	
 	private static Identifier previewTexture() {
 		if(previewTexture == null) {
-			previewTexture = new DynamicTexture(() -> "ReTerraForged preset preview", new NativeImage(Preview.SIZE, Preview.SIZE, false));
-			previewTextureId = RTFCommon.location("preview_framebuffer");
-			Minecraft.getInstance().getTextureManager().register(previewTextureId, previewTexture);
+			previewTexture = new GuiTexture(RTFCommon.location("preview_framebuffer"), "ReTerraForged preset preview", Preview.SIZE, Preview.SIZE, FilterMode.NEAREST);
 		}
-		return previewTextureId;
+		return previewTexture.id();
 	}
 	
 	// a picture of the preview, made off the render thread
@@ -690,14 +687,16 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    }
 	
 	    @Override
-	    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mx, int my, float partialTicks) {
+	    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+	        int mx = guiGraphics.mouseX();
+	        int my = guiGraphics.mouseY();
 	        this.pollPicture();
 	        
 	        int x = this.getX();
 	        int y = this.getY();
 	        
 	        this.height = this.getWidth(); // ensure height equals width for click area
-	        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.textureId, x, y, 0, 0, this.width, this.height, this.width, this.height);
+	        guiGraphics.blit(GuiPipeline.TEXTURED, this.textureId, x, y, 0, 0, this.width, this.height, this.width, this.height);
 
 	        this.updateLegend(mx, my);
 

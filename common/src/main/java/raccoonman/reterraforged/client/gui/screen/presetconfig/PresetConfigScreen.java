@@ -63,8 +63,8 @@ public class PresetConfigScreen extends LinkedPageScreen {
 	
 	// the preset list's map and description over its right column (the list's rows are one widget high each)
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		if(this.currentPage instanceof PresetListPage list) {
 			list.extractInfo(graphics);
 		}

@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.network.chat.Component;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 
 // the Game tab of the create world screen: ReTerraForged or vanilla generation, and the settings button
@@ -16,8 +15,7 @@ import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 @Mixin(targets = "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen$GameTab", priority = 2000)
 abstract class MixinCreateWorldGameTab extends GridLayoutTab {
 
-	private MixinCreateWorldGameTab(Component title) {
-		super(title);
+	private MixinCreateWorldGameTab() {
 	}
 
 	// the screen comes from the constructor's argument: javac leaves out the this$0 field of an inner class that only

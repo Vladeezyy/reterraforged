@@ -50,7 +50,7 @@ public final class RTFClientTest {
 	// tools/showcase.sh (pictures for the README, with shaders): evening sun and lower cameras
 	private static final boolean SHOWCASE = Boolean.getBoolean("rtf.showcase");
 	// a button press as if made with the keyboard (Enter)
-	private static final KeyEvent PRESS = new KeyEvent(InputConstants.KEY_RETURN, 0, 0);
+	private static final KeyEvent PRESS = new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false);
 	// tools/clienttest.sh with BIOMES="biomesoplenty:lavender_field,...": one more screenshot in each of these biomes
 	private static final String BIOMES = System.getProperty("rtf.clientbiomes", "");
 	// SPOTS="3260,1160;3608,922": a screenshot looking down at each of these places (pits found by "rtf holes");
@@ -248,7 +248,7 @@ public final class RTFClientTest {
 		int bestX = spawn.getX(), bestZ = spawn.getZ(), bestY = Integer.MIN_VALUE;
 		for (int x = -1536; x <= 1536; x += 64) {
 			for (int z = -1536; z <= 1536; z += 64) {
-				int y = gen.getBaseHeight(spawn.getX() + x, spawn.getZ() + z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+				int y = gen.getFirstFreeHeight(spawn.getX() + x, spawn.getZ() + z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 				if (y > bestY) {
 					bestY = y;
 					bestX = spawn.getX() + x;
@@ -260,13 +260,13 @@ public final class RTFClientTest {
 		float[] mountains = SHOWCASE ? lookAt(bestX, bestY, bestZ, 300, 4) : lookAt(bestX, bestY, bestZ, 160, 25);
 		float[] desert = biomeSpot(level, spawn, Biomes.DESERT);
 		float[] river = biomeSpot(level, spawn, Biomes.RIVER);
-		int sy = gen.getBaseHeight(spawn.getX(), spawn.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+		int sy = gen.getFirstFreeHeight(spawn.getX(), spawn.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 		float[] overview = { spawn.getX(), Math.min(sy + (SHOWCASE ? 40 : 80), level.getMaxY() - 9), spawn.getZ() + 160, 180, SHOWCASE ? 12 : 30 };
 		// the nearest village, from above: its houses on the terrain and its streets
 		float[] village = overview;
 		BlockPos villagePos = level.findNearestMapStructure(StructureTags.VILLAGE, spawn, 100, false);
 		if (villagePos != null) {
-			int vy = gen.getBaseHeight(villagePos.getX(), villagePos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+			int vy = gen.getFirstFreeHeight(villagePos.getX(), villagePos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 			RTFCommon.LOGGER.info("[RTF clienttest] village at {} {} {}", villagePos.getX(), vy, villagePos.getZ());
 			village = lookAt(villagePos.getX(), vy, villagePos.getZ(), 70, 40);
 		}
@@ -287,7 +287,7 @@ public final class RTFClientTest {
 			String[] xz = spot.trim().split(",");
 			if (xz.length != 2 && xz.length != 4) continue;
 			int x = Integer.parseInt(xz[0]), z = Integer.parseInt(xz[1]);
-			int y = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+			int y = gen.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 			list.add(xz.length == 4 ? lookAt(x, y, z, Integer.parseInt(xz[2]), Float.parseFloat(xz[3])) : lookAt(x, y, z, 40, 50));
 			named.add("spot_" + x + "_" + z);
 		}
@@ -360,7 +360,7 @@ public final class RTFClientTest {
 		}
 		BlockPos pos = found.getFirst();
 		var gen = level.getChunkSource().getGenerator();
-		int y = gen.getBaseHeight(pos.getX(), pos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+		int y = gen.getFirstFreeHeight(pos.getX(), pos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
 		RTFCommon.LOGGER.info("[RTF clienttest] {} at {} {} {}", biome.identifier(), pos.getX(), y, pos.getZ());
 		return SHOWCASE ? lookAt(pos.getX(), y, pos.getZ(), 120, 18) : lookAt(pos.getX(), y, pos.getZ(), 70, 35);
 	}

@@ -59,7 +59,7 @@ public class Slider extends AbstractSliderButton {
 
     // to a position as a mouse move does: through the callback (and its limits), then the text
     public void moveTo(double position) {
-    	this.value = Mth.clamp(position, 0.0, 1.0);
+    	this.value = clamp(position, 0.0, 1.0);
     	this.applyValue();
     	this.updateMessage();
     }
@@ -82,7 +82,7 @@ public class Slider extends AbstractSliderButton {
     }
 
     public double getSliderValue(float value) {
-    	return (Mth.clamp(value, this.min, this.max) - this.min) / (this.max - this.min);
+    	return (clamp(value, this.min, this.max) - this.min) / (this.max - this.min);
     }
     
     public double lerpValue(double value) {
@@ -147,5 +147,10 @@ public class Slider extends AbstractSliderButton {
     
     public interface Callback {
     	double apply(Slider slider, double value);
+    }
+
+    // Mth.clamp, gone in 26.4: the minimum wins when it is above the maximum (Math.clamp throws there)
+    private static double clamp(double value, double min, double max) {
+    	return value < min ? min : Math.min(value, max);
     }
 }

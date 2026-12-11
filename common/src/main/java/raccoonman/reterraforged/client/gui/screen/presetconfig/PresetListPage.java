@@ -480,7 +480,7 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		// a name wider than the row (the list gives way to the map on large GUI scales) is cut with "...", the whole name
 		// in a tooltip; it ran on under the map
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			Font font = Minecraft.getInstance().font;
 			Component message = this.getMessage();
 			int y = this.getY() + (this.height - 8) / 2;

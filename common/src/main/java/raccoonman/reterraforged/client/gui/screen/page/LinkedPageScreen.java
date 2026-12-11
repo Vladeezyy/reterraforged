@@ -76,7 +76,10 @@ public abstract class LinkedPageScreen extends Screen {
 		this.currentPage.afterInit();
 
 		// these must be overlayed onto the current page
-		this.addRenderableOnly(new Label(16, 10, 20, 20, this.currentPage.title()));
+		// a widget: 26.4 has no addRenderableOnly. Inactive, so it takes no focus or clicks
+		Label title = new Label(16, 10, 20, 20, this.currentPage.title());
+		title.active = false;
+		this.addRenderableWidget(title);
 
 		this.addRenderableWidget(this.cancelButton);
 		this.addRenderableWidget(this.doneButton);
@@ -85,9 +88,9 @@ public abstract class LinkedPageScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-		this.currentPage.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		this.currentPage.extractRenderState(graphics);
 	}
 
 	@Override
@@ -113,7 +116,7 @@ public abstract class LinkedPageScreen extends Screen {
 		}
 
 		// over the screen's widgets, under the tooltips
-		default void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		default void extractRenderState(GuiGraphicsExtractor graphics) {
 		}
 
 		default void onClose() {
