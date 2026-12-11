@@ -36,6 +36,8 @@ import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
 public final class CellSampler {
+	// Climate.quantizeCoord truncates (-0.11015 -> -1101, the coast band's last value): 1.5 steps below COAST.max
+	private static final float COAST_MAX_INSIDE = Continentalness.COAST.max() - 0.00015F;
 	private static final ThreadLocal<Cache2d> CELL = ThreadLocal.withInitial(() -> new Cache2d(Cache2d.THREAD_BITS));
 
 	private CellSampler() {
@@ -114,17 +116,18 @@ public final class CellSampler {
 			Tile.Chunk chunk = tiles && !column ? generatorContext.cache.provideAtChunk(chunkX, chunkZ).getChunkReader(chunkX, chunkZ) : null;
 			Cache2d cache2d = CELL.get();
 			int sizeY = volume.sizeY();
-			int index = 0;
-			for(int z = 0; z < volume.sizeZ(); z++) {
-				int blockZ = volume.blockZ(z);
-				for(int x = 0; x < volume.sizeX(); x++) {
-					int blockX = volume.blockX(x);
+			// the column's place in the buffer from the volume itself: 26.4 made x the outer index (y + (z + x * sizeZ) *
+			// sizeY; z was the outer one in 26.3), and a loop in the old order transposed every chunk's cells, x and z
+			// swapped inside the chunk, steps in the ground at each chunk border. y stays the inner one (strideY 1)
+			for(int x = 0; x < volume.sizeX(); x++) {
+				int blockX = volume.blockX(x);
+				for(int z = 0; z < volume.sizeZ(); z++) {
+					int blockZ = volume.blockZ(z);
 					Cell cell = chunk != null && SectionPos.blockToSectionCoord(blockX) == chunkX && SectionPos.blockToSectionCoord(blockZ) == chunkZ ?
 						chunk.getCell(blockX, blockZ) :
 						cache2d.getAndUpdate(worldLookup, blockX, blockZ, true, tiles);
 					float value = this.field.read(cell, heightmap);
-					outputBuffer.setRange(index, sizeY, value);
-					index += sizeY;
+					outputBuffer.setRange(volume.indexUnchecked(x, 0, z), sizeY, value);
 				}
 			}
 		}
@@ -264,7 +267,11 @@ public final class CellSampler {
 				if(cell.terrain.getDelegate() == TerrainCategory.BEACH && cell.height + cell.beachNoise < levels.water(5)) {
 					float alpha = NoiseUtil.clamp(cell.continentEdge, shallowOcean, beach);
 					alpha = NoiseUtil.lerp(alpha, shallowOcean, beach, 0.0F, 1.0F);
-					return NoiseUtil.lerp(Continentalness.COAST.min(), Continentalness.COAST.max(), alpha);
+					// 26.4: a climate band's max is exclusive (Climate.Parameter.distance: target - max + 1). The inner part of a
+					// beach sits exactly on COAST.max (alpha clamped to 1), which now belongs to NEAR_INLAND: half of the
+					// beaches, stony and snowy shores turned into the land biome behind them. Only that boundary value moves
+					// one quantization step into the band
+					return Math.min(NoiseUtil.lerp(Continentalness.COAST.min(), Continentalness.COAST.max(), alpha), COAST_MAX_INSIDE);
 				}
 			
 				float alpha = NoiseUtil.clamp(cell.continentEdge, beach, inland);
