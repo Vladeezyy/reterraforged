@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -52,7 +51,8 @@ public record SwampSurfaceFeature(Config config) implements Feature {
 				double noise = Biome.BIOME_INFO_NOISE.get(worldX * 0.25D, worldZ * 0.25D);
 				BlockState filler = getMaterial(worldX, waterY, worldZ, waterY, config);
 
-				if(chunk.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(surfaceY), QuartPos.fromBlock(z)).is(Biomes.SWAMP)) {
+				// 26.4: a chunk keeps the biome of each block (the noise biomes are dropped after the terrain)
+				if(chunk.getBiome(worldX, surfaceY, worldZ).is(Biomes.SWAMP)) {
 			        if (noise > 0.0D) {
 			            for (int y = surfaceY; y >= surfaceY - 10; --y) {
 			                pos.set(x, y, z);

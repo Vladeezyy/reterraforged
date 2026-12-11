@@ -152,9 +152,9 @@ public final class RTFTileCacheTest {
 		Cell cell = new Cell();
 		// as the structure rule reads it
 		context.lookup.applyCell(cell, x, z, WorldLookup.inStructureGeneration(), false);
-		int baseHeight = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
+		int baseHeight = generator.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
 		Climate.TargetPoint target = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED).sample(x >> 2, 80 >> 2, z >> 2);
-		String biome = level.getUncachedBiome(x >> 2, 80 >> 2, z >> 2).getRegisteredName();
+		String biome = NoiseBiomes.at(level, x >> 2, 80 >> 2, z >> 2).getRegisteredName();
 		boolean allowed = CELL_TEST.test(randomState, new BlockPos(x, 80, z));
 		return new Answers(target.toString(), biome, baseHeight, allowed, String.valueOf(cell.terrain));
 	}

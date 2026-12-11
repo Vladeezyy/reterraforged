@@ -1,5 +1,6 @@
 package raccoonman.reterraforged.world.worldgen.feature.placement;
 
+import net.minecraft.util.InclusiveRange;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -38,6 +39,12 @@ class LegacyCountExtraModifier implements PlacementModifier {
 	      return IntStream.range(0, i).mapToObj((o) -> {
 	         return pos;
 	      });
+	}
+
+	// 26.4: copies of the same place, as a count
+	@Override
+	public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> inputDomain) {
+		return inputDomain;
 	}
 
 	@Override

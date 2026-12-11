@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import net.minecraft.world.level.levelgen.material.MaterialRules;
+import net.minecraft.world.level.levelgen.material.rule.BlockRule;
 import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
 import net.minecraft.world.level.levelgen.material.rule.SequenceRule;
 
@@ -16,12 +17,13 @@ import net.minecraft.world.level.levelgen.material.rule.SequenceRule;
  * appended rules before the strata. Anything else is left as it is: no strata (a world without the preset), nothing
  * appended, a mod's wrapper around the rule (Alex's Caves Continued tries its own rules first anyway).
  * 26.3: the surface rules are material rules (SequenceRule in place of SurfaceRules.SequenceRuleSource).
+ * 26.4: the rule is applied where ChunkTerrainBuilder is made (MixinNoiseBasedChunkGenerator).
  */
 public final class StrataLast {
 	private record Cached(MaterialRule in, MaterialRule out) {
 	}
 
-	// the noise settings give buildSurface the same rule object for every chunk (Citadel merges once)
+	// the noise settings give every chunk the same rule object (Citadel merges once)
 	private static volatile Cached cached;
 
 	private StrataLast() {
@@ -47,12 +49,18 @@ public final class StrataLast {
 			return rule;
 		}
 		List<MaterialRule> presetRules = preset.sequence();
-		if (presetRules.isEmpty() || !isStrata.test(presetRules.get(presetRules.size() - 1))) {
+		// 26.4: the preset's rule ends with the stone fallback after the strata (PresetSurfaceRuleData); the strata and
+		// what follows them (plain blocks only) stay last
+		int strata = presetRules.size() - 1;
+		while (strata >= 0 && !isStrata.test(presetRules.get(strata)) && presetRules.get(strata) instanceof BlockRule) {
+			strata--;
+		}
+		if (strata < 0 || !isStrata.test(presetRules.get(strata))) {
 			return rule;
 		}
-		List<MaterialRule> ordered = new ArrayList<>(presetRules.subList(0, presetRules.size() - 1));
+		List<MaterialRule> ordered = new ArrayList<>(presetRules.subList(0, strata));
 		ordered.addAll(rules.subList(1, rules.size()));
-		ordered.add(presetRules.get(presetRules.size() - 1));
+		ordered.addAll(presetRules.subList(strata, presetRules.size()));
 		return MaterialRules.sequence(ordered);
 	}
 }

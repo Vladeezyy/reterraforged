@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
 
@@ -27,7 +27,7 @@ public class LegacyCarverHeight extends HeightProvider {
 	}
 	
 	@Override
-	public int sample(RandomSource random, WorldGenerationContext ctx) {
+	public int sample(RandomSource random, VerticalAnchor.Context ctx) {
 		return this.min + random.nextInt(this.variationMin + random.nextInt(this.variationRange));
 	}
 

@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import org.jetbrains.annotations.Nullable;
@@ -87,6 +86,16 @@ public record ErodeFeature(Config config) implements Feature {
 	}
 
 	/**
+	 * The blocks of one column as the erosion reads and changes them. replaceSolid leaves air alone (ColumnDecorator); the
+	 * column of a chunk being built (TerrainErosion) also leaves the carvers' air and fluids alone.
+	 */
+	public interface Column {
+		BlockState get(int y);
+
+		void replaceSolid(int y, BlockState state);
+	}
+
+	/**
 	 * Marks a chunk eroded as its surface was built: its inhabited time (saved with chunks that are not finished yet
 	 * too, and carried over to the finished chunk) is at least 1 tick. Regional difficulty counts up to 3600000 ticks.
 	 */
@@ -103,9 +112,9 @@ public record ErodeFeature(Config config) implements Feature {
 	}
 
 	/**
-	 * Erodes a chunk as its surface is built, before any feature of it or of a neighbour chunk runs: the result no
-	 * longer depends on the order in which the chunks are generated. Called by MixinNoiseBasedChunkGenerator after the
-	 * surface rules when the preset has the erosion decorator (the reterraforged:erode placed feature exists).
+	 * Erodes a finished chunk whose surface an older version built without the erosion (place()): the surface from the
+	 * world surface heightmap. 26.4: a chunk being generated is eroded column by column as its terrain is built
+	 * (TerrainErosion, MixinChunkTerrainBuilder).
 	 */
 	public static void erodeChunk(Config config, GeneratorContext generatorContext, ChunkGenerator generator, ChunkAccess chunk, Function<BlockPos, Holder<Biome>> biomes, @Nullable ErodedColumn eroded) {
 		ChunkPos chunkPos = chunk.getPos();
@@ -114,31 +123,57 @@ public record ErodeFeature(Config config) implements Feature {
 		Tile.Chunk tileChunk = generatorContext.cache.provideAtChunk(chunkX, chunkZ).getChunkReader(chunkX, chunkZ);
 		raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap heightmap = generatorContext.generator.getHeightmap();
 		Levels levels = heightmap.levels();
-		Noise rand = Noises.white(heightmap.climate().randomSeed(), 1);
+		Noise rand = rand(generatorContext);
 		BlockPos.MutableBlockPos pos = new MutableBlockPos();
+		BlockPos.MutableBlockPos columnPos = new MutableBlockPos();
+		Column column = new Column() {
+
+			@Override
+			public BlockState get(int y) {
+				return chunk.getBlockState(columnPos.setY(y));
+			}
+
+			@Override
+			public void replaceSolid(int y, BlockState state) {
+				ColumnDecorator.replaceSolid(chunk, columnPos.setY(y), state);
+			}
+		};
+		int seaLevel = generator.getSeaLevel();
 		for(int x = 0; x < 16; x++) {
 			for(int z = 0; z < 16; z++) {
 				int worldX = chunkPos.getBlockX(x);
 				int worldZ = chunkPos.getBlockZ(z);
 				
 				Cell cell = tileChunk.getCell(x, z);
-				int scaledY = levels.scale(cell.height);
 				int surfaceY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
 				Holder<Biome> biome = biomes.apply(pos.set(worldX, surfaceY, worldZ));
-				
-				pos.set(worldX, surfaceY, worldZ);
-				
-		        if(surfaceY <= scaledY && surfaceY >= generator.getSeaLevel() - 1 && !biome.is(Biomes.WOODED_BADLANDS) && !biome.is(Biomes.BADLANDS)) {
-					erodeColumn(config, rand, generator, chunk, cell, pos, surfaceY, biome);
-					if(eroded != null) {
-						eroded.accept(worldX, surfaceY, worldZ);
-					}
+				columnPos.set(worldX, surfaceY, worldZ);
+				if(erodeColumn(config, rand, levels, seaLevel, cell, worldX, worldZ, surfaceY, biome, column) && eroded != null) {
+					eroded.accept(worldX, surfaceY, worldZ);
 				}
 			}
 		}
 	}
+
+	// the noise of the erosion's variation, from the climate's seed
+	static Noise rand(GeneratorContext generatorContext) {
+		return Noises.white(generatorContext.generator.getHeightmap().climate().randomSeed(), 1);
+	}
+
+	/**
+	 * Erodes one column whose top block is at surfaceY: land between the sea and the cell's height, not the badlands.
+	 * Returns whether it is such a column.
+	 */
+	static boolean erodeColumn(Config config, Noise rand, Levels levels, int seaLevel, Cell cell, int x, int z, int surfaceY, Holder<Biome> biome, Column column) {
+		int scaledY = levels.scale(cell.height);
+		if(surfaceY <= scaledY && surfaceY >= seaLevel - 1 && !biome.is(Biomes.WOODED_BADLANDS) && !biome.is(Biomes.BADLANDS)) {
+			erodeColumn(config, rand, cell, x, z, surfaceY, biome, column);
+			return true;
+		}
+		return false;
+	}
 	
-	private static void erodeColumn(Config config, Noise rand, ChunkGenerator generator, ChunkAccess chunk, Cell cell, BlockPos.MutableBlockPos pos, int surfaceY, Holder<Biome> biome) {
+	private static void erodeColumn(Config config, Noise rand, Cell cell, int x, int z, int surfaceY, Holder<Biome> biome, Column column) {
         if (cell.terrain.isRiver() || cell.terrain.isWetland()) {
             return;
         }
@@ -146,34 +181,41 @@ public record ErodeFeature(Config config) implements Feature {
         boolean volcanic = isActiveVolcano(config, cell);
         if (cell.terrain == TerrainType.VOLCANO_PIPE) {
             if (volcanic) {
-                volcanicCrater(chunk, pos, surfaceY);
+                volcanicCrater(column, x, z, surfaceY);
             }
             return;
         }
 		
-        BlockState top = chunk.getBlockState(pos);
+        BlockState top = column.get(surfaceY);
         if(top.is(RTFBlockTags.ERODIBLE)) {
-            BlockState material = getMaterial(config, rand, cell, pos, top, generator instanceof NoiseBasedChunkGenerator noiseChunkGenerator ? noiseChunkGenerator.generatorSettings().value().defaultBlock() : Blocks.STONE.defaultBlockState());
+            // the noise settings' default block before 26.4, stone in the preset (26.4: no default block)
+            BlockState material = getMaterial(config, rand, cell, x, z, top, Blocks.STONE.defaultBlockState());
             if (material != top) {
                 if (material.is(RTFBlockTags.ROCK)) {
-                	erodeRock(config, volcanic, chunk, cell, pos, surfaceY);
+                	erodeRock(config, volcanic, column, surfaceY);
                     return;
                 } else {
-                    ColumnDecorator.fillDownSolid(chunk, pos, surfaceY, surfaceY - 4, material);
+                    fillDownSolid(column, surfaceY, surfaceY - 4, material);
                 }
             }
-            placeScree(config, rand, chunk, cell, pos, surfaceY);
-        } else if(top.is(BlockTags.SAND) && steepness(config, rand, cell, pos) > config.rockSteepness() && (!biome.is(SANDY) || biome.is(BiomeTags.IS_BEACH))) {
+            placeScree(config, rand, column, cell, x, z, surfaceY);
+        } else if(top.is(BlockTags.SAND) && steepness(config, rand, cell, x, z) > config.rockSteepness() && (!biome.is(SANDY) || biome.is(BiomeTags.IS_BEACH))) {
             // sand on a slope steep enough for rock (#38): rock as the grass and dirt around it. Where vanilla's surface rules
             // leave a cliff's top block stone, the strata's sediment layer (sand, gravel) comes to the surface, and a beach
             // biome reaches a few blocks up a cliff; the gravel and dirt eroded and the sand stayed on the rock. Only at the
             // rock's steepness (not the dirt's, not by height); the deserts and badlands keep their sand on any slope, as in 0.0.6
-            erodeRock(config, volcanic, chunk, cell, pos, surfaceY);
+            erodeRock(config, volcanic, column, surfaceY);
         }
 	}
 
-    private static float steepness(Config config, Noise rand, Cell cell, BlockPos pos) {
-        return cell.gradient + rand.compute(pos.getX(), pos.getZ(), 1) * config.slopeModifier();
+    private static void fillDownSolid(Column column, int from, int to, BlockState state) {
+        for (int y = from; y > to; y--) {
+            column.replaceSolid(y, state);
+        }
+    }
+
+    private static float steepness(Config config, Noise rand, Cell cell, int x, int z) {
+        return cell.gradient + rand.compute(x, z, 1) * config.slopeModifier();
     }
 
     // Volcano Biome Usage: this share of the volcanoes (by their terrain region) has a volcanic surface, basalt on
@@ -188,24 +230,21 @@ public record ErodeFeature(Config config) implements Feature {
         return Math.floorMod(hash >>> 11, 10000L) / 10000.0F < config.volcanoSurface();
     }
 
-    private static void volcanicCrater(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int y) {
-        int x = pos.getX();
-        int z = pos.getZ();
+    private static void volcanicCrater(Column column, int x, int z, int y) {
         // magma in patches on blackstone
         BlockState top = ((x * 31 + z * 17) & 3) == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
-        ColumnDecorator.replaceSolid(chunk, pos.setY(y), top);
+        column.replaceSolid(y, top);
         for (int dy = 1; dy < 4; dy++) {
-            ColumnDecorator.replaceSolid(chunk, pos.setY(y - dy), Blocks.BLACKSTONE.defaultBlockState());
+            column.replaceSolid(y - dy, Blocks.BLACKSTONE.defaultBlockState());
         }
     }
 
-    private static void erodeRock(Config config, boolean volcanic, ChunkAccess chunk, Cell cell, BlockPos.MutableBlockPos pos, int y) {
+    private static void erodeRock(Config config, boolean volcanic, Column column, int y) {
         int depth = 32;
         BlockState material = Blocks.GRAVEL.defaultBlockState();
         // find the uppermost layer of rock & record it's depth
         for (int dy = 3; dy < 32; dy++) {
-            pos.setY(y - dy);
-            BlockState state = chunk.getBlockState(pos);
+            BlockState state = column.get(y - dy);
             if (state.is(RTFBlockTags.ROCK)) {
                 material = volcanic ? Blocks.BASALT.defaultBlockState() : config.plainStone() ? Blocks.STONE.defaultBlockState() : state;
                 depth = dy + 1;
@@ -215,13 +254,11 @@ public record ErodeFeature(Config config) implements Feature {
 
         // fill downwards to the first rock layer
         for (int dy = 0; dy < depth; dy++) {
-            ColumnDecorator.replaceSolid(chunk, pos.setY(y - dy), material);
+            column.replaceSolid(y - dy, material);
         }
     }
 	
-	private static void placeScree(Config config, Noise rand, ChunkAccess chunk, Cell cell, BlockPos.MutableBlockPos pos, int surfaceY) {
-    	int x = pos.getX();
-    	int z = pos.getZ();
+	private static void placeScree(Config config, Noise rand, Column column, Cell cell, int x, int z, int surfaceY) {
     	float steepness = cell.gradient + rand.compute(x, z, 1) * config.slopeModifier();
         if (steepness < config.screeSteepness()) {
             return;
@@ -230,13 +267,11 @@ public record ErodeFeature(Config config) implements Feature {
         float sediment = cell.sediment * config.sedimentNoise();
         float noise = rand.compute(x, z, 2) * config.sedimentNoise();
         if (sediment + noise > config.screeValue()) {
-            ColumnDecorator.fillDownSolid(chunk, pos, surfaceY, surfaceY - 2, Blocks.GRAVEL.defaultBlockState());
+            fillDownSolid(column, surfaceY, surfaceY - 2, Blocks.GRAVEL.defaultBlockState());
         }
 	}
 	
-    private static BlockState getMaterial(Config config, Noise rand, Cell cell, BlockPos.MutableBlockPos pos, BlockState top, BlockState middle) {
-    	int x = pos.getX();
-    	int z = pos.getZ();
+    private static BlockState getMaterial(Config config, Noise rand, Cell cell, int x, int z, BlockState top, BlockState middle) {
         float height = cell.height + rand.compute(x, z, 0) * config.heightModifier();
         float steepness = cell.gradient + rand.compute(x, z, 1) * config.slopeModifier();
 

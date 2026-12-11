@@ -6,7 +6,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
@@ -32,6 +34,17 @@ public record RTFCompileContext(DensityFunction.CompileContext delegate, RandomS
 	@Override
 	public RandomSource createEndIslandRandom() {
 		return this.delegate.createEndIslandRandom();
+	}
+
+	// 26.4: the upscalers' cache is the delegate's, shared with vanilla's functions of the same random state
+	@Override
+	public Upscaler.Cache upscalerCache() {
+		return this.delegate.upscalerCache();
+	}
+
+	@Override
+	public VerticalAnchor.Context verticalAnchors() {
+		return this.delegate.verticalAnchors();
 	}
 
 	@Nullable

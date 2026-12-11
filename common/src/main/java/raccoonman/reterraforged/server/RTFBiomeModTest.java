@@ -157,8 +157,8 @@ public final class RTFBiomeModTest {
 			List<String> points = new ArrayList<>();
 			for (int x = -RADIUS; x <= RADIUS; x += STEP) {
 				for (int z = -RADIUS; z <= RADIUS; z += STEP) {
-					int ground = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
-					int top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+					int ground = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+					int top = gen.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 					Climate.TargetPoint p = climate.sample(QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z));
 					double u = ((raccoonman.reterraforged.world.worldgen.terrablender.TBTargetPoint) (Object) p).getUniqueness();
 					// the region MixinParameterList picks for the point (a Swamp Basin's id is held at id + 2)
@@ -188,10 +188,10 @@ public final class RTFBiomeModTest {
 		List<String> diffs = new ArrayList<>();
 		for (int x = -4096; x <= 4096 && n < 300; x += 512) {
 			for (int z = -4096; z <= 4096 && n < 300; z += 512) {
-				int top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+				int top = gen.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 				int qx = QuartPos.fromBlock(x), qy = QuartPos.fromBlock(top), qz = QuartPos.fromBlock(z);
 				String a = name(mine.getNoiseBiome(qx, qy, qz)), b = name(own.getNoiseBiome(qx, qy, qz));
-				String c = name(level.getChunk(x >> 4, z >> 4, ChunkStatus.BIOMES, true).getNoiseBiome(qx, qy, qz));
+				String c = name(NoiseBiomes.ofChunk(level.getChunk(x >> 4, z >> 4, ChunkStatus.BIOMES, true), qx, qy, qz));
 				n++;
 				if (a.equals(c)) mineOk++;
 				if (b.equals(c)) ownOk++;
@@ -238,8 +238,8 @@ public final class RTFBiomeModTest {
 		long t0 = System.nanoTime();
 		for (int x = -RADIUS; x <= RADIUS; x += STEP) {
 			for (int z = -RADIUS; z <= RADIUS; z += STEP) {
-				int ground = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
-				int top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+				int ground = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+				int top = gen.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 				Holder<Biome> biome = resolver.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z));
 				Climate.TargetPoint point = climate.sample(QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z));
 				int[] b = bands(point);

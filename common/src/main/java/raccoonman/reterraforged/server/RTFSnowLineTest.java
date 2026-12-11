@@ -71,7 +71,7 @@ public final class RTFSnowLineTest {
 		int bestX = spawn.getX(), bestZ = spawn.getZ(), bestY = Integer.MIN_VALUE;
 		for (int x = -1536; x <= 1536; x += 64) {
 			for (int z = -1536; z <= 1536; z += 64) {
-				int y = gen.getBaseHeight(spawn.getX() + x, spawn.getZ() + z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+				int y = gen.getFirstFreeHeight(spawn.getX() + x, spawn.getZ() + z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 				if (y > bestY) {
 					bestY = y;
 					bestX = spawn.getX() + x;

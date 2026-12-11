@@ -1,5 +1,6 @@
 package raccoonman.reterraforged.world.worldgen.feature.placement;
 
+import net.minecraft.util.InclusiveRange;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -68,6 +69,12 @@ public final class DensityFilter implements PlacementModifier {
 	// a world of generation version 0 had the sliders on its biomes in every dimension
 	public static boolean scales(boolean presetWorld, @Nullable WorldSettings.Properties properties) {
 		return presetWorld || (properties != null && !properties.fixes(1));
+	}
+
+	// 26.4: a filter, the places stay where they are
+	@Override
+	public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> inputDomain) {
+		return inputDomain;
 	}
 
 	@Override

@@ -12,6 +12,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -81,7 +82,7 @@ public final class RTFSelfTest {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		if (!enabled()) return;
-		dispatcher.register(Commands.literal("rtf").requires(Commands.hasPermission(Commands.LEVEL_OWNERS)).then(Commands.literal("selftest").executes(ctx -> {
+		dispatcher.register(Commands.literal("rtf").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS)).then(Commands.literal("selftest").executes(ctx -> {
 			String result = new RTFSelfTest().run(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
@@ -434,8 +435,8 @@ public final class RTFSelfTest {
 		long t0 = System.nanoTime();
 		for (int x = -3072; x <= 3072; x += 384) {
 			for (int z = -3072; z <= 3072; z += 384) {
-				int h = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
-				int top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+				int h = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+				int top = gen.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 				min = Math.min(min, h);
 				max = Math.max(max, h);
 				if (top > h) water++;

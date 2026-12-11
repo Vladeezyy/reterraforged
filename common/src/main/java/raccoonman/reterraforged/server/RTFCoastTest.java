@@ -115,7 +115,7 @@ public final class RTFCoastTest {
 		Cell scratch = new Cell();
 		java.util.function.BiFunction<Integer, Integer, Integer> height = (x, z) -> heights.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), (k) -> {
 			if (ground == null) {
-				return gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+				return gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
 			}
 			// the first air block above the ground, as getBaseHeight
 			ground.applyTerrain(scratch.reset(), x, z);
@@ -180,7 +180,8 @@ public final class RTFCoastTest {
 		int landColumns = 0, sandColumns = 0, sandSlope = 0, sandHigh = 0, differs = 0, erodedByChunk = 0, erodedBySource = 0;
 		Map<String, Integer> slopeBiomes = new HashMap<>();
 		// the biome source's at the same blocks, with the zoom of the level's (and the regions') seed
-		BiomeManager sourceBiomes = level.getBiomeManager().withDifferentSource(resolver);
+		// 26.4: the level has no biome manager of its own; the zoom of the level's seed, as the chunks' biomes
+		BiomeManager sourceBiomes = new BiomeManager(resolver, BiomeManager.obfuscateSeed(level.getSeed()));
 		for (int[] spot : spots) {
 			Map<String, Integer> here = new HashMap<>();
 			int[] r = chunks(level, sourceBiomes, spot[0] >> 4, spot[1] >> 4, sea, here);

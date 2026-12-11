@@ -43,10 +43,11 @@ public class PresetSurfaceRuleData {
     	if(deepslate == 0) {
     		sequence.add(MaterialRules.getRule(rules, vanillaRule("overworld/underground")));
     	} else {
-    		// vanilla's underground (the sulfur caves' bands, then stone to deepslate from y 8 down to y 0) with the
-    		// deepslate at the preset's level, the same 8 blocks of gradient above it (#32)
+    		// vanilla's underground (the sulfur caves' and, from 26.4, the ice caves' bands, then stone to deepslate from y 8
+    		// down to y 0) with the deepslate at the preset's level, the same 8 blocks of gradient above it (#32)
     		sequence.add(MaterialRules.sequence(
     			MaterialRules.ifTrue(MaterialRules.isBiome(biomes, Biomes.SULFUR_CAVES), MaterialRules.getRule(rules, vanillaRule("overworld/sulfur_cave_bands"))),
+    			MaterialRules.ifTrue(MaterialRules.isBiome(biomes, Biomes.ICE_CAVES), MaterialRules.getRule(rules, vanillaRule("overworld/ice_cave_bands"))),
     			MaterialRules.ifTrue(MaterialRules.verticalGradient("deepslate", VerticalAnchor.absolute(deepslate), VerticalAnchor.absolute(deepslate + 8)), MaterialRules.state(Blocks.DEEPSLATE.defaultBlockState()))
     		));
     	}
@@ -54,6 +55,9 @@ public class PresetSurfaceRuleData {
     	if(preset.miscellaneous().strataDecorator) {
     		sequence.add(makeStrataRule(preset, noise));
     	}
+    	// 26.4: the noise gives no default block, what no rule covers is stone (as vanilla's overworld rule ends). Last,
+    	// after the strata (StrataLast keeps it last)
+    	sequence.add(MaterialRules.state(Blocks.STONE.defaultBlockState()));
 		return Holder.direct(MaterialRules.sequence(sequence));
     }
 

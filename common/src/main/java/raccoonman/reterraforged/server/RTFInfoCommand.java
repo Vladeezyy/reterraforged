@@ -3,6 +3,7 @@ package raccoonman.reterraforged.server;
 import com.mojang.brigadier.CommandDispatcher;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import raccoonman.reterraforged.RTFCommon;
@@ -17,7 +18,7 @@ public final class RTFInfoCommand {
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal(RTFCommon.MOD_ID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal("info").executes((ctx) -> {
+		dispatcher.register(Commands.literal(RTFCommon.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(Commands.literal("info").executes((ctx) -> {
 			WorldInfo info = WorldInfo.current();
 			if (info == null) {
 				ctx.getSource().sendFailure(Component.literal(WorldInfo.LOG_PREFIX + "no details: the overworld has not loaded"));

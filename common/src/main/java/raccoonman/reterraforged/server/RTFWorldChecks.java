@@ -85,10 +85,10 @@ public final class RTFWorldChecks {
 				int h = 0, inside = 0;
 				for (int i = 0; i < 9; i++) {
 					int px = x + (i % 3 - 1) * 24, pz = z + (i / 3 - 1) * 24;
-					int ph = gen.getBaseHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+					int ph = gen.getFirstFreeHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 					// dry land only: a lake or a river keeps the biome of its banks (a "forest" under water has no trees)
-					Holder<Biome> b = level.getUncachedBiome(px >> 2, ph >> 2, pz >> 2);
-					boolean in = gen.getBaseHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) == ph && b.is(key);
+					Holder<Biome> b = NoiseBiomes.at(level, px >> 2, ph >> 2, pz >> 2);
+					boolean in = gen.getFirstFreeHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) == ph && b.is(key);
 					if (i == 4) {
 						if (!in) break;
 						biome = b;
@@ -192,7 +192,7 @@ public final class RTFWorldChecks {
 			if (isRainforest) rainforest++;
 			if (!isRainforest || !isSea) continue;
 			ocean++;
-			Holder<Biome> biome = level.getUncachedBiome(x >> 2, (sea - 8) >> 2, z >> 2);
+			Holder<Biome> biome = NoiseBiomes.at(level, x >> 2, (sea - 8) >> 2, z >> 2);
 			if (biome.is(Biomes.WARM_OCEAN)) warm++; else other.merge(biome.getRegisteredName(), 1, Integer::sum);
 		}
 		check.accept("the sea of the rainforest regions is warm ocean (" + warm + "/" + ocean + (other.isEmpty() ? "" : ", else " + other) + "; " + rainforest + " rainforest and " + seas + " sea points)", ocean < 10 || warm >= ocean * 0.9);
@@ -425,11 +425,11 @@ public final class RTFWorldChecks {
 		List<Integer> heights = new ArrayList<>();
 		for (int x = -4096; x <= 4096; x += 64) {
 			for (int z = -4096; z <= 4096; z += 64) {
-				int h = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+				int h = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
 				if (h <= sea) continue;
 				land++;
 				heights.add(h);
-				Biome biome = level.getUncachedBiome(x >> 2, h >> 2, z >> 2).value();
+				Biome biome = NoiseBiomes.at(level, x >> 2, h >> 2, z >> 2).value();
 				if (biome.getPrecipitationAt(new BlockPos(x, sea + 1, z), sea) == Biome.Precipitation.RAIN) {
 					rainLow++;
 					if (biome.getPrecipitationAt(new BlockPos(x, h, z), sea) == Biome.Precipitation.SNOW) snowHigh++;
@@ -451,8 +451,8 @@ public final class RTFWorldChecks {
 		{
 			for (int x = -2048; x <= 2048; x += 128) {
 				for (int z = -2048; z <= 2048; z += 128) {
-					int h = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
-					Holder<Biome> biome = level.getUncachedBiome(x >> 2, h >> 2, z >> 2);
+					int h = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+					Holder<Biome> biome = NoiseBiomes.at(level, x >> 2, h >> 2, z >> 2);
 					lines.add("base " + x + " " + z + " " + h + " " + biome.getRegisteredName());
 				}
 			}

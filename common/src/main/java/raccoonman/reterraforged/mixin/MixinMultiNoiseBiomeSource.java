@@ -12,13 +12,13 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import raccoonman.reterraforged.world.worldgen.RTFBiomeSource;
 import raccoonman.reterraforged.world.worldgen.biome.SwampHeights;
 
-// 26.3: the biomes are asked through resolvers (createResolver, createResolverForChunk), no longer through
+// 26.3: the biomes are asked through resolvers (createResolver, createResolverForChunk; 26.4: NoiseBiomeResolver), no longer through
 // getNoiseBiome(x, y, z, sampler); the resolvers they return are wrapped
 @Mixin(MultiNoiseBiomeSource.class)
 @Implements(@Interface(iface = RTFBiomeSource.class, prefix = "reterraforged$RTFBiomeSource$"))
@@ -35,19 +35,19 @@ abstract class MixinMultiNoiseBiomeSource {
 	}
 
 	@ModifyReturnValue(method = "createResolver", at = @At("RETURN"))
-	private BiomeResolver createResolver(BiomeResolver resolver, Climate.Sampler sampler) {
+	private NoiseBiomeResolver createResolver(NoiseBiomeResolver resolver, Climate.Sampler sampler) {
 		return this.limitSwamps(resolver, sampler);
 	}
 
 	@ModifyReturnValue(method = "createResolverForChunk", at = @At("RETURN"))
-	private BiomeResolver createResolverForChunk(BiomeResolver resolver, Climate.Sampler sampler, int minQuartX, int minQuartY, int minQuartZ, int maxQuartX, int maxQuartY, int maxQuartZ) {
+	private NoiseBiomeResolver createResolverForChunk(NoiseBiomeResolver resolver, Climate.Sampler sampler, int minQuartX, int minQuartY, int minQuartZ, int maxQuartX, int maxQuartY, int maxQuartZ) {
 		return this.limitSwamps(resolver, sampler);
 	}
 
 	// Highest Swamps, Lowland Swamps: a swamp too high above the sea, a lowland without one, is picked again (SwampHeights)
 	// from the climate at that place, changed by MixinClimateSampler; getNoiseBiome keeps TerraBlender's and the other mods' own changes
 	@Unique
-	private BiomeResolver limitSwamps(BiomeResolver resolver, Climate.Sampler sampler) {
+	private NoiseBiomeResolver limitSwamps(NoiseBiomeResolver resolver, Climate.Sampler sampler) {
 		SwampHeights heights = this.swampHeights;
 		if (heights == null) {
 			return resolver;

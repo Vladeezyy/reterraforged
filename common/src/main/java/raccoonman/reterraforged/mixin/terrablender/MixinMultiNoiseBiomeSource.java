@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.core.QuartPos;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
@@ -26,12 +26,12 @@ class MixinMultiNoiseBiomeSource {
 		method = "createResolverForChunk",
 		cancellable = true
 	)
-	private void createResolverForChunk(Climate.Sampler sampler, int minQuartX, int minQuartY, int minQuartZ, int sizeX, int sizeY, int sizeZ, CallbackInfoReturnable<BiomeResolver> callback) {
+	private void createResolverForChunk(Climate.Sampler sampler, int minQuartX, int minQuartY, int minQuartZ, int sizeX, int sizeY, int sizeZ, CallbackInfoReturnable<NoiseBiomeResolver> callback) {
 		if(!((Object) sampler instanceof TBClimateSampler tbClimateSampler) || tbClimateSampler.getUniqueness() == null) {
 			return;
 		}
 		DensitySampler.Bound uniqueness = tbClimateSampler.getUniqueness();
-		BiomeResolver resolver = callback.getReturnValue();
+		NoiseBiomeResolver resolver = callback.getReturnValue();
 		callback.setReturnValue((quartX, quartY, quartZ) -> {
 			TBCompat.CHUNK_UNIQUENESS.set(uniqueness.sampleValue(QuartPos.toBlock(quartX), QuartPos.toBlock(quartY), QuartPos.toBlock(quartZ)));
 			try {

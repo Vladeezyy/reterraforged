@@ -47,6 +47,15 @@ class StrataLastTest {
 	}
 
 	@Test
+	void theStoneFallbackStaysLast() {
+		// 26.4: the preset's rule ends with stone after the strata (no default block in the noise settings)
+		MaterialRule stone = MaterialRules.state(Blocks.STONE.defaultBlockState());
+		MaterialRule preset = MaterialRules.sequence(vanilla, deepslate, strata, stone);
+		MaterialRule merged = MaterialRules.sequence(preset, modA, modB);
+		assertEquals(List.of(vanilla, deepslate, modA, modB, strata, stone), rules(StrataLast.reorder(merged, StrataLastTest::isStrata)));
+	}
+
+	@Test
 	void thePresetsOwnRulesStayAsTheyAre() {
 		// nothing appended: the preset's rule itself, whose first element is not a sequence ending in the strata
 		MaterialRule base = MaterialRules.sequence(vanilla, deepslate);

@@ -1,5 +1,7 @@
 package raccoonman.reterraforged.world.worldgen.feature.placement.poisson;
 
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.InclusiveRange;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -77,6 +79,14 @@ public class FastPoissonModifier implements PlacementModifier {
         });
         return builder.build();
     }
+
+	// 26.4: the points are anywhere in the chunk of the place they are made for (FastPoisson keeps them inside it)
+	@Override
+	public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> inputDomain) {
+		int min = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(inputDomain.minInclusive()));
+		int max = SectionPos.sectionToBlockCoord(SectionPos.blockToSectionCoord(inputDomain.maxInclusive())) + 15;
+		return new InclusiveRange<>(min, max);
+	}
 
 	@Override
 	public MapCodec<FastPoissonModifier> codec() {

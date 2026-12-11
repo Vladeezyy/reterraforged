@@ -64,8 +64,8 @@ public final class RTFFingerprint {
 		{
 			for (int x = -16384; x <= 16384; x += 512) {
 				for (int z = -16384; z <= 16384; z += 512) {
-					int h = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
-					String biome = level.getUncachedBiome(x >> 2, h >> 2, z >> 2).getRegisteredName();
+					int h = gen.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
+					String biome = NoiseBiomes.at(level, x >> 2, h >> 2, z >> 2).getRegisteredName();
 					lines.add("base " + x + " " + z + " " + h + " " + biome);
 					all = all * 31 + h * 31L + biome.hashCode();
 				}
@@ -108,8 +108,9 @@ public final class RTFFingerprint {
 			for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
 				h = h * 31 + Block.getId(section.getBlockState(x, y, z));
 			}
+			// 26.4: a section keeps the biome of each block; one per quart (its corner block), as the noise biomes before
 			for (int y = 0; y < 4; y++) for (int z = 0; z < 4; z++) for (int x = 0; x < 4; x++) {
-				Holder<Biome> biome = section.getNoiseBiome(x, y, z);
+				Holder<Biome> biome = section.getBiome(x << 2, y << 2, z << 2);
 				h = h * 31 + biome.getRegisteredName().hashCode();
 			}
 		}

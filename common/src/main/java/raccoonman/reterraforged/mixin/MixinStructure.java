@@ -10,11 +10,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationStub;
 import raccoonman.reterraforged.registries.RTFRegistries;
+import raccoonman.reterraforged.world.worldgen.OverworldRegistries;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.structure.rule.StructureRule;
 
@@ -39,7 +41,13 @@ public class MixinStructure {
 		if(!((Object) generationContext.randomState() instanceof RTFRandomState rtfRandomState) || rtfRandomState.generatorContext() == null) {
 			return;
 		}
-		RegistryLookup<StructureRule> structureRules = generationContext.registryAccess().lookupOrThrow(RTFRegistries.STRUCTURE_RULE);
+		// 26.4: the context has a HolderGetter.Provider; structure generation passes the level's registries (a lookup
+		// provider), anything else falls back to the overworld's
+		HolderLookup.Provider registries = generationContext.registryAccess() instanceof HolderLookup.Provider provider ? provider : OverworldRegistries.get();
+		if(registries == null) {
+			return;
+		}
+		RegistryLookup<StructureRule> structureRules = registries.lookupOrThrow(RTFRegistries.STRUCTURE_RULE);
 		Map.Entry<RegistryLookup<StructureRule>, List<StructureRule>> cached = reterraforged$rules;
 		if(cached == null || cached.getKey() != structureRules) {
 			cached = Map.entry(structureRules, structureRules.listElements().map(Holder::value).toList());
