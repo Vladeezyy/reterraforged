@@ -1,7 +1,9 @@
 package raccoonman.reterraforged.neoforge;
 
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.neoforged.neoforge.client.event.RegisterPresetEditorsEvent;
+import net.minecraft.client.gui.screens.worldselection.PresetEditor;
+import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
 
 class RTFNeoForgeClient {
@@ -19,9 +21,11 @@ class RTFNeoForgeClient {
 		});
 	}
 
-	public static void registerPresetEditors(RegisterPresetEditorsEvent event) {
+	// NeoForge 26.4 dropped RegisterPresetEditorsEvent: editors are now a client registry keyed by the world preset id
+	// (ClientHooks.getWorldPresetEditor), where NeoForge itself puts the vanilla flat and single biome ones
+	public static void registerPresetEditors(RegisterEvent event) {
 		// the default world type's Customize button opens the mod's settings (whether the world uses them is the create
 		// world screen's switch, RTFCreateWorld)
-		event.register(WorldPresets.NORMAL, (screen, ctx) -> new PresetConfigScreen(screen));
+		event.register(NeoForgeClientRegistries.Keys.WORLD_PRESET_EDITOR, WorldPresets.NORMAL.identifier(), () -> (PresetEditor) (screen, ctx) -> new PresetConfigScreen(screen));
 	}
 }
