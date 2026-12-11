@@ -65,7 +65,7 @@ public final class RTFFingerprint {
 			for (int x = -16384; x <= 16384; x += 512) {
 				for (int z = -16384; z <= 16384; z += 512) {
 					int h = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs);
-					String biome = level.getUncachedNoiseBiome(x >> 2, h >> 2, z >> 2).getRegisteredName();
+					String biome = level.getUncachedBiome(x >> 2, h >> 2, z >> 2).getRegisteredName();
 					lines.add("base " + x + " " + z + " " + h + " " + biome);
 					all = all * 31 + h * 31L + biome.hashCode();
 				}

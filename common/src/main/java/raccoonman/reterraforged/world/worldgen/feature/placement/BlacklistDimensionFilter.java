@@ -29,7 +29,7 @@ class BlacklistDimensionFilter implements PlacementFilter {
 	
 	@Override
 	public boolean shouldPlace(PlacementContext ctx, RandomSource rand, BlockPos pos) {
-		WorldGenLevel level = ctx.getLevel();
+		WorldGenLevel level = ctx.level();
 		MinecraftServer server = level.getServer();
 		
 		for(ResourceKey<Level> key : this.levelKeys) {

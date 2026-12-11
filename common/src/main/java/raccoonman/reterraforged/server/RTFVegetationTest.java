@@ -219,7 +219,7 @@ public final class RTFVegetationTest {
 		for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) {
 			int px = centre.getX() + i * size / 8, pz = centre.getZ() + j * size / 8;
 			ctx.lookup.applyCell(cell, px, pz, false);
-			if (cell.height > ctx.levels.water && level.getUncachedNoiseBiome(px >> 2, ctx.levels.scale(cell.height) >> 2, pz >> 2).is(key)) inside++;
+			if (cell.height > ctx.levels.water && level.getUncachedBiome(px >> 2, ctx.levels.scale(cell.height) >> 2, pz >> 2).is(key)) inside++;
 		}
 		return inside;
 	}

@@ -59,8 +59,8 @@ public class FastPoissonModifier implements PlacementModifier {
 	}
 
 	private Stream<BlockPos> getPositions(PlacementContext ctx, RandomSource random, BlockPos pos) {
-		WorldGenLevel level = ctx.getLevel();
-		ChunkAccess chunk = ctx.getLevel().getChunk(pos);
+		WorldGenLevel level = ctx.level();
+		ChunkAccess chunk = ctx.level().getChunk(pos);
 		long levelSeed = level.getSeed();
 		int seed = (int) levelSeed + 234523;
 		ChunkPos chunkPos = chunk.getPos();

@@ -172,7 +172,7 @@ public final class RTFSurfaceMap {
 					int px = spawn.getX() + x + (i % 3 - 1) * 24, pz = spawn.getZ() + z + (i / 3 - 1) * 24;
 					ctx.lookup.applyCell(cell, px, pz, false);
 					int ph = ctx.levels.scale(cell.height);
-					boolean in = cell.height > ctx.levels.water && level.getUncachedNoiseBiome(px >> 2, ph >> 2, pz >> 2).is(key);
+					boolean in = cell.height > ctx.levels.water && level.getUncachedBiome(px >> 2, ph >> 2, pz >> 2).is(key);
 					if (i == 4) {
 						if (!in) break;
 						h = ph;

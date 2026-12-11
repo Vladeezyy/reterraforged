@@ -21,7 +21,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.block.state.BlockState;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
 import net.minecraft.core.Holder;

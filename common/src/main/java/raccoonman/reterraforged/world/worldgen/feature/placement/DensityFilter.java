@@ -51,10 +51,10 @@ public final class DensityFilter implements PlacementModifier {
 	}
 
 	private boolean scales(PlacementContext ctx) {
-		RandomState randomState = ctx.getLevel().getLevel().getChunkSource().randomState();
+		RandomState randomState = ctx.level().getLevel().getChunkSource().randomState();
 		Scope scope = this.scope;
 		if (scope == null || scope.randomState() != randomState) {
-			scope = new Scope(randomState, scalesIn(randomState, ctx.getLevel().registryAccess()));
+			scope = new Scope(randomState, scalesIn(randomState, ctx.level().registryAccess()));
 			this.scope = scope;
 		}
 		return scope.scales();
