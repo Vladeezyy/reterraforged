@@ -7,9 +7,9 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -86,32 +86,32 @@ public final class RTFSelfTest {
 			String result = new RTFSelfTest().run(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		})).then(Commands.literal("previewmap").then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("zoom", IntegerArgumentType.integer(1, 256)).then(Commands.argument("spec", StringArgumentType.greedyString()).executes(ctx -> {
-			String result = RTFPreviewMap.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"), IntegerArgumentType.getInteger(ctx, "zoom"), StringArgumentType.getString(ctx, "spec"));
+		})).then(Commands.literal("previewmap").then(Commands.argument("name", StringArgument.word()).then(Commands.argument("zoom", IntegerArgument.integer(1, 256)).then(Commands.argument("spec", StringArgument.greedyString()).executes(ctx -> {
+			String result = RTFPreviewMap.run(ctx.getSource().getServer(), StringArgument.getString(ctx, "name"), IntegerArgument.getInteger(ctx, "zoom"), StringArgument.getString(ctx, "spec"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}))))).then(Commands.literal("valleys").then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer()).then(Commands.argument("seed", LongArgumentType.longArg()).then(Commands.argument("spec", StringArgumentType.greedyString()).executes(ctx -> {
-			String result = RTFValleyTest.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"), IntegerArgumentType.getInteger(ctx, "x"), IntegerArgumentType.getInteger(ctx, "z"), LongArgumentType.getLong(ctx, "seed"), StringArgumentType.getString(ctx, "spec"));
+		}))))).then(Commands.literal("valleys").then(Commands.argument("name", StringArgument.word()).then(Commands.argument("x", IntegerArgument.integer()).then(Commands.argument("z", IntegerArgument.integer()).then(Commands.argument("seed", LongArgument.longArg()).then(Commands.argument("spec", StringArgument.greedyString()).executes(ctx -> {
+			String result = RTFValleyTest.run(ctx.getSource().getServer(), StringArgument.getString(ctx, "name"), IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "z"), LongArgument.getLong(ctx, "seed"), StringArgument.getString(ctx, "spec"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))))))).then(Commands.literal("bench").executes(ctx -> {
 			String result = RTFBench.start(ctx.getSource().getServer(), 32);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("size", IntegerArgumentType.integer(1, 128)).executes(ctx -> {
-			String result = RTFBench.start(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "size"));
+		}).then(Commands.argument("size", IntegerArgument.integer(1, 128)).executes(ctx -> {
+			String result = RTFBench.start(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "size"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("chunkX", IntegerArgumentType.integer()).then(Commands.argument("chunkZ", IntegerArgumentType.integer()).executes(ctx -> {
-			String result = RTFBench.start(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "size"), IntegerArgumentType.getInteger(ctx, "chunkX"), IntegerArgumentType.getInteger(ctx, "chunkZ"));
+		}).then(Commands.argument("chunkX", IntegerArgument.integer()).then(Commands.argument("chunkZ", IntegerArgument.integer()).executes(ctx -> {
+			String result = RTFBench.start(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "size"), IntegerArgument.getInteger(ctx, "chunkX"), IntegerArgument.getInteger(ctx, "chunkZ"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))))).then(Commands.literal("tilebench").executes(ctx -> {
 			String result = RTFTileBench.start(ctx.getSource().getServer(), 60);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("tiles", IntegerArgumentType.integer(1, 1000)).executes(ctx -> {
-			String result = RTFTileBench.start(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "tiles"));
+		}).then(Commands.argument("tiles", IntegerArgument.integer(1, 1000)).executes(ctx -> {
+			String result = RTFTileBench.start(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "tiles"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("fault").executes(ctx -> {
@@ -154,12 +154,12 @@ public final class RTFSelfTest {
 			String result = RTFHoleTest.run(ctx.getSource().getServer(), 16);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("chunks", IntegerArgumentType.integer(4, 64)).executes(ctx -> {
-			String result = RTFHoleTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		}).then(Commands.argument("chunks", IntegerArgument.integer(4, 64)).executes(ctx -> {
+			String result = RTFHoleTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}))).then(Commands.literal("locate").then(Commands.argument("structure and biome", StringArgumentType.greedyString()).executes(ctx -> {
-			String[] args = StringArgumentType.getString(ctx, "structure and biome").trim().split("\\s+");
+		}))).then(Commands.literal("locate").then(Commands.argument("structure and biome", StringArgument.greedyString()).executes(ctx -> {
+			String[] args = StringArgument.getString(ctx, "structure and biome").trim().split("\\s+");
 			String result = args.length == 2 ? RTFLocateTest.run(ctx.getSource().getServer(), args[0], args[1]) : "[RTF locate] FAIL usage: rtf locate <structure> <biome>";
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
@@ -167,24 +167,24 @@ public final class RTFSelfTest {
 			String result = RTFFloatingTest.run(ctx.getSource().getServer(), 16);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("chunks", IntegerArgumentType.integer(4, 64)).executes(ctx -> {
-			String result = RTFFloatingTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		}).then(Commands.argument("chunks", IntegerArgument.integer(4, 64)).executes(ctx -> {
+			String result = RTFFloatingTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("heights").executes(ctx -> {
 			String result = RTFWorldChecks.heights(ctx.getSource().getServer(), "");
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
-			String result = RTFWorldChecks.heights(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"));
+		}).then(Commands.argument("name", StringArgument.word()).executes(ctx -> {
+			String result = RTFWorldChecks.heights(ctx.getSource().getServer(), StringArgument.getString(ctx, "name"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("fingerprint").executes(ctx -> {
 			String result = RTFFingerprint.run(ctx.getSource().getServer(), "");
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("name", StringArgumentType.word()).executes(ctx -> {
-			String result = RTFFingerprint.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"));
+		}).then(Commands.argument("name", StringArgument.word()).executes(ctx -> {
+			String result = RTFFingerprint.run(ctx.getSource().getServer(), StringArgument.getString(ctx, "name"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("weather").executes(ctx -> {
@@ -195,8 +195,8 @@ public final class RTFSelfTest {
 			String result = RTFWorldChecks.extremes(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		})).then(Commands.literal("dungeons").then(Commands.argument("chunks", IntegerArgumentType.integer(1, 64)).executes(ctx -> {
-			String result = RTFWorldChecks.countDungeons(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		})).then(Commands.literal("dungeons").then(Commands.argument("chunks", IntegerArgument.integer(1, 64)).executes(ctx -> {
+			String result = RTFWorldChecks.countDungeons(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("biomemods").executes(ctx -> {
@@ -219,36 +219,36 @@ public final class RTFSelfTest {
 			String result = RTFSurfaceMap.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), 12);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("chunks", IntegerArgumentType.integer(2, 64)).executes(ctx -> {
-			String result = RTFSurfaceMap.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		}).then(Commands.argument("chunks", IntegerArgument.integer(2, 64)).executes(ctx -> {
+			String result = RTFSurfaceMap.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer()).executes(ctx -> {
-			String result = RTFSurfaceMap.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgumentType.getInteger(ctx, "chunks"), new net.minecraft.core.BlockPos(IntegerArgumentType.getInteger(ctx, "x"), 0, IntegerArgumentType.getInteger(ctx, "z")));
+		}).then(Commands.argument("x", IntegerArgument.integer()).then(Commands.argument("z", IntegerArgument.integer()).executes(ctx -> {
+			String result = RTFSurfaceMap.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgument.getInteger(ctx, "chunks"), new net.minecraft.core.BlockPos(IntegerArgument.getInteger(ctx, "x"), 0, IntegerArgument.getInteger(ctx, "z")));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		})))))).then(Commands.literal("snowgrid").then(Commands.argument("biome", net.minecraft.commands.arguments.IdentifierArgument.id()).executes(ctx -> {
 			String result = RTFSnowGridTest.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), 12);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("chunks", IntegerArgumentType.integer(2, 64)).executes(ctx -> {
-			String result = RTFSnowGridTest.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		}).then(Commands.argument("chunks", IntegerArgument.integer(2, 64)).executes(ctx -> {
+			String result = RTFSnowGridTest.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		})))).then(Commands.literal("vegetation").executes(ctx -> {
 			String result = RTFVegetationTest.run(ctx.getSource().getServer(), null, 16);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("biome", net.minecraft.commands.arguments.IdentifierArgument.id()).then(Commands.argument("chunks", IntegerArgumentType.integer(2, 64)).executes(ctx -> {
-			String result = RTFVegetationTest.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		}).then(Commands.argument("biome", net.minecraft.commands.arguments.IdentifierArgument.id()).then(Commands.argument("chunks", IntegerArgument.integer(2, 64)).executes(ctx -> {
+			String result = RTFVegetationTest.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		})))).then(Commands.literal("strata").executes(ctx -> {
 			String result = RTFStrataTest.run(ctx.getSource().getServer(), 8);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("chunks", IntegerArgumentType.integer(1, 64)).executes(ctx -> {
-			String result = RTFStrataTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "chunks"));
+		}).then(Commands.argument("chunks", IntegerArgument.integer(1, 64)).executes(ctx -> {
+			String result = RTFStrataTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("snowline").executes(ctx -> {
@@ -259,8 +259,8 @@ public final class RTFSelfTest {
 			String result = exportPreset(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("stress", StringArgumentType.greedyString()).executes(ctx -> {
-			String result = exportStressPreset(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "stress"));
+		}).then(Commands.argument("stress", StringArgument.greedyString()).executes(ctx -> {
+			String result = exportStressPreset(ctx.getSource().getServer(), StringArgument.getString(ctx, "stress"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("stress").executes(ctx -> {
@@ -279,8 +279,8 @@ public final class RTFSelfTest {
 			String result = RTFEffectTest.runCurves(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		})).then(Commands.argument("random", IntegerArgumentType.integer(0)).executes(ctx -> {
-			String result = RTFStressTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "random"));
+		})).then(Commands.argument("random", IntegerArgument.integer(0)).executes(ctx -> {
+			String result = RTFStressTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "random"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))));
