@@ -1,6 +1,6 @@
 # ReTerraForged
 
-TerraForged-style world generation for Minecraft **1.21.1 – 26.3** · **NeoForge** & **Fabric** · the generation of
+TerraForged-style world generation for Minecraft **1.21.1 – 26.4** · **NeoForge** & **Fabric** · the generation of
 ReTerraForged 0.0.6, fixed and ported.
 
 <p align="center">
@@ -38,6 +38,7 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 
 | Minecraft | Release | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
+| 26.4 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
 | 26.3 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
 | 26.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
 | 26.1.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
@@ -50,7 +51,7 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 | 1.21.1 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 Every release has a NeoForge jar, a Fabric jar (Fabric API required) and a preset datapack for servers.
-New versions are released for 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3; 1.21.3 to 1.21.10 stay at 0.0.25.
+New versions are released for 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4; 1.21.3 to 1.21.10 stay at 0.0.25.
 Earlier versions stay on the [releases page](https://github.com/Vladeezyy/reterraforged/releases), and their source
 on protected branches `release/<version>-<minecraft>` (for example `release/0.0.14-1.21.1`).
 
@@ -198,6 +199,7 @@ from files are held to valid values, and a broken file in the presets folder no 
 - **Lowland Swamps with biome mods:** swamps go where the terrain is low, mostly river valleys, because the setting does not reshape the land. With
   Biomes O' Plenty and Terralith at 12 / 12 they cover about 10 % of the land and only about 3 % of them are wide. Wide swamps come from Swamp Basins (see
   [#28](https://github.com/Vladeezyy/reterraforged/issues/28)).
+- **Worlds made on 26.3 do not open on 26.4** (0.0.37): the preset datapack in them uses `minecraft:interpolated`, which Minecraft 26.4 removed, and the game stops loading the world (`Unknown registry key ... minecraft:interpolated`). Keep playing such a world on 26.3, or make a new world on 26.4.
 
 ## Problems and fixes in detail
 
@@ -520,7 +522,7 @@ the biome up at the surface already.
 - Works with **Distant Horizons**, **Iris** and **Sodium**.
 - **Ecliptic Seasons**: rain, snow and their sound work since 0.0.25 (tested with 0.15.5 on 1.21.1 NeoForge).
 - **TerraBlender** and biome mods using it are supported: biome regions follow the ReTerraForged map. Tested with
-  **Biomes O' Plenty** and **Terralith** together on 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (NeoForge and Fabric). On
+  **Biomes O' Plenty** and **Terralith** together on 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (NeoForge and Fabric), not yet on 26.4. On
   26.3 install TerraBlender yourself: Biomes O' Plenty needs it but its Modrinth page does not list it. With Terralith
   the vanilla forests grow Terralith's trees instead of the ReTerraForged ones: Terralith rewrites their feature lists.
 - For cave biome mods there is a cave compatibility mode on the Caves page.
@@ -741,6 +743,7 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 
 | Minecraft | Релиз | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
+| 26.4 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
 | 26.3 | [0.0.36](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.36-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
 | 26.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
 | 26.1.2 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
@@ -753,7 +756,7 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 | 1.21.1 | [0.0.37](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.37-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 В каждом релизе — jar для NeoForge, jar для Fabric (нужен Fabric API) и датапак пресета для серверов.
-Новые версии выходят для 1.21.1, 1.21.11, 26.1.2, 26.2 и 26.3; 1.21.3–1.21.10 остаются на 0.0.25.
+Новые версии выходят для 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 и 26.4; 1.21.3–1.21.10 остаются на 0.0.25.
 Прошлые версии остаются на [странице релизов](https://github.com/Vladeezyy/reterraforged/releases), а их исходники —
 в защищённых ветках `release/<версия>-<minecraft>` (например, `release/0.0.14-1.21.1`).
 
@@ -899,6 +902,7 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 - **«Болота в низинах» с модами биомов:** болота идут туда, где рельеф низкий, в основном в долины рек, потому что настройка не меняет форму суши. С
   Biomes O' Plenty и Terralith при 12 / 12 они занимают около 10 % суши, и широких среди них только около 3 %. Широкие болота даёт настройка «Болотные низины» (см.
   [#28](https://github.com/Vladeezyy/reterraforged/issues/28)).
+- **Миры, созданные на 26.3, на 26.4 не открываются** (0.0.37): датапак пресета в них использует `minecraft:interpolated`, которого в Minecraft 26.4 больше нет, и игра не загружает мир (`Unknown registry key ... minecraft:interpolated`). Играйте в такой мир на 26.3 или создайте новый мир на 26.4.
 
 ## Проблемы и исправления подробно
 
@@ -1218,7 +1222,7 @@ y 0, так что рельеф не меняется. Чанки, создан�
 - Работает вместе с **Distant Horizons**, **Iris** и **Sodium**.
 - **Ecliptic Seasons**: дождь, снег и их звук работают с 0.0.25 (проверено с 0.15.5 на 1.21.1 NeoForge).
 - **TerraBlender** и моды на биомы через него поддерживаются: регионы биомов берутся из карты ReTerraForged.
-  Проверено с **Biomes O' Plenty** и **Terralith** вместе на 1.21.1, 1.21.11, 26.1.2, 26.2 и 26.3 (NeoForge и Fabric).
+  Проверено с **Biomes O' Plenty** и **Terralith** вместе на 1.21.1, 1.21.11, 26.1.2, 26.2 и 26.3 (NeoForge и Fabric), на 26.4 пока нет.
   На 26.3 TerraBlender ставьте сами: Biomes O' Plenty он нужен, но на его странице Modrinth не указан. С Terralith
   в ванильных лесах растут деревья Terralith, а не ReTerraForged: Terralith переписывает их списки фич.
 - Для модов на пещерные биомы есть режим совместимости пещер на странице «Пещеры».
