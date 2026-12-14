@@ -13,6 +13,7 @@ import javax.imageio.ImageIO;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
@@ -92,7 +93,7 @@ public final class RTFVegetationTest {
 		centre = middle(level, key, centre, size);
 		int cx0 = (centre.getX() >> 4) - chunks / 2, cz0 = (centre.getZ() >> 4) - chunks / 2;
 		boolean[][] land = new boolean[size][size], water = new boolean[size][size], trunk = new boolean[size][size];
-		long short_ = 0, tall = 0, fern = 0, largeFern = 0, flowers = 0, other = 0;
+		long short_ = 0, tall = 0, fern = 0, largeFern = 0, flowers = 0, other = 0, modTrunks = 0, floating = 0;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		long nanos = 0;
 		for (int cx = 0; cx < chunks; cx++) for (int cz = 0; cz < chunks; cz++) {
@@ -102,7 +103,7 @@ public final class RTFVegetationTest {
 			for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
 				int wx = (cx0 + cx) * 16 + x, wz = (cz0 + cz) * 16 + z;
 				long s = 0, t = 0, f = 0, lf = 0, fl = 0, o = 0;
-				boolean wet = false, isTrunk = false;
+				boolean wet = false, isTrunk = false, modTrunk = false, floats = false;
 				int y = c.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 				for (; y > level.getMinBuildHeight(); y--) {
 					BlockState state = c.getBlockState(pos.set(wx, y, wz));
@@ -113,7 +114,17 @@ public final class RTFVegetationTest {
 						isTrunk = state.getOptionalValue(RotatedPillarBlock.AXIS).orElse(Direction.Axis.Y) == Direction.Axis.Y
 							&& !below.is(BlockTags.LOGS) && !below.isAir() && !below.is(BlockTags.LEAVES)
 							&& c.getBlockState(pos.set(wx, y + 1, wz)).is(BlockTags.LOGS);
-						if (isTrunk) { y--; break; }
+						if (isTrunk) {
+							// another mod's tree (Dynamic Trees: its branches are logs, on its own rooty soil): its trunk, and
+							// whether its ground hangs over air or water (a floating tree on a slope)
+							if (!BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft")) {
+								modTrunk = true;
+								BlockState under = c.getBlockState(pos.set(wx, y - 2, wz));
+								floats = !BuiltInRegistries.BLOCK.getKey(below.getBlock()).getNamespace().equals("minecraft") && (under.isAir() || !under.getFluidState().isEmpty());
+							}
+							y--;
+							break;
+						}
 						continue;
 					}
 					if (!state.getFluidState().isEmpty()) { wet = true; break; }
@@ -132,6 +143,8 @@ public final class RTFVegetationTest {
 				if (!wet && level.getBiome(pos.set(wx, y + 1, wz)).is(key)) {
 					land[ix][iz] = true;
 					short_ += s; tall += t; fern += f; largeFern += lf; flowers += fl; other += o;
+					if (modTrunk) modTrunks++;
+					if (floats) floating++;
 				}
 			}
 		}
@@ -175,7 +188,8 @@ public final class RTFVegetationTest {
 		double p95 = n == 0 ? 0 : Math.sqrt(near[(int) (n * 0.95)]), furthest = n == 0 ? 0 : Math.sqrt(near[n - 1]);
 		String line = String.format(Locale.ROOT, "%s at %d %d: land=%d%% trees=%.2f empty16=%.0f%% empty32=%.0f%% uneven=%.2f nearest95=%.0f nearestMax=%.0f short=%.1f tall=%.1f fern=%.1f largeFern=%.1f flowers=%.1f other=%.1f gen=%.1fms",
 			biome, centre.getX(), centre.getZ(), landColumns * 100 / (size * size), trees * perChunk, empty(land, trunk, 16) * 100, empty(land, trunk, 32) * 100, uneven(land, tree, 32), p95, furthest,
-			short_ * perChunk, tall * perChunk, fern * perChunk, largeFern * perChunk, flowers * perChunk, other * perChunk, nanos / 1.0E6 / (chunks * chunks));
+			short_ * perChunk, tall * perChunk, fern * perChunk, largeFern * perChunk, flowers * perChunk, other * perChunk, nanos / 1.0E6 / (chunks * chunks))
+			+ (modTrunks > 0 ? String.format(Locale.ROOT, " modTrunks=%d%% floating=%d", modTrunks * 100 / Math.max(1, trunkColumns(land, trunk)), floating) : "");
 		BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
 		for (int x = 0; x < size; x++) for (int z = 0; z < size; z++) {
 			image.setRGB(x, z, trunk[x][z] ? 0x103010 : water[x][z] ? 0x4060c0 : land[x][z] ? 0xb8d8a0 : 0xc0c0c0);
@@ -222,6 +236,13 @@ public final class RTFVegetationTest {
 			if (cell.height > ctx.levels.water && level.getUncachedNoiseBiome(px >> 2, ctx.levels.scale(cell.height) >> 2, pz >> 2).is(key)) inside++;
 		}
 		return inside;
+	}
+
+	// trunk columns on land of the biome
+	private static long trunkColumns(boolean[][] land, boolean[][] trunk) {
+		long n = 0;
+		for (int x = 0; x < land.length; x++) for (int z = 0; z < land.length; z++) if (land[x][z] && trunk[x][z]) n++;
+		return n;
 	}
 
 	// the deviation of the trees per size x size window over their mean, on windows of land of the biome (half a window
