@@ -378,10 +378,14 @@ public final class RTFSelfTest {
 		check("the density sliders act in the overworld", raccoonman.reterraforged.world.worldgen.feature.placement.DensityFilter.scalesIn(level.getChunkSource().randomState(), level.registryAccess()));
 		// the preset's biome modifiers are applied: the forest has the mod's trees instead of vanilla's (on NeoForge
 		// they were left out of the preset datapack, and every tree was vanilla)
-		List<String> trees = level.registryAccess().lookupOrThrow(Registries.BIOME).getValue(Biomes.FOREST).getGenerationSettings().features().stream()
-			.flatMap(HolderSet::stream).map(Holder::unwrapKey).flatMap(Optional::stream).map((key) -> key.identifier().toString())
-			.filter((id) -> id.endsWith("trees") || id.contains("trees_")).toList();
-		check("the forest grows ReTerraForged trees, not vanilla ones " + trees, trees.equals(List.of(RTFCommon.MOD_ID + ":forest_trees")));
+		List<String> features = level.registryAccess().lookupOrThrow(Registries.BIOME).getValue(Biomes.FOREST).getGenerationSettings().features().stream()
+			.flatMap(HolderSet::stream).map(Holder::unwrapKey).flatMap(Optional::stream).map((key) -> key.identifier().toString()).toList();
+		List<String> trees = features.stream().filter((id) -> id.endsWith("trees") || id.contains("trees_")).toList();
+		// a mod that grows every tree itself (Dynamic Trees) takes the vanilla trees out before our modifier would replace
+		// them: then neither ours nor vanilla's are left, and that mod's features are in the list
+		List<String> others = features.stream().filter((id) -> !id.startsWith("minecraft:") && !id.startsWith(RTFCommon.MOD_ID + ":")).toList();
+		boolean otherMod = trees.isEmpty() && !others.isEmpty();
+		check("the forest grows ReTerraForged trees, not vanilla ones " + (otherMod ? "(no trees of either, another mod's features " + others + ")" : trees), trees.equals(List.of(RTFCommon.MOD_ID + ":forest_trees")) || otherMod);
 		// the datapack's biome modifiers reach this loader whichever loader exported it: NeoForge reads
 		// neoforge/biome_modifier, Fabric forge/biome_modifier, and a pack with only the other one's folder gave a world
 		// without them (no swamp surface, erosion, trees of the preset). PRESET_ZIP=<the other loader's export>
