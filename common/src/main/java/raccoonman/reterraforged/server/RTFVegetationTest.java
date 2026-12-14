@@ -94,6 +94,7 @@ public final class RTFVegetationTest {
 		int cx0 = (centre.getX() >> 4) - chunks / 2, cz0 = (centre.getZ() >> 4) - chunks / 2;
 		boolean[][] land = new boolean[size][size], water = new boolean[size][size], trunk = new boolean[size][size];
 		long short_ = 0, tall = 0, fern = 0, largeFern = 0, flowers = 0, other = 0, modTrunks = 0, floating = 0;
+		List<String> floatingAt = new ArrayList<>();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		long nanos = 0;
 		for (int cx = 0; cx < chunks; cx++) for (int cz = 0; cz < chunks; cz++) {
@@ -104,6 +105,7 @@ public final class RTFVegetationTest {
 				int wx = (cx0 + cx) * 16 + x, wz = (cz0 + cz) * 16 + z;
 				long s = 0, t = 0, f = 0, lf = 0, fl = 0, o = 0;
 				boolean wet = false, isTrunk = false, modTrunk = false, floats = false;
+				String floatInfo = null;
 				int y = c.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 				for (; y > level.getMinY(); y--) {
 					BlockState state = c.getBlockState(pos.set(wx, y, wz));
@@ -121,6 +123,7 @@ public final class RTFVegetationTest {
 								modTrunk = true;
 								BlockState under = c.getBlockState(pos.set(wx, y - 2, wz));
 								floats = !BuiltInRegistries.BLOCK.getKey(below.getBlock()).getNamespace().equals("minecraft") && (under.isAir() || !under.getFluidState().isEmpty());
+								if (floats) floatInfo = wx + "," + (y - 1) + "," + wz + ":" + BuiltInRegistries.BLOCK.getKey(below.getBlock()).getPath() + "/" + BuiltInRegistries.BLOCK.getKey(under.getBlock()).getPath();
 							}
 							y--;
 							break;
@@ -144,7 +147,7 @@ public final class RTFVegetationTest {
 					land[ix][iz] = true;
 					short_ += s; tall += t; fern += f; largeFern += lf; flowers += fl; other += o;
 					if (modTrunk) modTrunks++;
-					if (floats) floating++;
+					if (floats && floating++ < 5) floatingAt.add(floatInfo);
 				}
 			}
 		}
@@ -189,7 +192,7 @@ public final class RTFVegetationTest {
 		String line = String.format(Locale.ROOT, "%s at %d %d: land=%d%% trees=%.2f empty16=%.0f%% empty32=%.0f%% uneven=%.2f nearest95=%.0f nearestMax=%.0f short=%.1f tall=%.1f fern=%.1f largeFern=%.1f flowers=%.1f other=%.1f gen=%.1fms",
 			biome, centre.getX(), centre.getZ(), landColumns * 100 / (size * size), trees * perChunk, empty(land, trunk, 16) * 100, empty(land, trunk, 32) * 100, uneven(land, tree, 32), p95, furthest,
 			short_ * perChunk, tall * perChunk, fern * perChunk, largeFern * perChunk, flowers * perChunk, other * perChunk, nanos / 1.0E6 / (chunks * chunks))
-			+ (modTrunks > 0 ? String.format(Locale.ROOT, " modTrunks=%d%% floating=%d", modTrunks * 100 / Math.max(1, trunkColumns(land, trunk)), floating) : "");
+			+ (modTrunks > 0 ? String.format(Locale.ROOT, " modTrunks=%d%% floating=%d", modTrunks * 100 / Math.max(1, trunkColumns(land, trunk)), floating) + (floatingAt.isEmpty() ? "" : " floatingAt=" + String.join(";", floatingAt)) : "");
 		BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
 		for (int x = 0; x < size; x++) for (int z = 0; z < size; z++) {
 			image.setRGB(x, z, trunk[x][z] ? 0x103010 : water[x][z] ? 0x4060c0 : land[x][z] ? 0xb8d8a0 : 0xc0c0c0);
