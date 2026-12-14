@@ -232,8 +232,8 @@ public final class RTFVegetationTest {
 		int inside = 0;
 		for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) {
 			int px = centre.getX() + i * size / 8, pz = centre.getZ() + j * size / 8;
-			ctx.lookup.applyCell(cell, px, pz, false);
-			if (cell.height > ctx.levels.water && level.getUncachedNoiseBiome(px >> 2, ctx.levels.scale(cell.height) >> 2, pz >> 2).is(key)) inside++;
+			int h = RTFSurfaceMap.landHeight(level, ctx, cell, px, pz);
+			if (h != Integer.MIN_VALUE && level.getUncachedNoiseBiome(px >> 2, h >> 2, pz >> 2).is(key)) inside++;
 		}
 		return inside;
 	}

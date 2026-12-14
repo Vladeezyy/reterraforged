@@ -170,9 +170,8 @@ public final class RTFSurfaceMap {
 				int inside = 0, h = 0;
 				for (int i = 0; i < 9; i++) {
 					int px = spawn.getX() + x + (i % 3 - 1) * 24, pz = spawn.getZ() + z + (i / 3 - 1) * 24;
-					ctx.lookup.applyCell(cell, px, pz, false);
-					int ph = ctx.levels.scale(cell.height);
-					boolean in = cell.height > ctx.levels.water && level.getUncachedNoiseBiome(px >> 2, ph >> 2, pz >> 2).is(key);
+					int ph = landHeight(level, ctx, cell, px, pz);
+					boolean in = ph != Integer.MIN_VALUE && level.getUncachedNoiseBiome(px >> 2, ph >> 2, pz >> 2).is(key);
 					if (i == 4) {
 						if (!in) break;
 						h = ph;
@@ -183,5 +182,14 @@ public final class RTFSurfaceMap {
 			}
 		}
 		return null;
+	}
+
+	// the height of the ground at x z, or Integer.MIN_VALUE under the sea, from the generator of ReTerraForged; in a world
+	// without it (ctx null: NOPRESET=1, a reference) 8 blocks above the sea, where the biomes of the land are (the
+	// world's own getBaseHeight is far too slow for this search, see above)
+	static int landHeight(ServerLevel level, GeneratorContext ctx, Cell cell, int x, int z) {
+		if (ctx == null) return level.getSeaLevel() + 8;
+		ctx.lookup.applyCell(cell, x, z, false);
+		return cell.height > ctx.levels.water ? ctx.levels.scale(cell.height) : Integer.MIN_VALUE;
 	}
 }
