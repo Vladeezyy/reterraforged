@@ -25,6 +25,12 @@ public class Presets {
 		// new presets: most of the land with a forest climate is forest (0.0.6 made three quarters of it plains); about
 		// twice as much forest as plains, as in vanilla
 		preset.climate().forests = 0.8F;
+		// new presets: biome shares nearer vanilla's (rtf biomeshare, seed 20261013, against vanilla): swamps in the wet
+		// lowlands, a third of the tundra snowy, badlands in a third of the deserts, plateau biomes on the plateaus
+		preset.climate().lowlandSwamps = 4;
+		preset.climate().snowyTundra = 0.3F;
+		preset.climate().badlands = 0.3F;
+		preset.climate().plateauBiomes = 0.4F;
 		return preset;
 	}
 

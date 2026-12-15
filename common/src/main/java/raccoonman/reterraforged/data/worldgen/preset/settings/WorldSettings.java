@@ -110,9 +110,12 @@ public class WorldSettings {
     public static class Properties {
     	public static final int DEFAULT_OCEAN_DEPTH = 64;
     	// the fixes after 0.0.31 (with Generation Fixes on): 1 deep structures under rivers and lakes, Perlin noise of the
-    	// world's seed, the full 64 bits of the seed; 2 (0.0.39) no strata rock in the top blocks under soil (StrataRule).
+    	// world's seed, the full 64 bits of the seed; 2 (0.0.39) no strata rock in the top blocks under soil (StrataRule);
+    	// 3 (0.0.39) biome balance: the cold steppe a cold climate without snow, the valleys' weirdness flipped as the
+    	// rest of the land's, mangroves in the wet lowlands of the savannas, the torridonian hills' windswept biomes.
     	// Raise it with every fix that changes a world
-    	public static final int CURRENT_GENERATION_VERSION = 2;
+    	public static final int CURRENT_GENERATION_VERSION = 3;
+    	public static final int BIOME_BALANCE_VERSION = 3;
     	
     	public static final Codec<Properties> CODEC = RecordCodecBuilder.create(instance -> instance.group(
     		SpawnType.CODEC.fieldOf("spawnType").forGetter((o) -> o.spawnType),

@@ -83,6 +83,8 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	// data: no widget or page, which would hold the screen and keep it in the map
 	private static final Map<Screen, Map<Class<?>, Map<String, DefaultValue>>> DEFAULTS = new WeakHashMap<>();
 	private CycleButton<RenderMode> renderMode;
+	// the preview's mode when the page opens (the client test opens a page in another one)
+	RenderMode initialRenderMode = RenderMode.BIOME_TYPE;
 	private ValueButton<Integer> seed;
 	@Nullable
 	private Preview preview;
@@ -473,7 +475,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 			RTFCommon.LOGGER.error("Could not clear the generator caches for the preview", e);
 		}
 
-		this.renderMode = PresetWidgets.createCycle(ImmutableList.copyOf(RenderMode.values()), this.renderMode != null ? this.renderMode.getValue() : RenderMode.BIOME_TYPE, Optional.empty(), (button, value) -> {
+		this.renderMode = PresetWidgets.createCycle(ImmutableList.copyOf(RenderMode.values()), this.renderMode != null ? this.renderMode.getValue() : this.initialRenderMode, Optional.empty(), (button, value) -> {
 			this.regenerate();
 		}, RenderMode::name);
 		this.seed = PresetWidgets.createRandomButton(RTFTranslationKeys.GUI_BUTTON_SEED, (int) this.screen.getSettings().options().seed(), (i) -> {
@@ -516,7 +518,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	}
 	
 	// a picture of the preview, made off the render thread
-	private record Drawn(Tile tile, Levels levels, int topY, int[] colors, int hash, int centerX, int centerZ, int zoom) {
+	private record Drawn(Tile tile, Levels levels, int topY, int[] colors, int hash, int centerX, int centerZ, int zoom, PreviewBiomes biomes, RenderMode mode) {
 	}
 
 	// a picture being made: a closed preview (another page, a resize, the screen left) stops it between its steps and
@@ -571,6 +573,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    // the world top and the preview's levels: the legend tells where the terrain goes above the top (cut flat there)
 	    private int topY = Integer.MAX_VALUE;
 	    private Levels levels;
+	    // of the picture on the screen: the Biomes mode's legend names the vanilla biome there (PreviewBiomes)
+	    private PreviewBiomes biomes;
+	    private RenderMode drawnMode;
 	    // a change asked for a new picture; only one is made at a time: a dragged slider asks far more often than it can
 	    // be drawn, and everything between the last two pictures is skipped
 	    private boolean dirty;
@@ -628,6 +633,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	        job.check();
 	        Levels levels = new Levels(properties.terrainScaler(), properties.seaLevel);
 	        int topY = properties.worldHeight - 1;
+	        PreviewBiomes biomes = renderMode == RenderMode.BIOMES ? PreviewBiomes.of(generatorContext.generator.getHeightmap(), registries) : null;
 
 	        int stroke = 2;
 	        int width = tile.getBlockSize().size();
@@ -637,12 +643,12 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	            if (x < stroke || z < stroke || x >= width - stroke || z >= width - stroke) {
 	                colors[z * width + x] = Color.BLACK.getRGB();
 	            } else {
-	                int color = renderMode.getColor(cell, levels, topY);
+	                int color = renderMode.getColor(cell, levels, topY, biomes);
 	                colors[z * width + x] = color;
 	                hash[0] = hash[0] * 31 + color;
 	            }
 	        });
-	        return new Drawn(tile, levels, topY, colors, hash[0], centerX, centerZ, zoom);
+	        return new Drawn(tile, levels, topY, colors, hash[0], centerX, centerZ, zoom, biomes, renderMode);
 	    }
 	    
 	    private void show(Drawn drawn) {
@@ -655,6 +661,8 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    	this.centerX = drawn.centerX();
 	    	this.centerZ = drawn.centerZ();
 	    	this.drawnZoom = drawn.zoom();
+	    	this.biomes = drawn.biomes();
+	    	this.drawnMode = drawn.mode();
 	    	int width = this.tile.getBlockSize().size();
 	    	NativeImage pixels = previewTexture.getPixels();
 	    	int[] colors = drawn.colors();
@@ -803,7 +811,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	                if (y > this.topY) {
 	                    this.legendValues[1] += " (y " + y + " > " + this.topY + ")";
 	                }
-	                this.legendValues[2] = getBiomeName(cell);
+	                this.legendValues[2] = this.drawnMode == RenderMode.BIOMES && this.biomes != null && cell.height >= this.levels.water
+	                	? Component.translatable(this.biomes.biome(cell).location().toLanguageKey("biome")).getString()
+	                	: getBiomeName(cell);
 	
 	                int dx = (ix - (this.tile.getBlockSize().size() / 2)) * zoom;
 	                int dz = (iz - (this.tile.getBlockSize().size() / 2)) * zoom;

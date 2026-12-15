@@ -223,6 +223,12 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SWAMP_BASINS), "This percent of the terrain regions with a wet, not cold climate become flat land just above the sea, one big swamp each: room for big swamp structures. Changes the terrain. Off: no such regions.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FORESTS, "Forests");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FORESTS), "This percent of the land with a temperate forest climate is forest (forest, birch forest, dark forest), the rest is plains. 25%: as in ReTerraForged 0.0.6, where three quarters of it were plains. Dark forests follow more slowly: a tenth of their climate at 25%, all of it at 100%. Other climates keep their biomes.");
+			this.add(RTFTranslationKeys.GUI_SLIDER_SNOWY_TUNDRA, "Snowy Tundra");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOWY_TUNDRA), "How much of the tundra climate is snowy (snowy plains, snowy taiga, ice spikes), from its coldest part; the rest is cold without snow (plains, forests, taigas). 100%: all of it, as in ReTerraForged 0.0.6, where a quarter of the land was snowy against 7.5% in vanilla.");
+			this.add(RTFTranslationKeys.GUI_SLIDER_BADLANDS, "Badlands");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BADLANDS), "This percent of the desert regions are badlands (badlands, wooded and eroded badlands). 0%: as in ReTerraForged 0.0.6, where badlands were only on hot plateaus and mountains.");
+			this.add(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, "Plateau Biomes");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES), "How many of the plateaus get vanilla's plateau biomes (meadows, cherry groves, savanna plateaus) instead of the biomes of the land around them. 0%: as in ReTerraForged 0.0.6.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_BRANCH_SIZE_FROM_MAIN, "Branch Size From Main River");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_BRANCH_SIZE_FROM_MAIN), "On: branch rivers take the size of the river they branch from where they meet it, as in TerraForged; the branch river sliders above (except Fade) are not used. Off: branch rivers have the bed and bank sizes of these sliders.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_PLAIN_STONE_EROSION, "Plain Stone Erosion");
