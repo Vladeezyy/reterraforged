@@ -1,5 +1,7 @@
 package raccoonman.reterraforged.world.worldgen.cell.terrain;
 
+import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
+import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.data.worldgen.preset.settings.TerrainSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.world.worldgen.biome.Erosion;
@@ -129,7 +131,9 @@ public class Populators {
     	return makePlains(seed, ground, settings, settings, verticalScale);
     }
 	
-	public static TerrainPopulator makePlateau(Seed seed, Noise ground, TerrainSettings.Terrain settings, float verticalScale) {
+	// plateauBiomes (ClimateSettings.plateauBiomes): the weirdness reaches from -0.42 (0.0.6, just short of the slice of
+	// vanilla's plateau biomes) at 0 down to -0.62 at 1
+	public static TerrainPopulator makePlateau(Seed seed, Noise ground, TerrainSettings.Terrain settings, float verticalScale, float plateauBiomes) {
 		Noise valley = Noises.perlinRidge(seed.next(), 500, 1);
 		valley = Noises.invert(valley);
 		valley = Noises.warpPerlin(valley, seed.next(), 100, 1, 150.0F);
@@ -163,7 +167,7 @@ public class Populators {
 		
 		Noise weirdness = Noises.clamp(valleyBase, 0.0F, 0.415F);
 		weirdness = Noises.map(weirdness, 0.0F, 1.0F);
-		weirdness = Noises.map(weirdness, Weirdness.LOW_SLICE_NORMAL_DESCENDING.mid(), -0.42F);
+		weirdness = Noises.map(weirdness, Weirdness.LOW_SLICE_NORMAL_DESCENDING.mid(), ClimateSettings.PLATEAU_WEIRDNESS - NoiseUtil.clamp(plateauBiomes, 0.0F, 1.0F) * ClimateSettings.PLATEAU_WEIRDNESS_RANGE);
 		return makeScaled(TerrainType.PLATEAU, ground, height, Erosion.LEVEL_3.source(), weirdness, settings);
 	}
 	
@@ -269,7 +273,9 @@ public class Populators {
 	}
 	
 	// TODO only use erosion + ridge combos that respect continentalness
-	public static TerrainPopulator makeTorridonian(Seed seed, Noise ground, TerrainSettings.Terrain settings) {
+	// biomeBalance (generation version 3): its weirdness at most the middle slice's top, where vanilla's windswept biomes
+	// are; 0.0.6 let half of it into the low slice, which has the ordinary biomes
+	public static TerrainPopulator makeTorridonian(Seed seed, Noise ground, TerrainSettings.Terrain settings, boolean biomeBalance) {
 		Noise plains = Noises.perlin(seed.next(), 100, 3);
 		plains = Noises.warpPerlin(plains, seed.next(), 300, 1, 150.0F);
 		plains = Noises.warpPerlin(plains, seed.next(), 20, 1, 40.0F);
@@ -298,7 +304,7 @@ public class Populators {
 		height = Noises.cache2d(height);
 
 		Noise weirdness = Noises.negative(blend);
-		weirdness = Noises.min(weirdness, Noises.constant(Weirdness.LOW_SLICE_NORMAL_DESCENDING.max() - 0.01F));
+		weirdness = Noises.min(weirdness, Noises.constant((biomeBalance ? Weirdness.MID_SLICE_NORMAL_DESCENDING : Weirdness.LOW_SLICE_NORMAL_DESCENDING).max() - 0.01F));
 		
 		return makeScaled(TerrainType.HILLS, ground, height, Erosion.LEVEL_5.source(), weirdness, settings);
 	}
