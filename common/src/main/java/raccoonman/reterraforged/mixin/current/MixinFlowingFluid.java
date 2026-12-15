@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -110,7 +111,7 @@ public class MixinFlowingFluid {
 				float height = neighbor.getOwnHeight();
 				float delta = 0.0F;
 				if (height == 0.0F) {
-					if (!getter.getBlockState(mutable).blocksMotion()) {
+					if (!getter.getBlockState(mutable).is(BlockTags.BLOCKS_FLUID_FLOW)) {
 						FluidState below = getter.getFluidState(mutable.below());
 						if (below.isEmpty() || below.getType().isSame(type)) {
 							height = below.getOwnHeight();
