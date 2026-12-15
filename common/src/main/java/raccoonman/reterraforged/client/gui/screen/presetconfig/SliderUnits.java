@@ -47,6 +47,9 @@ final class SliderUnits {
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_SWAMP_MAX_HEIGHT, Unit.BLOCKS_OR_OFF);
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_SWAMP_BASINS, Unit.PERCENT_OR_OFF);
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_FORESTS, Unit.PERCENT);
+		UNITS.put(RTFTranslationKeys.GUI_SLIDER_SNOWY_TUNDRA, Unit.PERCENT);
+		UNITS.put(RTFTranslationKeys.GUI_SLIDER_BADLANDS, Unit.PERCENT);
+		UNITS.put(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, Unit.PERCENT);
 	}
 
 	private SliderUnits() {
