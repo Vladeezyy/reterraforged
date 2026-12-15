@@ -112,6 +112,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.biome", "Biome regions");
 			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.macro_noise", "Macro noise");
 			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.terrain_region", "Terrain regions");
+			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.biomes", "Biomes");
 			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "edgetype.billow", "Billow");
 			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "edgetype.voronoi", "Cells");
 			this.add(RTFTranslationKeys.GUI_ENUM_PREFIX + "edgetype.voronoi_edge", "Cell edges");
@@ -144,6 +145,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.biome"), "Biome regions, each in its own color.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.macro_noise"), "Large climate zones the biome regions are grouped in, each in its own color.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.terrain_region"), "Terrain types (plains, hills, mountains...), each in its own color.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "rendermode.biomes"), "The vanilla biome each place gets, its name under the mouse; lighter with height.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "edgetype.billow"), "Puffy, rounded noise.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "edgetype.voronoi"), "One random value per cell: borders shift in patches.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_ENUM_PREFIX + "edgetype.voronoi_edge"), "Distance to the nearest cell edge: a network of lines.");
