@@ -223,7 +223,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		// the surface rules already put the column's top block (they go down from the top, the strata come after the
 		// overworld's rules); the slope test is vanilla's steep check (SurfaceRules.Context), a cliff face shows its layers
 		private boolean underLevelSoil(int localX, int localZ, int height) {
-			if(!this.surfaceContext.chunk.getBlockState(this.top.set(this.surfaceContext.blockX, height - 1, this.surfaceContext.blockZ)).is(BlockTags.DIRT)) {
+			if(!this.surfaceContext.chunk.getBlockState(this.top.set(this.surfaceContext.blockX, height - 1, this.surfaceContext.blockZ)).is(BlockTags.SUBSTRATE_OVERWORLD)) {
 				return false;
 			}
 			net.minecraft.world.level.chunk.ChunkAccess chunk = this.surfaceContext.chunk;
