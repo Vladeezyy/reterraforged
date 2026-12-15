@@ -53,7 +53,7 @@ public final class RTFBiomeShare {
 		long t0 = System.nanoTime();
 		for (int x = -radius; x <= radius; x += step) {
 			for (int z = -radius; z <= radius; z += step) {
-				int top = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+				int top = gen.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 				Holder<Biome> biome = resolver.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(top), QuartPos.fromBlock(z));
 				total++;
 				if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH) || biome.is(Biomes.STONY_SHORE) || biome.is(Biomes.MUSHROOM_FIELDS)) {

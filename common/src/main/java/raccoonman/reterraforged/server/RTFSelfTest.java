@@ -227,8 +227,8 @@ public final class RTFSelfTest {
 			String result = RTFBiomeShare.run(ctx.getSource().getServer(), 128, 16384);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("step", IntegerArgumentType.integer(16, 4096)).then(Commands.argument("radius", IntegerArgumentType.integer(256, 65536)).executes(ctx -> {
-			String result = RTFBiomeShare.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "step"), IntegerArgumentType.getInteger(ctx, "radius"));
+		}).then(Commands.argument("step", IntegerArgument.integer(16, 4096)).then(Commands.argument("radius", IntegerArgument.integer(256, 65536)).executes(ctx -> {
+			String result = RTFBiomeShare.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "step"), IntegerArgument.getInteger(ctx, "radius"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		})))).then(Commands.literal("surfacemap").then(Commands.argument("biome", net.minecraft.commands.arguments.IdentifierArgument.id()).executes(ctx -> {
