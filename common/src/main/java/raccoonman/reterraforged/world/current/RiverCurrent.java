@@ -28,7 +28,7 @@ public final class RiverCurrent {
 	public static final int CELLS = 4, CELL_SIZE = 16 / CELLS, BYTES = CELLS * CELLS * 2;
 	private static final float STEP = 2.0F, MOUTH_MIN = 0.25F;
 	// "rtf flowcheck" only: the water's flow without the current, as the game and other mods make it
-	public static boolean bypass;
+	public static volatile boolean bypass;
 
 	private RiverCurrent() {
 	}

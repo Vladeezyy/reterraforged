@@ -32,6 +32,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import raccoonman.reterraforged.RTFCommon;
+import raccoonman.reterraforged.server.RTFFlowMap;
+import raccoonman.reterraforged.world.current.RiverCurrent;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage.PresetEntry;
@@ -53,6 +55,11 @@ public final class RTFClientTest {
 	// SPOTS="3260,1160;3608,922": a screenshot looking down at each of these places (pits found by "rtf holes");
 	// "x,z,distance,pitch" sets the camera
 	private static final String SPOTS = System.getProperty("rtf.clientspots", "");
+	// -Drtf.clientflow=x,z (tools/clienttest.sh FLOW=x,z, #47): only this place, looked down at; the water's flow in the
+	// client's level is counted every 30 s for 3 minutes (RTFFlowMap.checkClient), then the same view is drawn with the
+	// flow as the game and other mods make it (as before #48) and with the river current
+	private static final String FLOW = System.getProperty("rtf.clientflow", "");
+	private static int flowPhase;
 	private static final Set<String> CONFIRM_KEYS = Set.of("gui.proceed", "gui.yes", "gui.continue", "selectWorld.backupJoinSkipButton");
 	private static int step;
 	private static int wait;
@@ -158,12 +165,36 @@ public final class RTFClientTest {
 						shoot(mc, names[i / 2]);
 						next(20);
 					}
+				} else if (!FLOW.isEmpty() && flowPhase < 9) {
+					flow(mc);
 				} else {
 					RTFCommon.LOGGER.info("[RTF clienttest] done, {} screenshots", shot);
 					mc.stop();
 				}
 			}
 		}
+	}
+
+	private static void flow(Minecraft mc) {
+		BlockPos at = mc.player.blockPosition();
+		if (flowPhase < 6) {
+			RTFFlowMap.checkClient(mc.level, at);
+			wait = 600;
+		} else if (flowPhase == 6) {
+			RiverCurrent.bypass = true;
+			mc.levelRenderer.allChanged();
+			wait = 200;
+		} else if (flowPhase == 7) {
+			shoot(mc, "flow-without-current");
+			RiverCurrent.bypass = false;
+			mc.levelRenderer.allChanged();
+			wait = 200;
+		} else {
+			shoot(mc, "flow-with-current");
+			RTFFlowMap.checkClient(mc.level, at);
+			wait = 20;
+		}
+		flowPhase++;
 	}
 
 	private static void next(int ticks) {
@@ -239,6 +270,13 @@ public final class RTFClientTest {
 		ServerLevel level = server.overworld();
 		var gen = level.getChunkSource().getGenerator();
 		var rs = level.getChunkSource().randomState();
+		if (!FLOW.isEmpty()) {
+			String[] xz = FLOW.split(",");
+			int x = Integer.parseInt(xz[0].trim()), z = Integer.parseInt(xz[1].trim());
+			int y = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
+			names = new String[] { "flow" };
+			return new float[][] { lookAt(x, y, z, 24, 60) };
+		}
 		BlockPos spawn = level.getSharedSpawnPos();
 
 		int bestX = spawn.getX(), bestZ = spawn.getZ(), bestY = Integer.MIN_VALUE;

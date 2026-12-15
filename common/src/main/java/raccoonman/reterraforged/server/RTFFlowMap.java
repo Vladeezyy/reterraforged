@@ -15,8 +15,10 @@ import javax.imageio.ImageIO;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.world.current.RiverCurrent;
+import raccoonman.reterraforged.world.current.RiverCurrentClient;
 import raccoonman.reterraforged.world.current.RiverCurrentServer;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
@@ -72,15 +74,38 @@ public final class RTFFlowMap {
 		List<BlockPos> centers = new ArrayList<>();
 		level.players().forEach(p -> centers.add(p.blockPosition()));
 		if (centers.isEmpty()) centers.add(level.getSharedSpawnPos());
+		String result = count(level, centers, level.players().size(), current.seaLevel, current::get);
+		RTFCommon.LOGGER.info("[RTF flowcheck] " + result);
+		return "[RTF flowcheck] " + result;
+	}
+
+	/**
+	 * The same in the client's level around its player (RTFClientTest with -Drtf.clientflow): the current the server sent
+	 * (RiverCurrentClient) and the flow the client draws and pushes the player with. Prints "[RTF flowcheck client] ...".
+	 */
+	public static String checkClient(Level level, BlockPos center) {
+		if (RiverCurrentClient.isEmpty()) {
+			RTFCommon.LOGGER.info("[RTF flowcheck client] FAIL the client has no river current from the server");
+			return "FAIL";
+		}
+		String result = count(level, List.of(center), 1, RiverCurrentClient.seaLevel, (cx, cz) -> RiverCurrentClient.get(level, cx, cz));
+		RTFCommon.LOGGER.info("[RTF flowcheck client] " + result);
+		return result;
+	}
+
+	private interface Current {
+		byte[] get(int chunkX, int chunkZ);
+	}
+
+	private static String count(Level level, List<BlockPos> centers, int players, int seaLevel, Current current) {
 		java.util.Set<Long> seen = new java.util.HashSet<>();
 		int unknown = 0, cells = 0, noWater = 0, source = 0, notSource = 0;
 		int rawZero = 0, rawSame = 0, rawAgainst = 0, rawSide = 0, zero = 0, same = 0, against = 0, side = 0;
 		Map<String, Integer> blocks = new HashMap<>();
-		int seaLevel = current.seaLevel;
 		for (BlockPos center : centers) {
 			for (int cz = (center.getZ() >> 4) - 12; cz <= (center.getZ() >> 4) + 12; cz++) {
 				for (int cx = (center.getX() >> 4) - 12; cx <= (center.getX() >> 4) + 12; cx++) {
-					if (!seen.add(RiverCurrent.key(cx, cz)) || level.getChunkSource().getChunkNow(cx, cz) == null) continue;
+					if (!seen.add(RiverCurrent.key(cx, cz)) || !level.hasChunk(cx, cz)) continue;
 					byte[] data = current.get(cx, cz);
 					if (data == null) { unknown++; continue; }
 					if (data.length == 0) continue;
@@ -100,12 +125,13 @@ public final class RTFFlowMap {
 						if (fluid.isSource()) source++; else notSource++;
 						String block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(top).getBlock()) + (fluid.isSource() ? "" : " amount " + fluid.getAmount());
 						if (!block.equals("minecraft:water")) blocks.merge(block, 1, Integer::sum);
+						boolean bypass = RiverCurrent.bypass;
 						RiverCurrent.bypass = true;
 						net.minecraft.world.phys.Vec3 raw;
 						try {
 							raw = fluid.getFlow(level, top);
 						} finally {
-							RiverCurrent.bypass = false;
+							RiverCurrent.bypass = bypass;
 						}
 						net.minecraft.world.phys.Vec3 flow = fluid.getFlow(level, top);
 						int r = compare(raw, dx, dz), f = compare(flow, dx, dz);
@@ -117,10 +143,8 @@ public final class RTFFlowMap {
 		}
 		StringBuilder other = new StringBuilder();
 		blocks.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(8).forEach(e -> other.append(' ').append(e.getKey()).append(" x").append(e.getValue()));
-		String result = String.format(Locale.ROOT, "%d players, %d chunks (%d not known yet): %d river cells, %d without water; water source %d, not source %d; raw flow: none %d, downstream %d, upstream %d, sideways %d; with the current: none %d, downstream %d, upstream %d, sideways %d; not plain water:%s",
-				level.players().size(), seen.size(), unknown, cells, noWater, source, notSource, rawZero, rawSame, rawAgainst, rawSide, zero, same, against, side, other.length() == 0 ? " none" : other.toString());
-		RTFCommon.LOGGER.info("[RTF flowcheck] " + result);
-		return "[RTF flowcheck] " + result;
+		return String.format(Locale.ROOT, "%d players, %d chunks (%d not known yet): %d river cells, %d without water; water source %d, not source %d; raw flow: none %d, downstream %d, upstream %d, sideways %d; with the current: none %d, downstream %d, upstream %d, sideways %d; not plain water:%s",
+				players, seen.size(), unknown, cells, noWater, source, notSource, rawZero, rawSame, rawAgainst, rawSide, zero, same, against, side, other.length() == 0 ? " none" : other.toString());
 	}
 
 	// 0 no horizontal flow, 1 along (dx, dz), 2 against it, 3 sideways

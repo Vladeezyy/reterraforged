@@ -26,6 +26,9 @@ mkdir -p "$RUN/saves" "$OUT"
 bash tools/extramods.sh $LOADER "$RUN/mods" $MODS || exit 1
 [ -n "$BIOMES" ] && export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS:+$JDK_JAVA_OPTIONS }-Drtf.clientbiomes=$BIOMES"
 # SPOTS="x,z;x,z": a screenshot looking down at each place (the pits "rtf holes" lists); "x,z,distance,pitch" sets the camera
+# FLOW="x,z": only this place on a river, the water's flow counted in the client's level and drawn without and with the
+# river current (#47; "[RTF flowcheck client]" in the log, rtf-flow-*.png)
+[ -n "$FLOW" ] && export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS:+$JDK_JAVA_OPTIONS }-Drtf.clientflow=$FLOW"
 [ -n "$SPOTS" ] && export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS:+$JDK_JAVA_OPTIONS }-Drtf.clientspots=$SPOTS"
 # gui with RAIN=1: the new world is checked in the rain in the nearest plains (RTFRainProbe: rain sounds, the biome the
 # rain is decided by, Ecliptic Seasons' surface biome when it is installed, #22); RAIN=vanilla makes the world with vanilla
