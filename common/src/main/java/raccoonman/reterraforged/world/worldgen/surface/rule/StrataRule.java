@@ -230,7 +230,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 			if(Math.abs(this.context.surfaceGradientX()) >= STEEP || Math.abs(this.context.surfaceGradientZ()) >= STEEP) {
 				return false;
 			}
-			return this.build.chunk.getBlockState(this.top.set(x, top, z)).is(BlockTags.DIRT);
+			return this.build.chunk.getBlockState(this.top.set(x, top, z)).is(BlockTags.SUBSTRATE_OVERWORLD);
 		}
 		
 		private List<Layer> selectLayers(int x, int z) {
