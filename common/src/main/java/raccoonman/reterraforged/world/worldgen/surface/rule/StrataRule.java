@@ -226,7 +226,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		// the surface rules already put the column's top block (they go down from the top, the strata come after the
 		// overworld's rules); the slope test is vanilla's steep check, a cliff face shows its layers
 		private boolean underLevelSoil(int x, int z, int localX, int localZ, int height) {
-			if(!this.chunk.getBlockState(this.top.set(x, height - 1, z)).is(BlockTags.DIRT)) {
+			if(!this.chunk.getBlockState(this.top.set(x, height - 1, z)).is(BlockTags.SUBSTRATE_OVERWORLD)) {
 				return false;
 			}
 			int north = this.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, Math.max(localZ - 1, 0));

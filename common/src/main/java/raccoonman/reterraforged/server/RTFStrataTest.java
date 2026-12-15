@@ -27,7 +27,7 @@ import raccoonman.reterraforged.world.worldgen.RTFRandomState;
  * the spawn and goes down every 4th column from 8 blocks under the ground to 96 blocks under it, counting the blocks of
  * the strata rock tag (reterraforged:rock) and the changes from one rock to another (the layer borders). Prints
  * "[RTF strata] <rtf|vanilla> columns=N layers=L rock=<block:share,...>" where L is the average number of rock changes
- * per column, then "soil=S soilRock=R%": of the S level columns topped with soil (dirt tag, slope under 4), the share with
+ * per column, then "soil=S soilRock=R%": of the S level columns topped with soil (substrate_overworld: dirt, grass, podzol, mycelium, mud, moss; slope under 4), the share with
  * strata rock other than stone 3 to 6 blocks under the top (the depth WWOO's trees test; 0 from generation version 2).
  */
 public final class RTFStrataTest {
@@ -85,7 +85,7 @@ public final class RTFStrataTest {
 				}
 				columns++;
 				int surface = c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-				if (c.getBlockState(pos.set(x, surface, z)).is(BlockTags.DIRT) && level(c, x, z)) {
+				if (c.getBlockState(pos.set(x, surface, z)).is(BlockTags.SUBSTRATE_OVERWORLD) && level(c, x, z)) {
 					soil++;
 					for (int y = surface - 3; y >= surface - 6; y--) {
 						BlockState state = c.getBlockState(pos.set(x, y, z));
