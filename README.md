@@ -38,17 +38,17 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 
 | Minecraft | Release | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
-| 26.3 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.4 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
+| 26.3 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
+| 26.2 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 Every release has a NeoForge jar, a Fabric jar (Fabric API required) and a preset datapack for servers.
 New versions are released for 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4; 1.21.3 to 1.21.10 stay at 0.0.25.
@@ -100,6 +100,27 @@ The mod only affects new worlds created with its preset. It does not change an e
   regions with a wet, not cold climate become flat land just above the sea, one big swamp each. With Highest Swamps at 12 and Biomes O'
   Plenty and Terralith, 25 % gives swamps on 5 to 7 % of the land, 36 to 46 % of them wide, in patches of 1 to 1.5 km². It changes the terrain, so it is
   off by default and presets saved before have none. Generation is 4 to 5 % slower at 25 %. Rivers still cross the basins.
+- **Forests** (0.0.39, Climate page): how much of the temperate forest climate is forest rather than plains.
+  ReTerraForged 0.0.6's biome pairs turned three quarters of the temperate forest regions (and nine tenths of the
+  temperate rainforest regions) into plains: about 6 % of the land was forest against 36 % in vanilla. New presets:
+  80 %, twice as much forest as plains as in vanilla (two of three forests are forest, one birch forest). 25 % is
+  0.0.6's world; presets saved before read as 25 %, so their worlds stay the same. The preset map's Biome types mode
+  colours the forest climate that became plains as grassland.
+- **Snowy Tundra, Badlands and Plateau Biomes** (0.0.39, Climate page): Snowy Tundra (30 % in new presets): the tundra
+  regions colder than this share of the tundra's temperatures are snowy, the warmer ones cold without snow. Badlands
+  (30 %): this share of the desert regions get badlands (badlands, wooded and eroded badlands) on their flat and rolling
+  land. Plateau Biomes (40 %): how far the plateaus reach into vanilla's plateau biomes (meadow, cherry grove, savanna
+  plateau, wooded badlands). Presets saved before read as Snowy Tundra 100 %, Badlands 0 %, Plateau Biomes 0 %: their
+  worlds keep their biomes.
+- **Biome balance** (0.0.39, generation version 3, new worlds only): ReTerraForged's climate fed vanilla's biome table
+  with an erosion and weirdness fixed per terrain type, a continentalness far inland for most of the land and a
+  temperature piled up at both ends, so some biomes were far off vanilla's shares. Fixed in new worlds: valleys get the
+  same weirdness as the land around them (0.0.6 left a third of the land on the variant biomes), the cold steppe is cold
+  and dry without snow, mangroves grow in the savannas' wet lowlands, the torridonian hills reach the windswept biomes.
+  Share of the land, before → after (vanilla), Default on 1.21.1, seed 20261013: swamp 0.40 → 1.71 % (1.63), mangrove
+  swamp 0.15 → 0.94 % (1.36), snowy plains 10.97 → 5.72 % (3.37), ice spikes 2.21 → 0.70 % (0.24), badlands 0.63 →
+  1.30 % (1.32), meadow 1.23 → 2.00 % (1.81), cherry grove 0.28 → 0.38 % (0.45). New presets also have Lowland Swamps at
+  4 blocks.
 - **Island settings** (0.0.30, Islands page, [#38](https://github.com/Vladeezyy/reterraforged/issues/38)): Coast Noise Octaves (1 to 8, default 5), Coast Noise Gain (0 to 1, default 0.5) and Coast Noise Lacunarity (1 to 4, default 2) make island coasts rough instead of always smooth. Island Seed Offset (with a button for a random one) moves the islands to another layout. Distance From Continents (0 to 1, default 0) keeps islands away from continents: at 1 the nearest island is about 190 blocks from a continent and the median island 860, against 30 and 610 at 0. Continent Mountains (off by default) gives islands the continents' mountain noise; with the island mountain sliders at maximum, the highest point is about 300 instead of 235.
 - **Vegetation density** (0.0.30, Miscellaneous page, [#37](https://github.com/Vladeezyy/reterraforged/issues/37)): Grass Density (0 to 3), Tree Density (0 to 2) and Plant Density (0 to 3, flowers, bushes, mushrooms and other plants): 1 is the usual amount, 0 none. They need Custom Biome Features (on in Default). They also scale the vegetation of other mods' biomes, recognised by the names of their features (one with an unknown name stays as it is). At 1 they cost nothing.
 - **River current** (0.0.36, [#47](https://github.com/Vladeezyy/reterraforged/issues/47)): the water of ReTerraForged's rivers flows from each river's source to its mouth along its bends, pushes items, boats, mobs and players downstream and is drawn as flowing water. Streams Reflowing 2.17.5 can't read ReTerraForged's rivers, so the current turns on by itself when Streams Reflowing is installed. `config/reterraforged/rivers.conf`: `riverCurrent=auto` (default), `on` (also without Streams Reflowing) or `off`. World generation does not change. Since 0.0.38 the current also wins over the flow Streams Reflowing gives the still water of river beds when a player is near, which mostly ran upstream ([#48](https://github.com/Vladeezyy/reterraforged/pull/48)).
@@ -109,11 +130,17 @@ The mod only affects new worlds created with its preset. It does not change an e
   already. "Ore Compatible Stone Only" (on by default, as in TerraForged) keeps the strata to the stones ores generate in
   (tag `reterraforged:ore_compatible`): on 1.18+ ores skip Quark's stones, so switch it off to get them, with fewer
   ores in their layers.
+  Since 0.0.39 (generation version 2, new worlds) the strata start 12 blocks under level ground covered with soil, and
+  cliffs and bare rock keep their layers up to the surface: William Wythers' Overhauled Overworld skips a tree with
+  granite, diorite or andesite 3 to 6 blocks under it, which left about a quarter of its forests bare (WWOO 2.6.7,
+  forest: 7.0 trees per 256 columns instead of 4.2, no bare 16 × 16 areas instead of 27 %).
 - **The mod's own trees** from templates (oak, birch, spruce, redwood, willow, acacia, jungle), with bee nests like the
   vanilla ones.
 - **Preset editor:** more than 160 settings on eleven pages (world, surface, caves, climate, terrain, islands, rivers,
   filters, structures and more) with a preview map that redraws on every change. Presets can be saved, copied and
   exported as a datapack.
+- **Biomes mode of the preset preview** (0.0.39): the map shows the vanilla biome each place's climate picks, with its
+  name under the mouse, so the climate sliders' effect is visible before the world is made.
 - **Structures:** spacing, separation and salt for every structure set, or disable it. Villages and other surface
   structures are not placed on mountains, as in 0.0.6.
 - **Presets:** the "Default" of ReTerraForged 0.0.6 and the classic TerraForged presets (Beautiful, Huge Biomes, Lite,
@@ -743,17 +770,17 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 
 | Minecraft | Релиз | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
-| 26.3 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.4 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
+| 26.3 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
+| 26.2 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.38](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.38-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.39](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.39-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 В каждом релизе — jar для NeoForge, jar для Fabric (нужен Fabric API) и датапак пресета для серверов.
 Новые версии выходят для 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 и 26.4; 1.21.3–1.21.10 остаются на 0.0.25.
@@ -804,6 +831,27 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
   с влажным, не холодным климатом становится ровной сушей чуть выше моря, каждая одним большим болотом. С «Самыми высокими болотами» на 12 и с Biomes O'
   Plenty и Terralith 25 % дают болота на 5–7 % суши, из них широких 36–46 %, участками по 1–1,5 км². Настройка меняет рельеф, поэтому по умолчанию
   выключена, а в сохранённых раньше пресетах её нет. Генерация при 25 % медленнее на 4–5 %. Реки по-прежнему идут и через низины.
+- **Леса** (0.0.39, страница «Климат»): какая доля климата умеренного леса покрыта лесом, а не равнинами. Пары биомов
+  ReTerraForged 0.0.6 превращали три четверти регионов умеренного леса (и девять десятых регионов умеренного дождевого
+  леса) в равнины: лесом было около 6 % суши против 36 % в ванили. В новых пресетах 80 %: лесов вдвое больше, чем
+  равнин, как в ванили (из трёх лесов два — обычный лес, один — берёзовый). 25 % — мир 0.0.6; пресеты, сохранённые
+  раньше, читаются как 25 %, поэтому их миры не меняются. Режим «Типы биомов» на карте пресета окрашивает лесной климат,
+  ставший равнинами, в цвет grassland.
+- **Снежная тундра, Бесплодные земли и Биомы плато** (0.0.39, страница «Климат»): «Снежная тундра» (в новых пресетах
+  30 %): регионы тундры холоднее этой доли температур тундры покрыты снегом, более тёплые — холодные без снега.
+  «Бесплодные земли» (30 %): такая доля регионов пустыни получает бесплодные земли (обычные, лесистые и выветренные) на
+  своей ровной и холмистой суше. «Биомы плато» (40 %): насколько далеко плато заходят в ванильные биомы плато (луга,
+  вишнёвые рощи, плато саванны, лесистые бесплодные земли). Пресеты, сохранённые раньше, читаются как «Снежная тундра»
+  100 %, «Бесплодные земли» 0 %, «Биомы плато» 0 %: их миры сохраняют свои биомы.
+- **Баланс биомов** (0.0.39, версия генерации 3, только новые миры): климат ReTerraForged передавал таблице биомов
+  ванили эрозию и странность, заданные для каждого типа рельефа, континентальность, которая на большей части суши уходит
+  далеко вглубь материка, и температуру, сбитую к обоим концам шкалы, поэтому доли некоторых биомов сильно отличались от
+  ванильных. В новых мирах исправлено: долины получают ту же странность, что и окружающая суша (в 0.0.6 треть суши
+  оставалась на вариантных биомах), холодная степь холодная и сухая без снега, мангровые болота растут в сырых низинах
+  саванн, холмы торридонского типа доходят до продуваемых биомов. Доля суши, до → после (ванили), «По умолчанию» на
+  1.21.1, сид 20261013: болото 0,40 → 1,71 % (1,63), мангровое болото 0,15 → 0,94 % (1,36), заснеженные равнины 10,97 →
+  5,72 % (3,37), ледяные шипы 2,21 → 0,70 % (0,24), бесплодные земли 0,63 → 1,30 % (1,32), луг 1,23 → 2,00 % (1,81),
+  вишнёвая роща 0,28 → 0,38 % (0,45). В новых пресетах также «Болота в низинах» на 4 блока.
 - **Настройки островов** (0.0.30, страница «Острова», [#38](https://github.com/Vladeezyy/reterraforged/issues/38)): «Октавы шума берегов» (от 1 до 8, по умолчанию 5), «Усиление шума берегов» (от 0 до 1, по умолчанию 0,5) и «Лакунарность шума берегов» (от 1 до 4, по умолчанию 2) делают берега островов неровными, а не всегда гладкими. «Смещение сида островов» (с кнопкой для случайного значения) переносит острова на другое расположение. «Расстояние от континентов» (от 0 до 1, по умолчанию 0) держит острова дальше от континентов: при 1 ближайший остров примерно в 190 блоках от континента, а медианный остров — в 860, против 30 и 610 при 0. «Горы континентов» (по умолчанию выключено) дают островам шум гор континентов; при максимальных ползунках гор островов самая высокая точка около 300 вместо 235.
 - **Плотность растительности** (0.0.30, страница «Прочее», [#37](https://github.com/Vladeezyy/reterraforged/issues/37)): «Плотность травы» (от 0 до 3), «Плотность деревьев» (от 0 до 2) и «Плотность растений» (от 0 до 3; цветы, кусты, грибы и другие растения): 1 — обычное количество, 0 — ни одного. Нужны «Свои элементы биомов» (включены в «По умолчанию»). Они меняют и растительность биомов других модов, которых узнают по именам элементов (элемент с неизвестным именем остаётся как есть). При 1 ничего не стоят.
 - **Течение рек** (0.0.36, [#47](https://github.com/Vladeezyy/reterraforged/issues/47)): вода рек ReTerraForged течёт от истока к устью по изгибам русла, сносит вниз по течению предметы, лодки, мобов и игроков и рисуется текущей водой. Streams Reflowing 2.17.5 не умеет читать реки ReTerraForged, поэтому течение включается само, когда установлен Streams Reflowing. `config/reterraforged/rivers.conf`: `riverCurrent=auto` (по умолчанию), `on` (и без Streams Reflowing) или `off`. Генерация мира не меняется. С 0.0.38 течение берёт верх и над течением, которое Streams Reflowing даёт стоячей воде русел рядом с игроком и которое чаще шло вверх по реке ([#48](https://github.com/Vladeezyy/reterraforged/pull/48)).
@@ -813,10 +861,16 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
   «Только камень для руд» (включено по умолчанию, как в TerraForged) оставляет в пластах только камни, в которых
   появляются руды (тег `reterraforged:ore_compatible`): с 1.18 руды не появляются в камнях Quark, поэтому чтобы они
   были в пластах, выключите его, руд в их слоях не будет.
+  С 0.0.39 (версия генерации 2, только новые миры) пласты начинаются на 12 блоков под уровнем земли, покрытой почвой, а
+  обрывы и голый камень сохраняют свои слои до самой поверхности: William Wythers' Overhauled Overworld пропускал дерево
+  с гранитом, диоритом или андезитом на 3–6 блоков под ним, и около четверти его лесов оставались голыми (WWOO 2.6.7,
+  лес: 7,0 дерева на 256 столбцов вместо 4,2, голых участков 16 × 16 не осталось вместо 27 %).
 - **Деревья мода** из шаблонов — дубы, берёзы, ели, секвойи, ивы, акации, джунгли — с ульями, как у ванильных.
 - **Редактор пресетов:** больше 160 настроек на одиннадцати страницах — мир, поверхность, пещеры, климат, рельеф, острова, реки,
   фильтры, структуры и прочее — с картой-превью, которая перерисовывается при каждом изменении. Пресеты сохраняются,
   копируются и выгружаются как датапак.
+- **Режим «Биомы» на превью пресета** (0.0.39): карта показывает ванильный биом, который выбирает климат в каждом месте,
+  а его название — под курсором, так что действие ползунков климата видно до создания мира.
 - **Структуры:** для каждого набора структур можно задать расстояние, разнос и salt или отключить его. Деревни и
   другие наземные структуры не ставятся на горы, как в 0.0.6.
 - **Пресеты:** «По умолчанию» из ReTerraForged 0.0.6 и классические пресеты TerraForged — Beautiful, Huge Biomes,
