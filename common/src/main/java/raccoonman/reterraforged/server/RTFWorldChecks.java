@@ -295,6 +295,11 @@ public final class RTFWorldChecks {
 		BlockPos spawn = level.getRespawnData().pos();
 		RTFStrataTest.Result result = RTFStrataTest.sample(level, ((spawn.getX() + 2000) >> 4) - 2, (spawn.getZ() >> 4) - 2, 4);
 		check.accept("the strata lay rock bands under the ground (" + result.describe() + ")", result.rock().size() >= 3 && result.layers() >= 2);
+		// generation version 2: level ground under soil keeps 12 blocks of plain stone over the strata (WWOO's trees);
+		// the ore features' granite, diorite and andesite stay
+		if (s.preset().world().properties.fixes(raccoonman.reterraforged.world.worldgen.surface.rule.StrataRule.SOIL_OVER_STRATA_VERSION) && result.soil() >= 20) {
+			check.accept("no strata rock 3 to 6 blocks under level soil (" + result.soil() + " columns, " + result.soilRock() + " with rock)", result.soilRock() * 100 <= result.soil() * 5);
+		}
 	}
 
 	// far from the centre (players fly 5 - 10 thousand blocks there): bedrock as usual and nothing of the overworld's
