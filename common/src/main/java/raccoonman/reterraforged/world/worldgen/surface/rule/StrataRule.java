@@ -7,10 +7,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -29,6 +31,15 @@ import raccoonman.reterraforged.world.worldgen.surface.RTFSurfaceSystem;
 import raccoonman.reterraforged.world.worldgen.surface.TerrainBuild;
 
 public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> strata, int iterations) implements MaterialRule {
+	// generation version 2: under level ground with soil on top, the top SOIL_OVER_STRATA_DEPTH blocks stay plain stone.
+	// Tree features that refuse a spot with granite, andesite or diorite a few blocks down (William Wythers' Overhauled
+	// Overworld: 3 to 6 blocks under the tree) left a quarter of its forests bare on top of the strata (WWOO 2.6.7, forest:
+	// 4.15 trees per 256 columns, 27 % of 16x16 areas bare; 8 blocks gave 5.4 and 12 %, 12 blocks 7.0 and 0 %, as with no
+	// strata at all). Cliffs and bare rock keep their layers up to the surface
+	public static final int SOIL_OVER_STRATA_VERSION = 2;
+	private static final int SOIL_OVER_STRATA_DEPTH = 12;
+	private static final int STEEP = 4;
+
 	public static final MapCodec<StrataRule> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		Identifier.CODEC.fieldOf("name").forGetter(StrataRule::name),
 		Noise.CODEC.fieldOf("selector").forGetter(StrataRule::selector),
@@ -46,7 +57,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		// 26.4: compiled as ChunkTerrainBuilder is made for the chunk (TerrainBuild); elsewhere the rule gives nothing
 		TerrainBuild build = TerrainBuild.current();
 		if(build != null && accessor.reterraforged$system() instanceof RTFSurfaceSystem rtfSurfaceSystem && (Object) accessor.reterraforged$randomState() instanceof RTFRandomState rtfRandomState && rtfRandomState.generatorContext() != null) {
-			return new Source(build, rtfRandomState.seed(this.selector.value()), rtfSurfaceSystem.getOrCreateStrata(this.name, this::generateStrata));
+			boolean soilOverStrata = rtfRandomState.generatorContext().preset.world().properties.fixes(SOIL_OVER_STRATA_VERSION);
+			return new Source(build, ctx, rtfRandomState.seed(this.selector.value()), rtfSurfaceSystem.getOrCreateStrata(this.name, this::generateStrata), soilOverStrata);
 		} else {
 			return (x, y, z) -> null;
 		}
@@ -146,11 +158,18 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		private float[] depthBuffer;
 		private int lastX, lastZ;
 		private boolean initialized;
+		private final MaterialRuleContext context;
+		private final boolean soilOverStrata;
+		// no strata above this y in the column (soilOverStrata)
+		private int plainAbove;
+		private final BlockPos.MutableBlockPos top = new BlockPos.MutableBlockPos();
 		
-		public Source(TerrainBuild build, Noise selector, List<List<Layer>> strata) {
+		public Source(TerrainBuild build, MaterialRuleContext context, Noise selector, List<List<Layer>> strata, boolean soilOverStrata) {
 			this.build = build;
+			this.context = context;
 			this.selector = selector;
 			this.strata = strata;
+			this.soilOverStrata = soilOverStrata;
 		}
 		
         @Nullable
@@ -161,6 +180,10 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
         		this.lastX = x;
         		this.lastZ = z;
         		this.initialized = true;
+        	}
+        	
+        	if(y > this.plainAbove) {
+        		return null;
         	}
         	
         	Layer last = null;
@@ -184,6 +207,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	        
             // the top of the column being filled (the world surface heightmap of the noise before 26.4)
             int height = this.build.columnTop;
+            this.plainAbove = this.soilOverStrata && this.underLevelSoil(x, z, height) ? height + 1 - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
 
             float sum = 0.0F;
             for(int i = 0; i < layerCount; i++) {
@@ -197,6 +221,16 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
             for(int i = 0; i < layerCount; i++) {
             	this.depthBuffer[i] = y -= Math.round((this.depthBuffer[i] / sum) * height);
             }
+		}
+		
+		// fillColumn sets the column's blocks from the top down, the overworld's rules come before the strata: the top
+		// block is in the chunk. The slope is the column's surface gradient, vanilla's steep check (SteepCondition); the
+		// columns next to it are not filled yet. A cliff face shows its layers
+		private boolean underLevelSoil(int x, int z, int top) {
+			if(Math.abs(this.context.surfaceGradientX()) >= STEEP || Math.abs(this.context.surfaceGradientZ()) >= STEEP) {
+				return false;
+			}
+			return this.build.chunk.getBlockState(this.top.set(x, top, z)).is(BlockTags.DIRT);
 		}
 		
 		private List<Layer> selectLayers(int x, int z) {
