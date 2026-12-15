@@ -36,6 +36,12 @@ public class ClimateModule {
 	private final float forests;
 	private final float rainforests;
 	private final boolean legacyForests;
+	// ClimateSettings.snowyTundra: the tundra regions at least this warm are cold without snow; above the tundra's
+	// warmest (1, as in 0.0.6) none
+	private final float snowyTundraTop;
+	// generation version 3 (biome balance): the cold steppe (0.0.6 gave the dry cold steppe the wettest cold pair, a
+	// taiga) is cold, dry land without snow
+	private final boolean biomeBalance;
 	private final Continent continent;
 	private final ThreadLocal<Region> region = ThreadLocal.withInitial(Region::new);
 
@@ -48,7 +54,7 @@ public class ClimateModule {
 	private final ControlPoints controlPoints;
 	private final Levels levels;
 	
-	public ClimateModule(Seed seed, Continent continent, WorldSettings.ControlPoints controlPoints, ClimateSettings climateSettings, Levels levels) {
+	public ClimateModule(Seed seed, Continent continent, WorldSettings.ControlPoints controlPoints, ClimateSettings climateSettings, Levels levels, boolean biomeBalance) {
 		int biomeSize = climateSettings.biomeShape.biomeSize;
 		
 		float tempScaler = (float) climateSettings.temperature.scale;
@@ -69,6 +75,8 @@ public class ClimateModule {
 		this.rainforests = forests <= ClimateSettings.LEGACY_FORESTS ? forests * 0.4F : 0.1F + (forests - ClimateSettings.LEGACY_FORESTS) * 1.2F;
 		// 0.0.6's pair lists themselves, so that its worlds stay the same to the last column
 		this.legacyForests = forests == ClimateSettings.LEGACY_FORESTS;
+		this.snowyTundraTop = climateSettings.snowyTundra >= 1.0F ? Float.MAX_VALUE : Math.max(0.0F, climateSettings.snowyTundra) * ClimateSettings.TUNDRA_MAX_TEMPERATURE;
+		this.biomeBalance = biomeBalance;
 		this.seed = seed.next();
 		this.biomeFreq = 1.0F / biomeSize;
 		this.controlPoints = controlPoints;
@@ -176,6 +184,7 @@ public class ClimateModule {
 		cell.regionTemperature = this.modifyTemp(cell.height, cell.regionTemperature, originalX, originalZ);
 
         this.setClimate(cell);
+        this.coldClimate(cell, region.temperature);
         // the ocean of a rainforest region as warm as a desert's (#35): only the sea, the land keeps its biomes
         if (this.warmRainforestOceans && cell.biome == BiomeType.TROPICAL_RAINFOREST && (cell.terrain.isDeepOcean() || cell.terrain.isShallowOcean())) {
         	cell.temperature = Temperature.LEVEL_4.mid();
@@ -189,6 +198,7 @@ public class ClimateModule {
 			float islMoist = region.moisture;
 			cell.biome = BiomeType.get(islTemp, islMoist);
 			this.setClimate(cell);
+			this.coldClimate(cell, islTemp);
 			// a beach has the climate of its island (a snowy beach on a snowy one); this colour shows it in the preset screen's preview
 			if (cell.terrain == TerrainType.ISLAND_BEACH) {
 				cell.biome = BiomeType.SAVANNA;
@@ -216,6 +226,17 @@ public class ClimateModule {
 		}
 		cell.temperature = biome.getTemperature(id);
 		cell.moisture = biome.getMoisture(id);
+	}
+
+	// Snowy Tundra: a tundra region warmer than the setting's share of the tundra's temperatures is cold, not snowy
+	// (vanilla's temperature 1, the moisture of its pair: plains, forests, taigas); the cold steppe with the biome balance
+	private void coldClimate(Cell cell, float regionTemperature) {
+		if (cell.biome == BiomeType.TUNDRA && regionTemperature >= this.snowyTundraTop) {
+			cell.temperature = Temperature.LEVEL_1.mid();
+		} else if (this.biomeBalance && cell.biome == BiomeType.COLD_STEPPE) {
+			cell.temperature = Temperature.LEVEL_1.mid();
+			cell.moisture = Humidity.LEVEL_1.mid();
+		}
 	}
 
 	private float modifyTemp(float height, float temp, float x, float z) {

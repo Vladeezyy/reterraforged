@@ -39,6 +39,9 @@ class ClimateSettingsPage extends PresetEditorPage {
 	private Slider biomeEdgeLacunarity;
 	private Slider biomeEdgeStrength;
 	private Slider forests;
+	private Slider snowyTundra;
+	private Slider badlands;
+	private Slider plateauBiomes;
 	private CycleButton<Boolean> warmRainforestOceans;
 	private Slider lowlandSwamps;
 	private Slider swampMaxHeight;
@@ -197,6 +200,24 @@ class ClimateSettingsPage extends PresetEditorPage {
 			return value;
 		});
 		this.left.addWidget(this.forests);
+		this.snowyTundra = PresetWidgets.createFloatSlider(climate.snowyTundra, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_SNOWY_TUNDRA, (slider, value) -> {
+			climate.snowyTundra = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.snowyTundra);
+		this.badlands = PresetWidgets.createFloatSlider(climate.badlands, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_BADLANDS, (slider, value) -> {
+			climate.badlands = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.badlands);
+		this.plateauBiomes = PresetWidgets.createFloatSlider(climate.plateauBiomes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, (slider, value) -> {
+			climate.plateauBiomes = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.plateauBiomes);
 		this.warmRainforestOceans = PresetWidgets.createToggle(climate.warmRainforestOceans, RTFTranslationKeys.GUI_BUTTON_WARM_RAINFOREST_OCEANS, (button, value) -> {
 			climate.warmRainforestOceans = value;
 			this.regenerate();

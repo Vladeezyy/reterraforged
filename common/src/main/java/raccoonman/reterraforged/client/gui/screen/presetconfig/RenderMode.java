@@ -39,6 +39,15 @@ public enum RenderMode {
             }
         }
     },
+    // the vanilla biome each place's climate picks (PreviewBiomes), the colour of its look in the game; without the
+    // generator's heightmap (the preset list's pictures) the climate's colour, as BIOME_TYPE
+    BIOMES {
+
+        @Override
+        public int getColor(Cell cell, Levels levels, float scale, float bias) {
+            return BIOME_TYPE.getColor(cell, levels, scale, bias);
+        }
+    },
     TRANSITION_POINTS {
     	
         @Override
@@ -137,6 +146,24 @@ public enum RenderMode {
         float scale = 1.0F - alpha;
         float bias = alpha * (band / bands);
         return getColor(cell, levels, scale, bias);
+    }
+
+    // as getColor(cell, levels, topY); BIOMES: the colour of the cell's vanilla biome, lighter with its height
+    public int getColor(Cell cell, Levels levels, int topY, PreviewBiomes biomes) {
+        if (this != BIOMES || biomes == null) {
+            return this.getColor(cell, levels, topY);
+        }
+        int y = levels.scale(cell.height);
+        if (y > topY) {
+            return rgba(230, 30, 200);
+        }
+        if (cell.height < levels.water) {
+            return getWaterColor(cell, levels);
+        }
+        Color color = new Color(PreviewBiomes.color(biomes.biome(cell)));
+        float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), new float[3]);
+        float elevation = NoiseUtil.clamp((y - levels.waterLevel) / (float) Math.max(1, topY - levels.waterLevel), 0.0F, 1.0F);
+        return rgba(hsb[0], hsb[1], hsb[2] * (0.85F + 0.15F * elevation));
     }
 
     public abstract int getColor(Cell cell, Levels levels, float scale, float bias);

@@ -15,6 +15,13 @@ public class ClimateSettings {
 	// Forests as in ReTerraForged 0.0.6: a quarter of the temperate forest regions and a tenth of the temperate
 	// rainforest regions are forests, the others plains (BiomeType's five extra plains pairs)
 	public static final float LEGACY_FORESTS = 0.25F;
+	// Snowy Tundra as in ReTerraForged 0.0.6: all of the tundra climate is snowy
+	public static final float LEGACY_SNOWY_TUNDRA = 1.0F;
+	// the warmest region temperature of the tundra biome type (BiomeType's map, any moisture)
+	public static final float TUNDRA_MAX_TEMPERATURE = 0.21F;
+	// Plateau Biomes: the plateaus' weirdness reaches down to -0.42 at 0 (0.0.6) and to -0.62 at 1 (vanilla's high slice
+	// starts at -0.4, the plateau biomes need it)
+	public static final float PLATEAU_WEIRDNESS = -0.42F, PLATEAU_WEIRDNESS_RANGE = 0.2F;
 	public static final Codec<ClimateSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		RangeValue.CODEC.fieldOf("temperature").forGetter((o) -> o.temperature),
 		RangeValue.CODEC.fieldOf("moisture").forGetter((o) -> o.moisture),
@@ -28,14 +35,21 @@ public class ClimateSettings {
 		// 0 (off) for presets saved before: their worlds keep their terrain
 		Codec.FLOAT.optionalFieldOf("swampBasins", 0.0F).forGetter((o) -> o.swampBasins),
 		// the share of ReTerraForged 0.0.6 for presets saved before: their worlds keep their biomes
-		Codec.FLOAT.optionalFieldOf("forests", LEGACY_FORESTS).forGetter((o) -> o.forests)
-	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests) -> {
+		Codec.FLOAT.optionalFieldOf("forests", LEGACY_FORESTS).forGetter((o) -> o.forests),
+		// added in 0.0.39, as in 0.0.6 for presets saved before: their worlds keep their biomes
+		Codec.FLOAT.optionalFieldOf("snowyTundra", LEGACY_SNOWY_TUNDRA).forGetter((o) -> o.snowyTundra),
+		Codec.FLOAT.optionalFieldOf("badlands", 0.0F).forGetter((o) -> o.badlands),
+		Codec.FLOAT.optionalFieldOf("plateauBiomes", 0.0F).forGetter((o) -> o.plateauBiomes)
+	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes) -> {
 		ClimateSettings settings = new ClimateSettings(temperature, moisture, biomeShape, biomeEdgeShape);
 		settings.warmRainforestOceans = warmRainforestOceans;
 		settings.lowlandSwamps = lowlandSwamps;
 		settings.swampMaxHeight = swampMaxHeight;
 		settings.swampBasins = swampBasins;
 		settings.forests = forests;
+		settings.snowyTundra = snowyTundra;
+		settings.badlands = badlands;
+		settings.plateauBiomes = plateauBiomes;
 		return settings;
 	}));
 	
@@ -60,6 +74,16 @@ public class ClimateSettings {
     // Forests: this share of the temperate forest regions (a forest climate, not cold, not dry) are forests, the others
     // plains; the temperate rainforest regions follow it (a tenth at 0.25, all at 1). LEGACY_FORESTS: as in 0.0.6
     public float forests = LEGACY_FORESTS;
+    // Snowy Tundra: the tundra regions colder than this share of the tundra's temperatures are snowy (vanilla's coldest
+    // temperature), the warmer ones only cold (vanilla's temperature 1: plains, forests, taigas without snow). 1: all
+    // of them snowy, as in 0.0.6, where a quarter of the land was snowy against 7.5 % in vanilla
+    public float snowyTundra = LEGACY_SNOWY_TUNDRA;
+    // Badlands: this share of the desert regions are badlands regions, their flat and rolling land vanilla's erosion of
+    // badlands (3); 0: none, as in 0.0.6, where every terrain but the mountains had an erosion that never picks badlands
+    public float badlands = 0.0F;
+    // Plateau Biomes: how far the plateaus' weirdness reaches into the slice of vanilla's plateau biomes (meadows,
+    // cherry groves, savanna plateaus); 0: as in 0.0.6, which stopped just short of it
+    public float plateauBiomes = 0.0F;
 
     public ClimateSettings(RangeValue temperature, RangeValue moisture, BiomeShape biomeShape, BiomeNoise biomeEdgeShape) {
     	this.temperature = temperature;
@@ -75,6 +99,9 @@ public class ClimateSettings {
     	copy.swampMaxHeight = this.swampMaxHeight;
     	copy.swampBasins = this.swampBasins;
     	copy.forests = this.forests;
+    	copy.snowyTundra = this.snowyTundra;
+    	copy.badlands = this.badlands;
+    	copy.plateauBiomes = this.plateauBiomes;
     	return copy;
     }
     

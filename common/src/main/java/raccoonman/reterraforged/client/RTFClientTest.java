@@ -36,6 +36,7 @@ import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage.PresetEntry;
+import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetTestHooks;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
 import raccoonman.reterraforged.client.gui.widget.WidgetList;
@@ -58,6 +59,8 @@ public final class RTFClientTest {
 	private static final String SPOTS = System.getProperty("rtf.clientspots", "");
 	private static final Set<String> CONFIRM_KEYS = Set.of("gui.proceed", "gui.yes", "gui.continue", "selectWorld.backupJoinSkipButton");
 	private static int step;
+	// the Climate page with the Biomes preview is open for its screenshot
+	private static boolean climateShot;
 	private static int wait;
 	private static int shot;
 	private static float[][] spots;
@@ -114,18 +117,28 @@ public final class RTFClientTest {
 			}
 			case 3 -> {
 				shoot(mc, "preset-screen");
-				mc.gui.setScreen(new TitleScreen());
 				checkPresetSave();
-				next(20);
+				// the Climate page with the preview's Biomes mode: the biome sliders (0.0.39) and the vanilla biomes they give
+				if (mc.gui.screen() instanceof PresetConfigScreen screen && PresetTestHooks.showClimateBiomes(screen)) {
+					climateShot = true;
+				}
+				next(200);
 			}
 			case 4 -> {
+				if (climateShot) {
+					shoot(mc, "preset-climate-biomes");
+				}
+				mc.gui.setScreen(new TitleScreen());
+				next(20);
+			}
+			case 5 -> {
 				mc.createWorldOpenFlows().openWorld(WORLD, () -> {
 					RTFCommon.LOGGER.error("[RTF clienttest] could not open world {}", WORLD);
 					mc.stop();
 				});
 				next(20);
 			}
-			case 5 -> {
+			case 6 -> {
 				// "experimental settings" / backup questions when loading the world: answer yes
 				if (mc.player == null) {
 					confirm(mc.gui.screen());
@@ -150,7 +163,7 @@ public final class RTFClientTest {
 				next(20);
 			}
 			default -> {
-				int i = step - 6;
+				int i = step - 7;
 				if (i < spots.length * 2) {
 					float[] spot = spots[i / 2];
 					if (i % 2 == 0) {
