@@ -378,6 +378,14 @@ for loader in $LOADERS; do
         grep -o 'RTF streamsflow\] [0-9F].*' "$dir/console.log" | tail -1 | cut -c1-1200 | sed 's/^/  /'
         cp "$dir/rtf-streamsflow.txt" "run/streamsflow-$loader.txt" 2>/dev/null
     fi
+    # FLOWMAP=<radius>: a map of the river current around the spawn ("rtf flowmap", #47), run/flowmap-<loader>.png and .txt
+    if [ -n "$FLOWMAP" ]; then
+        rm -f "$dir/rtf-flowmap.txt" "$dir/rtf-flowmap.png"
+        echo "rtf flowmap $FLOWMAP" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF flowmap\] [0-9F]' 900
+        grep -o 'RTF flowmap\] [0-9F].*' "$dir/console.log" | tail -1 | cut -c1-600 | sed 's/^/  /'
+        cp "$dir/rtf-flowmap.txt" "run/flowmap-$loader.txt" 2>/dev/null; cp "$dir/rtf-flowmap.png" "run/flowmap-$loader.png" 2>/dev/null
+    fi
     # COASTS=1: the shores ("rtf coasts", #38, #40), the table copied to run/coasts-<loader>-rtf.txt
     if [ -n "$COASTS" ]; then
         rm -f "$dir/rtf-coasts-rtf.txt" "run/coasts-$loader-rtf.txt"
