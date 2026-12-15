@@ -38,7 +38,7 @@ public class MixinFlowingFluid {
 
 	@Inject(method = "getFlow", at = @At("RETURN"), cancellable = true)
 	private void reterraforged$riverCurrent(BlockGetter getter, BlockPos pos, FluidState fluid, CallbackInfoReturnable<Vec3> callback) {
-		if (!fluid.isSource()) {
+		if (!fluid.isSource() || RiverCurrent.bypass) {
 			return;
 		}
 		Vec3 flow = callback.getReturnValue();
