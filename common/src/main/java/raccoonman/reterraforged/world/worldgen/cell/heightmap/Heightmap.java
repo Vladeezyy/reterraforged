@@ -1,5 +1,7 @@
 package raccoonman.reterraforged.world.worldgen.cell.heightmap;
 
+import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
+import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import net.minecraft.core.HolderGetter;
 import raccoonman.reterraforged.data.worldgen.preset.PresetNoiseData;
 import raccoonman.reterraforged.data.worldgen.preset.PresetTerrainTypeNoise;
@@ -41,7 +43,7 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
-public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns) {
+public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns, float badlandsRegions, boolean biomeBalance) {
 
 	// a block column as a tile's cell before its filters (TileGenerator, WorldLookup): the terrain, the rivers and the
 	// climate. farColumns (generation version 1): a column a float does not hold is interpolated (FarColumns)
@@ -56,6 +58,17 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 	private void sampleColumn(Cell cell, float x, float z, boolean applyClimate) {
 		this.applyGround(cell, x, z);
 		this.applyClimate(cell, x, z, applyClimate);
+	}
+
+	// a value in [0, 1) of a biome region's id that does not follow the id (the id also picks the region's climate pair)
+	private static float regionShare(float id) {
+		int h = Float.floatToIntBits(id);
+		h ^= h >>> 16;
+		h *= 0x85ebca6b;
+		h ^= h >>> 13;
+		h *= 0xc2b2ae35;
+		h ^= h >>> 16;
+		return (h >>> 8) / (float) (1 << 24);
 	}
 
 	// apply for a block column (WorldLookup)
@@ -163,10 +176,19 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         	cell.erosion = Erosion.LEVEL_6.mid();
         	cell.weirdness = Weirdness.VALLEY.mid();
         }
+        // Badlands (ClimateSettings.badlands): the flat and rolling land of this share of the desert regions, their
+        // valleys too, has the erosion of vanilla's badlands, and the biome table picks badlands, eroded or wooded
+        // badlands by the moisture and the weirdness; 0.0.6 gave all of them an erosion that never picks badlands
+        if (applyClimate && this.badlandsRegions > 0.0F && cell.biome == BiomeType.DESERT && cell.erosion >= Erosion.LEVEL_4.min() && cell.erosion < Erosion.LEVEL_5.min()
+        	&& !cell.terrain.isRiver() && !cell.terrain.isLake() && regionShare(cell.biomeRegionId) < this.badlandsRegions) {
+        	cell.erosion = Erosion.LEVEL_3.mid();
+        }
         this.fakeWaterBiomeResolver.apply(cell);
 
-        // not an island's beach: only this sign of the weirdness has beaches in the biome table
-        if(cell.riverMask >= riverValleyThreshold && cell.macroBiomeId > 0.5F && cell.terrain != TerrainType.ISLAND_BEACH) { 
+        // not an island's beach: only this sign of the weirdness has beaches in the biome table. Biome balance
+        // (generation version 3): the valleys too (not the islands'); 0.0.6 left their weirdness positive, and a third of
+        // the land had the variant biomes (ice spikes, old growth pine taigas, sunflower plains, bamboo jungles)
+        if((cell.riverMask >= riverValleyThreshold || this.biomeBalance && !isIslandTerrain(cell)) && cell.macroBiomeId > 0.5F && cell.terrain != TerrainType.ISLAND_BEACH) { 
         	cell.weirdness = -cell.weirdness;
         }
 	}
@@ -177,7 +199,10 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 			return false;
 		}
 		// the terrain last: with both settings off every column of land stops at the first of these
-		boolean lowlandSwamp = cell.height <= this.lowlandSwampTop && cell.moisture >= Humidity.LEVEL_3.min() && cell.temperature >= Temperature.LEVEL_1.min();
+		// biome balance (generation version 3): the savannas' lowlands from a moisture of 1, as vanilla puts mangroves in
+		// its hot lowlands of any moisture
+		float minMoisture = this.biomeBalance && cell.temperature >= Temperature.LEVEL_3.min() && cell.temperature < Temperature.LEVEL_3.max() ? Humidity.LEVEL_1.min() : Humidity.LEVEL_3.min();
+		boolean lowlandSwamp = cell.height <= this.lowlandSwampTop && cell.moisture >= minMoisture && cell.temperature >= Temperature.LEVEL_1.min();
 		return (lowlandSwamp || this.swampBasins != null && this.swampBasins.contains(cell)) && this.isLowland(cell);
 	}
 
@@ -232,7 +257,7 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 
         Noise ground = PresetNoiseData.getNoise(noiseLookup, PresetTerrainTypeNoise.GROUND);
         
-        CellPopulator terrainRegions = new RegionSelector(TerrainProvider.generateTerrain(ctx.seed, terrainSettings, regionConfig, levels, noiseLookup));
+        CellPopulator terrainRegions = new RegionSelector(TerrainProvider.generateTerrain(ctx.seed, terrainSettings, regionConfig, levels, noiseLookup, preset.climate().plateauBiomes, world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION)));
         CellPopulator terrainRegionBorders = Populators.makeBorder(ctx.seed, ground, terrainSettings.plains, terrainSettings.steppe, globalVerticalScale);
         CellPopulator mountains = Populators.makeMountainChain(mountainSeed, ground, terrainSettings.mountains, terrainSettings.general.legacyMountainScaling ? 1.0F : terrainSettings.mountains.horizontalScale * 2.25F, terrainSettings.general.legacyMountainScaling ? globalVerticalScale : globalVerticalScale * terrainSettings.mountains.verticalScale, general.fancyMountains, general.legacyMountainScaling);
         Continent continent = world.continent.continentType.create(ctx.seed, ctx);
@@ -265,7 +290,7 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         // off: no height is at most the water's
         int lowlandSwamps = preset.climate().lowlandSwamps;
         float lowlandSwampTop = lowlandSwamps > 0 ? levels.water(lowlandSwamps) : levels.water;
-        return new Heightmap(terrain, region, continent, climate, levels, controlPoints, terrainFrequency, beachNoise, fakeWaterBiomeResolver, Math.min(1.0F, preset.miscellaneous().mountainBiomeUsage), mountainBiomeMask, lowlandSwampTop, swampBasins, world.properties.generationFixes, world.properties.fixes(1));
+        return new Heightmap(terrain, region, continent, climate, levels, controlPoints, terrainFrequency, beachNoise, fakeWaterBiomeResolver, Math.min(1.0F, preset.miscellaneous().mountainBiomeUsage), mountainBiomeMask, lowlandSwampTop, swampBasins, world.properties.generationFixes, world.properties.fixes(1), NoiseUtil.clamp(preset.climate().badlands, 0.0F, 1.0F), world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION));
 	}
 
 	// the noise of the continents' mountains for the islands, at the islands' scale; its own seed, so the other noises keep theirs

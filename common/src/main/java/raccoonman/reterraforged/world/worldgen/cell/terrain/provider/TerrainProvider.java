@@ -24,7 +24,8 @@ import raccoonman.reterraforged.world.worldgen.util.Seed;
 
 public class TerrainProvider {
 
-    public static List<CellPopulator> generateTerrain(Seed seed, TerrainSettings settings, RegionConfig config, Levels levels, HolderGetter<Noise> noiseLookup) {
+    // plateauBiomes: ClimateSettings.plateauBiomes; biomeBalance: generation version 3
+    public static List<CellPopulator> generateTerrain(Seed seed, TerrainSettings settings, RegionConfig config, Levels levels, HolderGetter<Noise> noiseLookup, float plateauBiomes, boolean biomeBalance) {
     	TerrainSettings.General general = settings.general;
     	float verticalScale = general.globalVerticalScale;
     	boolean fancyMountains = general.fancyMountains;
@@ -39,8 +40,8 @@ public class TerrainProvider {
         mixable.add(Populators.makeDales(terrainSeed, ground, settings.dales));
         mixable.add(Populators.makeHills1(terrainSeed, ground, settings.hills, verticalScale));
         mixable.add(Populators.makeHills2(terrainSeed, ground, settings.hills, verticalScale));
-        mixable.add(Populators.makeTorridonian(terrainSeed, ground, settings.torridonian));
-        mixable.add(Populators.makePlateau(terrainSeed, ground, settings.plateau, verticalScale));
+        mixable.add(Populators.makeTorridonian(terrainSeed, ground, settings.torridonian, biomeBalance));
+        mixable.add(Populators.makePlateau(terrainSeed, ground, settings.plateau, verticalScale, plateauBiomes));
         mixable.add(Populators.makeBadlands(terrainSeed, ground, settings.badlands));
     	mixable = mixable.stream().filter((populator) -> {
     		return populator.weight() > 0.0F;

@@ -103,6 +103,9 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_SWAMP_MAX_HEIGHT = resolve("gui.slider.swampMaxHeight");
 	public static final String GUI_SLIDER_SWAMP_BASINS = resolve("gui.slider.swampBasins");
 	public static final String GUI_SLIDER_FORESTS = resolve("gui.slider.forests");
+	public static final String GUI_SLIDER_SNOWY_TUNDRA = resolve("gui.slider.snowyTundra");
+	public static final String GUI_SLIDER_BADLANDS = resolve("gui.slider.badlands");
+	public static final String GUI_SLIDER_PLATEAU_BIOMES = resolve("gui.slider.plateauBiomes");
 	public static final String GUI_BUTTON_BRANCH_SIZE_FROM_MAIN = resolve("gui.button.branchSizeFromMain");
 	public static final String GUI_BUTTON_VALLEY_FOLLOWS_MEANDERS = resolve("gui.button.valleyFollowsMeanders");
 	public static final String GUI_BUTTON_NATURAL_SNOW_DECORATOR = resolve("gui.button.naturalSnowDecorator");
