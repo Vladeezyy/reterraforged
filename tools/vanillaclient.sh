@@ -88,6 +88,7 @@ jvm=(); while IFS= read -r a; do jvm+=("$a"); done < <(echo "$lines" | sed -n 's
 cat > "$OUT/game/options.txt" <<'EOF'
 pauseOnLostFocus:false
 maxFps:30
+enableVsync:false
 renderDistance:8
 simulationDistance:5
 soundCategory_master:0.0
@@ -146,6 +147,22 @@ say "tp $NAME 8 150 8 0 30"
 sleep 25; shot spawn
 
 places=spawn
+# FLOWCHECK=<checks>: over a river, "rtf flowcheck" once a minute (#47: what other mods do to the river's water over time)
+if [ -n "$FLOWCHECK" ]; then
+    say "locate biome minecraft:${FLOWCHECK_BIOME:-river}"
+    at=
+    for i in $(seq 1 60); do
+        at=$(grep -oE "nearest minecraft:${FLOWCHECK_BIOME:-river} is at \[-?[0-9]+, [^,]+, -?[0-9]+\]" "$SERVER_LOG" | tail -1)
+        [ -n "$at" ] && break
+        sleep 1
+    done
+    if [ -n "$at" ]; then
+        x=$(echo "$at" | sed -E 's/.*\[(-?[0-9]+),.*/\1/'); z=$(echo "$at" | sed -E 's/.*, (-?[0-9]+)\]/\1/')
+        say "tp $NAME $x 90 $z 0 60"
+        for i in $(seq 1 "$FLOWCHECK"); do sleep 60; say "rtf flowcheck"; done
+        places="$places river ($x $z)"
+    fi
+fi
 for biome in desert swamp; do
     say "locate biome minecraft:$biome"
     at=

@@ -141,6 +141,14 @@ public final class RTFSelfTest {
 			String result = RTFCoastTest.run(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
+		})).then(Commands.literal("flowmap").then(Commands.argument("radius", IntegerArgumentType.integer(64, 16384)).executes(ctx -> {
+			String result = RTFFlowMap.start(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "radius"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}))).then(Commands.literal("flowcheck").executes(ctx -> {
+			String result = RTFFlowMap.check(ctx.getSource().getServer());
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
 		})).then(Commands.literal("streamsflow").executes(ctx -> {
 			String result = RTFStreamsFlowTest.start(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
