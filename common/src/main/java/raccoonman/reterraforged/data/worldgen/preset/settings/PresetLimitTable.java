@@ -38,6 +38,8 @@ final class PresetLimitTable {
 		PresetLimits.Limit.ofFloat("climate().badlands", 0.0F, 1.0F, p -> p.climate().badlands, (p, v) -> p.climate().badlands = v),
 		PresetLimits.Limit.ofFloat("climate().plateauBiomes", 0.0F, 1.0F, p -> p.climate().plateauBiomes, (p, v) -> p.climate().plateauBiomes = v),
 		PresetLimits.Limit.ofFloat("climate().lowlandGroves", 0.0F, 1.0F, p -> p.climate().lowlandGroves, (p, v) -> p.climate().lowlandGroves = v),
+		PresetLimits.Limit.ofInt("climate().latitudeSize", ClimateSettings.MIN_LATITUDE_SIZE, ClimateSettings.MAX_LATITUDE_SIZE, 500, p -> p.climate().latitudeSize, (p, v) -> p.climate().latitudeSize = v),
+		PresetLimits.Limit.ofFloat("climate().latitudeStrength", 0.0F, 1.0F, p -> p.climate().latitudeStrength, (p, v) -> p.climate().latitudeStrength = v),
 		PresetLimits.Limit.ofInt("climate().lowlandSwamps", 0, ClimateSettings.MAX_LOWLAND_SWAMPS, 1, p -> p.climate().lowlandSwamps, (p, v) -> p.climate().lowlandSwamps = v),
 		PresetLimits.Limit.ofInt("climate().swampMaxHeight", 0, ClimateSettings.MAX_SWAMP_HEIGHT, 1, p -> p.climate().swampMaxHeight, (p, v) -> p.climate().swampMaxHeight = v),
 		PresetLimits.Limit.ofFloat("climate().swampBasins", 0.0F, 1.0F, p -> p.climate().swampBasins, (p, v) -> p.climate().swampBasins = v),
