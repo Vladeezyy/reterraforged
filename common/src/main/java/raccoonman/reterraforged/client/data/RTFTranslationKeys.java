@@ -107,6 +107,9 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_BADLANDS = resolve("gui.slider.badlands");
 	public static final String GUI_SLIDER_PLATEAU_BIOMES = resolve("gui.slider.plateauBiomes");
 	public static final String GUI_SLIDER_LOWLAND_GROVES = resolve("gui.slider.lowlandGroves");
+	public static final String GUI_BUTTON_LATITUDE = resolve("gui.button.latitude");
+	public static final String GUI_SLIDER_LATITUDE_SIZE = resolve("gui.slider.latitudeSize");
+	public static final String GUI_SLIDER_LATITUDE_STRENGTH = resolve("gui.slider.latitudeStrength");
 	public static final String GUI_BUTTON_BRANCH_SIZE_FROM_MAIN = resolve("gui.button.branchSizeFromMain");
 	public static final String GUI_BUTTON_VALLEY_FOLLOWS_MEANDERS = resolve("gui.button.valleyFollowsMeanders");
 	public static final String GUI_BUTTON_NATURAL_SNOW_DECORATOR = resolve("gui.button.naturalSnowDecorator");
@@ -117,6 +120,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_BUTTON_VANILLA_LAVA_LAKES = resolve("gui.button.vanillaLavaLakes");
 	public static final String GUI_BUTTON_VANILLA_LAVA_SPRINGS = resolve("gui.button.vanillaLavaSprings");
 	public static final String GUI_TOOLTIP_NEEDS_ARCHIPELAGO = resolve("gui.tooltip.needsArchipelago");
+	public static final String GUI_TOOLTIP_NEEDS_LATITUDE = resolve("gui.tooltip.needsLatitude");
 	public static final String GUI_TOOLTIP_NEEDS_BRANCH_SIZE_OFF = resolve("gui.tooltip.needsBranchSizeOff");
 	public static final String GUI_BUTTON_ENABLE_ARCHIPELAGO = resolve("gui.button.enableArchipelago");
 	public static final String GUI_BUTTON_ISLAND_SEED_OFFSET = resolve("gui.button.islandSeedOffset");
