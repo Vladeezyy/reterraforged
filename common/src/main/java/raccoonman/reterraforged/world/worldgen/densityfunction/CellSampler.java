@@ -269,7 +269,12 @@ public final class CellSampler {
 			
 				float alpha = NoiseUtil.clamp(cell.continentEdge, beach, inland);
 				alpha = NoiseUtil.lerp(alpha, beach, inland, 0.0F, 1.0F);
-				return NoiseUtil.lerp(Continentalness.NEAR_INLAND.mid(), Continentalness.FAR_INLAND.max(), alpha);
+				float continentalness = NoiseUtil.lerp(Continentalness.NEAR_INLAND.mid(), Continentalness.FAR_INLAND.max(), alpha);
+				// Lowland Groves: vanilla's plateau biomes are far inland, the groves reach down to the beaches
+				if (heightmap.isLowlandGrove(cell)) {
+					return Math.max(continentalness, Continentalness.FAR_INLAND.min() + 0.05F);
+				}
+				return continentalness;
 			}
 		},
 		EROSION("erosion") {

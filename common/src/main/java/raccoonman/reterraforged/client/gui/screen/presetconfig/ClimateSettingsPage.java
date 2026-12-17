@@ -42,6 +42,7 @@ class ClimateSettingsPage extends PresetEditorPage {
 	private Slider snowyTundra;
 	private Slider badlands;
 	private Slider plateauBiomes;
+	private Slider lowlandGroves;
 	private CycleButton<Boolean> warmRainforestOceans;
 	private Slider lowlandSwamps;
 	private Slider swampMaxHeight;
@@ -218,6 +219,12 @@ class ClimateSettingsPage extends PresetEditorPage {
 			return value;
 		});
 		this.left.addWidget(this.plateauBiomes);
+		this.lowlandGroves = PresetWidgets.createFloatSlider(climate.lowlandGroves, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES, (slider, value) -> {
+			climate.lowlandGroves = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.lowlandGroves);
 		this.warmRainforestOceans = PresetWidgets.createToggle(climate.warmRainforestOceans, RTFTranslationKeys.GUI_BUTTON_WARM_RAINFOREST_OCEANS, (button, value) -> {
 			climate.warmRainforestOceans = value;
 			this.regenerate();
