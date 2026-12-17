@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import raccoonman.reterraforged.world.worldgen.feature.template.StructureUtils;
 import raccoonman.reterraforged.world.worldgen.feature.template.buffer.BufferIterator;
@@ -69,6 +70,11 @@ public class FeatureTemplate {
 
     private final BakedTemplate template;
     private final BakedDimensions dimensions;
+    // Tree Variety: the highest layer of the plain trunk (only upright logs in it and below, no leaves), -1 when the
+    // template has none to stretch (bushes, trees with branches or leaves at the bottom); and the leaves on the
+    // outside of the crown, by the index of the block (the same in every mirror and rotation)
+    private final int trunkTop;
+    private final boolean[] outerLeaf;
 
     public FeatureTemplate(List<BlockInfo> blocks) {
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
@@ -89,6 +95,114 @@ public class FeatureTemplate {
         Dimensions dimensions = new Dimensions(new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ));
         this.template = new BakedTemplate(blockArray);
         this.dimensions = new BakedDimensions(dimensions);
+        this.trunkTop = trunkTop(blockArray, minY, maxY);
+        this.outerLeaf = outerLeaves(blockArray);
+    }
+
+    private static boolean isTrunk(BlockState state) {
+        return state.is(BlockTags.LOGS) && (!state.hasProperty(BlockStateProperties.AXIS) || state.getValue(BlockStateProperties.AXIS) == Direction.Axis.Y);
+    }
+
+    private static int trunkTop(BlockInfo[] blocks, int minY, int maxY) {
+        if (blocks.length == 0) {
+            return -1;
+        }
+        int top = -1;
+        for (int y = Math.max(minY, 0); y <= maxY; y++) {
+            boolean trunk = false;
+            for (BlockInfo block : blocks) {
+                if (block.pos().getY() != y || block.state().isAir()) {
+                    continue;
+                }
+                if (!isTrunk(block.state())) {
+                    return top;
+                }
+                trunk = true;
+            }
+            if (!trunk) {
+                return top;
+            }
+            top = y;
+        }
+        return top;
+    }
+
+    // leaves with air on a side and no log next to them: the leaves covering a log's end or side stay, or the cut
+    // ends of the trunk and branches would show through the crown
+    private static boolean[] outerLeaves(BlockInfo[] blocks) {
+        Set<BlockPos> solid = new HashSet<>();
+        Set<BlockPos> logs = new HashSet<>();
+        for (BlockInfo block : blocks) {
+            if (!block.state().isAir()) {
+                solid.add(block.pos());
+            }
+            if (block.state().is(BlockTags.LOGS)) {
+                logs.add(block.pos());
+            }
+        }
+        boolean[] outer = new boolean[blocks.length];
+        for (int i = 0; i < blocks.length; i++) {
+            if (!blocks[i].state().is(BlockTags.LEAVES)) {
+                continue;
+            }
+            boolean open = false;
+            boolean byLog = false;
+            for (Direction direction : directions) {
+                BlockPos next = blocks[i].pos().relative(direction);
+                open |= !solid.contains(next);
+                byLog |= logs.contains(next);
+            }
+            outer[i] = open && !byLog;
+        }
+        return outer;
+    }
+
+    // one tree's blocks and size in a mirror and rotation, varied by Tree Variety
+    public record Variant(BlockInfo[] blocks, Dimensions dimensions) {
+    }
+
+    // the trunk taller by stretch blocks below the crown (nothing for a template without a plain trunk), and the
+    // outer leaves dropped in 2 x 2 x 2 clumps with the chance trim, the clumps picked by seed
+    public Variant vary(Mirror mirror, Rotation rotation, int stretch, float trim, long seed) {
+        BlockInfo[] blocks = this.template.get(mirror, rotation);
+        BlockInfo[] original = this.template.get(Mirror.NONE, Rotation.NONE);
+        Dimensions dimensions = this.dimensions.get(mirror, rotation);
+        if (this.trunkTop < 1) {
+            stretch = 0;
+        }
+        if (stretch <= 0 && trim <= 0.0F) {
+            return new Variant(blocks, dimensions);
+        }
+        List<BlockInfo> out = new ArrayList<>(blocks.length + stretch * 4);
+        for (int i = 0; i < blocks.length; i++) {
+            BlockInfo block = blocks[i];
+            if (trim > 0.0F && this.outerLeaf[i] && trimmed(original[i].pos(), seed, trim)) {
+                continue;
+            }
+            int y = block.pos().getY();
+            if (stretch > 0 && y > this.trunkTop) {
+                out.add(new BlockInfo(block.pos().above(stretch), block.state()));
+                continue;
+            }
+            out.add(block);
+            if (stretch > 0 && y == this.trunkTop && isTrunk(block.state())) {
+                for (int dy = 1; dy <= stretch; dy++) {
+                    out.add(new BlockInfo(block.pos().above(dy), block.state()));
+                }
+            }
+        }
+        if (stretch > 0) {
+            dimensions = new Dimensions(dimensions.min(), dimensions.max().above(stretch));
+        }
+        return new Variant(out.toArray(new BlockInfo[0]), dimensions);
+    }
+
+    private static boolean trimmed(BlockPos pos, long seed, float chance) {
+        long h = seed ^ ((long) (pos.getX() >> 1) * 0x9E3779B97F4A7C15L) ^ ((long) (pos.getY() >> 1) * 0xC2B2AE3D27D4EB4FL) ^ ((long) (pos.getZ() >> 1) * 0x165667B19E3779F9L);
+        h ^= h >>> 33;
+        h *= 0xFF51AFD7ED558CCDL;
+        h ^= h >>> 33;
+        return (h >>> 40) / (float) (1 << 24) < chance;
     }
 
     private static <T extends TemplateContext> BlockSetter setter(LevelAccessor world, T ctx) {
@@ -99,16 +213,20 @@ public class FeatureTemplate {
     }
     
     public <T extends TemplateContext> boolean pasteWorldGen(LevelAccessor world, T ctx, BlockPos origin, Mirror mirror, Rotation rotation, TemplatePlacement<T> placement, PasteConfig config) {
+        return this.pasteWorldGen(world, ctx, origin, new Variant(this.template.get(mirror, rotation), this.dimensions.get(mirror, rotation)), placement, config);
+    }
+
+    public <T extends TemplateContext> boolean pasteWorldGen(LevelAccessor world, T ctx, BlockPos origin, Variant variant, TemplatePlacement<T> placement, PasteConfig config) {
         if (config.checkBounds()) {
             ChunkAccess chunk = world.getChunk(origin);
             if (StructureUtils.hasOvergroundStructure(world.holderLookup(Registries.STRUCTURE), chunk)) {
-                return pasteChecked(world, ctx, origin, mirror, rotation, placement, config);
+                return pasteChecked(world, ctx, origin, variant.blocks(), variant.dimensions(), placement, config);
             }
         }
-        return this.pasteUnChecked(world, ctx, origin, mirror, rotation, placement, config);
+        return this.pasteUnChecked(world, ctx, origin, variant.blocks(), placement, config);
     }
 
-    private <T extends TemplateContext> boolean pasteUnChecked(LevelAccessor world, T ctx, BlockPos origin, Mirror mirror, Rotation rotation, TemplatePlacement<T> placement, PasteConfig config) {
+    private <T extends TemplateContext> boolean pasteUnChecked(LevelAccessor world, T ctx, BlockPos origin, BlockInfo[] blocks, TemplatePlacement<T> placement, PasteConfig config) {
         boolean placed = false;
         BlockReader reader = new BlockReader();
         PasteBuffer buffer = PASTE_BUFFER.get();
@@ -123,7 +241,6 @@ public class FeatureTemplate {
 
         BlockSetter setter = setter(world, ctx);
         
-        BlockInfo[] blocks = this.template.get(mirror, rotation);
         for (int i = 0; i < blocks.length; i++) {
             BlockInfo block = blocks[i];
             addPos(pos1, origin, block.pos());
@@ -162,14 +279,12 @@ public class FeatureTemplate {
         return placed;
     }
 
-    private <T extends TemplateContext> boolean pasteChecked(LevelAccessor world, T ctx, BlockPos origin, Mirror mirror, Rotation rotation, TemplatePlacement<T> placement, PasteConfig config) {
-        Dimensions dimensions = this.dimensions.get(mirror, rotation);
+    private <T extends TemplateContext> boolean pasteChecked(LevelAccessor world, T ctx, BlockPos origin, BlockInfo[] blocks, Dimensions dimensions, TemplatePlacement<T> placement, PasteConfig config) {
         TemplateRegion region = TEMPLATE_REGION.get().init(origin);
         TemplateBuffer buffer = TEMPLATE_BUFFER.get().init(world, origin, dimensions.min(), dimensions.max());
 
         BlockPos.MutableBlockPos pos1 = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
-        BlockInfo[] blocks = template.get(mirror, rotation);
 
         BlockSetter setter = setter(world, ctx);
         
@@ -257,7 +372,7 @@ public class FeatureTemplate {
 
 			@Override
 			public <T extends TemplateContext> boolean apply(LevelAccessor world, T ctx, BlockPos origin, Mirror mirror, Rotation rotation, TemplatePlacement<T> placement, PasteConfig config) {
-				return FeatureTemplate.this.pasteChecked(world, ctx, origin, mirror, rotation, placement, config);
+				return FeatureTemplate.this.pasteChecked(world, ctx, origin, FeatureTemplate.this.template.get(mirror, rotation), FeatureTemplate.this.dimensions.get(mirror, rotation), placement, config);
 			}
         };
     }
@@ -267,7 +382,7 @@ public class FeatureTemplate {
 
 			@Override
 			public <T extends TemplateContext> boolean apply(LevelAccessor world, T ctx, BlockPos origin, Mirror mirror, Rotation rotation, TemplatePlacement<T> placement, PasteConfig config) {
-				return FeatureTemplate.this.pasteUnChecked(world, ctx, origin, mirror, rotation, placement, config);
+				return FeatureTemplate.this.pasteUnChecked(world, ctx, origin, FeatureTemplate.this.template.get(mirror, rotation), placement, config);
 			}
         };
     }

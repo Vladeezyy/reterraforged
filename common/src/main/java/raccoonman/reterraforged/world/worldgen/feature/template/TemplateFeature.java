@@ -65,15 +65,16 @@ public class TemplateFeature extends Feature<Config<?>> {
 	        ResourceLocation templateName = nextTemplate(config.templates, rand);
 	        FeatureTemplate template = rtfMinecraftServer.getFeatureTemplateManager().load(templateName);
 	        
-	        Dimensions dimensions = template.getDimensions(mirror, rotation);
+	        // Tree Variety: drawn only when it is on, so a preset without it uses the random as before (same trees)
+	        FeatureTemplate.Variant variant = config.variety() > 0.0F && pasteType == FeatureTemplate.WORLD_GEN ? vary(template, mirror, rotation, config.variety(), rand) : null;
+	        Dimensions dimensions = variant != null ? variant.dimensions() : template.getDimensions(mirror, rotation);
 	        TemplatePlacement<T> placement = config.placement();
 	        if (!placement.canPlaceAt(world, pos, dimensions)) {
 	            return false;
 	        }
 	
-	        Paste paste = pasteType.get(template);
 	        T buffer = placement.createContext();
-	        if (paste.apply(world, buffer, pos, mirror, rotation, placement, config.paste())) {
+	        if (variant != null ? template.pasteWorldGen(world, buffer, pos, variant, placement, config.paste()) : pasteType.get(template).apply(world, buffer, pos, mirror, rotation, placement, config.paste())) {
 	            ResourceLocation biome = world.getBiome(pos).unwrapKey().map(ResourceKey::location).orElse(null);
 	            for (TemplateDecorator<T> decorator : decoratorConfig.getDecorators(biome)) {
 	                decorator.apply(world, buffer, rand, modified);
@@ -105,11 +106,12 @@ public class TemplateFeature extends Feature<Config<?>> {
         }
 
         TemplatePlacement<T> placement = saplingPlacement(config.placement());
-        if (!placement.canPlaceAt(level, pos, template.getDimensions(mirror, rotation))) {
+        FeatureTemplate.Variant variant = config.variety() > 0.0F ? vary(template, mirror, rotation, config.variety(), rand) : null;
+        if (!placement.canPlaceAt(level, pos, variant != null ? variant.dimensions() : template.getDimensions(mirror, rotation))) {
             return false;
         }
         T buffer = placement.createContext();
-        if (!FeatureTemplate.WORLD_GEN.get(template).apply(level, buffer, pos, mirror, rotation, placement, config.paste())) {
+        if (!(variant != null ? template.pasteWorldGen(level, buffer, pos, variant, placement, config.paste()) : FeatureTemplate.WORLD_GEN.get(template).apply(level, buffer, pos, mirror, rotation, placement, config.paste()))) {
             return false;
         }
         ResourceLocation biome = level.getBiome(pos).unwrapKey().map(ResourceKey::location).orElse(null);
@@ -120,6 +122,17 @@ public class TemplateFeature extends Feature<Config<?>> {
             TemplateDecorators.beeNest(beeNest).apply(level, tree, rand, true);
         }
         return true;
+    }
+
+    // Tree Variety (0 to 1): a trunk up to 4 blocks taller at 1, and up to 40 % of the crown's outer leaves gone in
+    // clumps, each tree its own
+    public static final int MAX_STRETCH = 4;
+    public static final float MAX_TRIM = 0.4F;
+
+    private static FeatureTemplate.Variant vary(FeatureTemplate template, Mirror mirror, Rotation rotation, float variety, RandomSource rand) {
+        int stretch = rand.nextInt(Math.round(MAX_STRETCH * variety) + 1);
+        float trim = rand.nextFloat() * MAX_TRIM * variety;
+        return template.vary(mirror, rotation, stretch, trim, rand.nextLong());
     }
 
 	private static ResourceLocation nextTemplate(List<ResourceLocation> templates, RandomSource random) {
@@ -134,14 +147,20 @@ public class TemplateFeature extends Feature<Config<?>> {
         return Rotation.values()[random.nextInt(Rotation.values().length)];
     }
     
-	public record Config<T extends TemplateContext>(List<ResourceLocation> templates, TemplatePlacement<T> placement, PasteConfig paste, DecoratorConfig<T> decorator) implements FeatureConfiguration {
+	// variety: Tree Variety of the preset; 0 (and absent in the data of presets saved before) is the template as it is
+	public record Config<T extends TemplateContext>(List<ResourceLocation> templates, TemplatePlacement<T> placement, PasteConfig paste, DecoratorConfig<T> decorator, float variety) implements FeatureConfiguration {
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		public static final Codec<Config<?>> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			ResourceLocation.CODEC.listOf().fieldOf("templates").forGetter(Config::templates),
 			TemplatePlacement.CODEC.fieldOf("placement").forGetter(Config::placement),
 			PasteConfig.CODEC.fieldOf("paste").forGetter(Config::paste),
-			DecoratorConfig.CODEC.fieldOf("decorator").forGetter(Config::decorator)
-		).apply(instance, (templates, placement, paste, decorator) -> new Config(templates, placement, paste, decorator)));
+			DecoratorConfig.CODEC.fieldOf("decorator").forGetter(Config::decorator),
+			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("variety", 0.0F).forGetter(Config::variety)
+		).apply(instance, (templates, placement, paste, decorator, variety) -> new Config(templates, placement, paste, decorator, variety)));
+
+		public Config(List<ResourceLocation> templates, TemplatePlacement<T> placement, PasteConfig paste, DecoratorConfig<T> decorator) {
+			this(templates, placement, paste, decorator, 0.0F);
+		}
 	}
 
     // the placement of a tree grown from a sapling (public for the self test)

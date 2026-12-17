@@ -299,6 +299,8 @@
   "reterraforged.gui.slider.grassDensity.tooltip": "Ile rośnie trawy i paproci. 1: zwykła ilość, 0: wcale. Wymaga opcji „Własne elementy biomów”.",
   "reterraforged.gui.slider.treeDensity": "Gęstość drzew",
   "reterraforged.gui.slider.treeDensity.tooltip": "Ile rośnie drzew. 1: zwykła ilość, 0: wcale. Wymaga opcji „Własne elementy biomów”.",
+  "reterraforged.gui.slider.treeVariety": "Różnorodność drzew",
+  "reterraforged.gui.slider.treeVariety.tooltip": "Jak bardzo drzewa moda różnią się od siebie: pień wyższy nawet o 4 bloki, brak części liści na zewnątrz korony. Wył.: każde drzewo dokładnie według szablonu, jak w ReTerraForged 0.0.6. Wymaga własnych elementów biomów; działa też na drzewa z sadzonek.",
   "reterraforged.gui.slider.plantDensity": "Gęstość roślin",
   "reterraforged.gui.slider.plantDensity.tooltip": "Ile rośnie kwiatów, krzewów, grzybów i innych roślin. 1: zwykła ilość, 0: wcale. Wymaga opcji „Własne elementy biomów”.",
   "reterraforged.gui.slider.mountainBiomeUsage": "Użycie biomów górskich",

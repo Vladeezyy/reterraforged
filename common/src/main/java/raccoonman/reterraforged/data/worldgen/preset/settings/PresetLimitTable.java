@@ -77,6 +77,7 @@ final class PresetLimitTable {
 		PresetLimits.Limit.ofInt("miscellaneous().snowLine.depthRange", 1, 256, 1, p -> p.miscellaneous().snowLine.depthRange, (p, v) -> p.miscellaneous().snowLine.depthRange = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().grassDensity", 0.0F, MiscellaneousSettings.MAX_GRASS_DENSITY, p -> p.miscellaneous().grassDensity, (p, v) -> p.miscellaneous().grassDensity = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().treeDensity", 0.0F, MiscellaneousSettings.MAX_TREE_DENSITY, p -> p.miscellaneous().treeDensity, (p, v) -> p.miscellaneous().treeDensity = v),
+		PresetLimits.Limit.ofFloat("miscellaneous().treeVariety", 0.0F, 1.0F, p -> p.miscellaneous().treeVariety, (p, v) -> p.miscellaneous().treeVariety = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().plantDensity", 0.0F, MiscellaneousSettings.MAX_PLANT_DENSITY, p -> p.miscellaneous().plantDensity, (p, v) -> p.miscellaneous().plantDensity = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().mountainBiomeUsage", 0.0F, 1.0F, p -> p.miscellaneous().mountainBiomeUsage, (p, v) -> p.miscellaneous().mountainBiomeUsage = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().volcanoBiomeUsage", 0.0F, 1.0F, p -> p.miscellaneous().volcanoBiomeUsage, (p, v) -> p.miscellaneous().volcanoBiomeUsage = v),

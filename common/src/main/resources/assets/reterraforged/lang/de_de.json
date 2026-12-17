@@ -299,6 +299,8 @@
   "reterraforged.gui.slider.grassDensity.tooltip": "Wie viel Gras und Farn wächst. 1: die übliche Menge, 0: keines. Braucht „Eigene Biom-Features“.",
   "reterraforged.gui.slider.treeDensity": "Baumdichte",
   "reterraforged.gui.slider.treeDensity.tooltip": "Wie viele Bäume wachsen. 1: die übliche Menge, 0: keine. Braucht „Eigene Biom-Features“.",
+  "reterraforged.gui.slider.treeVariety": "Baumvielfalt",
+  "reterraforged.gui.slider.treeVariety.tooltip": "Wie sehr sich die Bäume der Mod voneinander unterscheiden: ein bis zu 4 Blöcke höherer Stamm, außen an der Krone fehlen einige Blätter. Aus: jeder Baum genau nach seiner Vorlage, wie in ReTerraForged 0.0.6. Benötigt eigene Biom-Features; gilt auch für Bäume aus Setzlingen.",
   "reterraforged.gui.slider.plantDensity": "Pflanzendichte",
   "reterraforged.gui.slider.plantDensity.tooltip": "Wie viele Blumen, Büsche, Pilze und andere Pflanzen wachsen. 1: die übliche Menge, 0: keine. Braucht „Eigene Biom-Features“.",
   "reterraforged.gui.slider.mountainBiomeUsage": "Bergbiom-Anteil",
