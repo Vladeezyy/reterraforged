@@ -52,6 +52,8 @@ final class SliderUnits {
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_BADLANDS, Unit.PERCENT);
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, Unit.PERCENT);
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES, Unit.PERCENT_OR_OFF);
+		UNITS.put(RTFTranslationKeys.GUI_SLIDER_LATITUDE_SIZE, Unit.BLOCKS);
+		UNITS.put(RTFTranslationKeys.GUI_SLIDER_LATITUDE_STRENGTH, Unit.PERCENT);
 	}
 
 	private SliderUnits() {

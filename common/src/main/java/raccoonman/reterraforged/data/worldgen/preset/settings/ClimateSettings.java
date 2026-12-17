@@ -22,6 +22,18 @@ public class ClimateSettings {
 	// Plateau Biomes: the plateaus' weirdness reaches down to -0.42 at 0 (0.0.6) and to -0.62 at 1 (vanilla's high slice
 	// starts at -0.4, the plateau biomes need it)
 	public static final float PLATEAU_WEIRDNESS = -0.42F, PLATEAU_WEIRDNESS_RANGE = 0.2F;
+	public static final int MIN_LATITUDE_SIZE = 1000, MAX_LATITUDE_SIZE = 50000, DEFAULT_LATITUDE_SIZE = 10000;
+	public static final float DEFAULT_LATITUDE_STRENGTH = 0.75F;
+
+	// the three settings of Latitude Climate, one object in the preset file
+	public record Latitude(LatitudeMode mode, int size, float strength) {
+		public static final Latitude OFF = new Latitude(LatitudeMode.OFF, DEFAULT_LATITUDE_SIZE, DEFAULT_LATITUDE_STRENGTH);
+		public static final Codec<Latitude> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			LatitudeMode.CODEC.optionalFieldOf("mode", LatitudeMode.OFF).forGetter(Latitude::mode),
+			Codec.INT.optionalFieldOf("size", DEFAULT_LATITUDE_SIZE).forGetter(Latitude::size),
+			Codec.FLOAT.optionalFieldOf("strength", DEFAULT_LATITUDE_STRENGTH).forGetter(Latitude::strength)
+		).apply(instance, Latitude::new));
+	}
 	public static final Codec<ClimateSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		RangeValue.CODEC.fieldOf("temperature").forGetter((o) -> o.temperature),
 		RangeValue.CODEC.fieldOf("moisture").forGetter((o) -> o.moisture),
@@ -41,8 +53,10 @@ public class ClimateSettings {
 		Codec.FLOAT.optionalFieldOf("badlands", 0.0F).forGetter((o) -> o.badlands),
 		Codec.FLOAT.optionalFieldOf("plateauBiomes", 0.0F).forGetter((o) -> o.plateauBiomes),
 		// added in 0.0.40, 0 (off) for presets saved before: their worlds keep their biomes
-		Codec.FLOAT.optionalFieldOf("lowlandGroves", 0.0F).forGetter((o) -> o.lowlandGroves)
-	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes, lowlandGroves) -> {
+		Codec.FLOAT.optionalFieldOf("lowlandGroves", 0.0F).forGetter((o) -> o.lowlandGroves),
+		// added in 0.0.40, off for presets saved before and new ones: the temperature noise alone
+		Latitude.CODEC.optionalFieldOf("latitude", Latitude.OFF).forGetter((o) -> new Latitude(o.latitude, o.latitudeSize, o.latitudeStrength))
+	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes, lowlandGroves, latitude) -> {
 		ClimateSettings settings = new ClimateSettings(temperature, moisture, biomeShape, biomeEdgeShape);
 		settings.warmRainforestOceans = warmRainforestOceans;
 		settings.lowlandSwamps = lowlandSwamps;
@@ -53,6 +67,9 @@ public class ClimateSettings {
 		settings.badlands = badlands;
 		settings.plateauBiomes = plateauBiomes;
 		settings.lowlandGroves = lowlandGroves;
+		settings.latitude = latitude.mode();
+		settings.latitudeSize = latitude.size();
+		settings.latitudeStrength = latitude.strength();
 		return settings;
 	}));
 	
@@ -91,6 +108,12 @@ public class ClimateSettings {
     // dry or a little dry) has the climate of vanilla's plateaus on its flat and rolling land too, so cherry groves (and
     // the groves biome mods put there) grow on low ground as vanilla's do; 0: only on the plateaus, as in 0.0.39
     public float lowlandGroves = 0.0F;
+    // Latitude Climate: the warm and the cold regions follow the Z coordinate (LatitudeMode, LatitudeTemperature);
+    // OFF: the temperature noise alone. Latitude Size: blocks from the warmest to the coldest; Latitude Strength: how
+    // much of a region's temperature is the latitude's, the rest the noise's (its own warm and cold patches)
+    public LatitudeMode latitude = LatitudeMode.OFF;
+    public int latitudeSize = DEFAULT_LATITUDE_SIZE;
+    public float latitudeStrength = DEFAULT_LATITUDE_STRENGTH;
 
     public ClimateSettings(RangeValue temperature, RangeValue moisture, BiomeShape biomeShape, BiomeNoise biomeEdgeShape) {
     	this.temperature = temperature;
@@ -110,6 +133,9 @@ public class ClimateSettings {
     	copy.badlands = this.badlands;
     	copy.plateauBiomes = this.plateauBiomes;
     	copy.lowlandGroves = this.lowlandGroves;
+    	copy.latitude = this.latitude;
+    	copy.latitudeSize = this.latitudeSize;
+    	copy.latitudeStrength = this.latitudeStrength;
     	return copy;
     }
     
