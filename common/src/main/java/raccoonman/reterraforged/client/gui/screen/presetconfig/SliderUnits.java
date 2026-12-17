@@ -27,7 +27,7 @@ final class SliderUnits {
 				RTFTranslationKeys.GUI_SLIDER_DIRT_MIN, RTFTranslationKeys.GUI_SLIDER_ROCK_MIN, RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_HEIGHT }) {
 			UNITS.put(key, Unit.Y);
 		}
-		for (String key : new String[] { RTFTranslationKeys.GUI_SLIDER_GLOBAL_HORIZONTAL_SCALE, RTFTranslationKeys.GUI_SLIDER_GLOBAL_VERTICAL_SCALE,
+		for (String key : new String[] { RTFTranslationKeys.GUI_SLIDER_GLOBAL_HORIZONTAL_SCALE, RTFTranslationKeys.GUI_SLIDER_GLOBAL_VERTICAL_SCALE, RTFTranslationKeys.GUI_SLIDER_TERRAIN_SIZE,
 				RTFTranslationKeys.GUI_SLIDER_TERRAIN_BASE_SCALE, RTFTranslationKeys.GUI_SLIDER_TERRAIN_VERTICAL_SCALE, RTFTranslationKeys.GUI_SLIDER_TERRAIN_HORIZONTAL_SCALE,
 				RTFTranslationKeys.GUI_SLIDER_ISLAND_HORIZONTAL_SCALE, RTFTranslationKeys.GUI_SLIDER_ISLAND_VERTICAL_SCALE, RTFTranslationKeys.GUI_SLIDER_ISLAND_BASE_SCALE,
 				RTFTranslationKeys.GUI_SLIDER_VALLEY_WIDTH }) {
@@ -51,6 +51,7 @@ final class SliderUnits {
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_SNOWY_TUNDRA, Unit.PERCENT);
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_BADLANDS, Unit.PERCENT);
 		UNITS.put(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, Unit.PERCENT);
+		UNITS.put(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES, Unit.PERCENT_OR_OFF);
 	}
 
 	private SliderUnits() {

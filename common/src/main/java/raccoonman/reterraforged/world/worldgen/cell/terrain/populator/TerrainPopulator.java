@@ -5,6 +5,7 @@ import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.CellPopulator;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.Terrain;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
+import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 
 public record TerrainPopulator(Terrain type, Noise base, Noise height, Noise erosion, Noise weirdness, float baseScale, float heightScale, float weight) implements CellPopulator, WeightedPopulator {
     
@@ -23,6 +24,16 @@ public record TerrainPopulator(Terrain type, Noise base, Noise height, Noise ero
         cell.weirdness = this.weirdness.compute(x, z, 0);
     }
     
+    // the same terrain size times wider and taller (TerrainSettings.General.terrainSize): its noises read size times
+    // slower and its height above the base is size times more, so the shapes keep their proportions. 1: this one
+    public TerrainPopulator sized(float size) {
+    	if (size == 1.0F) {
+    		return this;
+    	}
+    	float frequency = 1.0F / size;
+    	return new TerrainPopulator(this.type, this.base, Noises.frequency(this.height, frequency), Noises.frequency(this.erosion, frequency), Noises.frequency(this.weirdness, frequency), this.baseScale, this.heightScale * size, this.weight);
+    }
+
     public static TerrainPopulator make(Terrain type, Noise base, Noise height, Noise erosion, Noise weirdness, TerrainSettings.Terrain settings) {
     	return new TerrainPopulator(type, base, height, erosion, weirdness, settings.baseScale, settings.verticalScale, settings.weight);
     }
