@@ -299,6 +299,8 @@
   "reterraforged.gui.slider.grassDensity.tooltip": "草とシダの量。1: 通常の量、0: なし。「独自のバイオーム地物」が必要です。",
   "reterraforged.gui.slider.treeDensity": "木の密度",
   "reterraforged.gui.slider.treeDensity.tooltip": "木の量。1: 通常の量、0: なし。「独自のバイオーム地物」が必要です。",
+  "reterraforged.gui.slider.treeVariety": "木のバリエーション",
+  "reterraforged.gui.slider.treeVariety.tooltip": "Modの木がどれだけ互いに違うか：幹が最大4ブロック高くなり、樹冠の外側の葉が一部欠けます。オフ：すべての木がテンプレートどおり（ReTerraForged 0.0.6と同じ）。独自のバイオーム地物が必要です。苗木から育つ木にも適用されます。",
   "reterraforged.gui.slider.plantDensity": "植物の密度",
   "reterraforged.gui.slider.plantDensity.tooltip": "花、低木、キノコなどの植物の量。1: 通常の量、0: なし。「独自のバイオーム地物」が必要です。",
   "reterraforged.gui.slider.mountainBiomeUsage": "山岳バイオームの使用",

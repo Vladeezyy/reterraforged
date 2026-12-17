@@ -299,6 +299,8 @@
   "reterraforged.gui.slider.grassDensity.tooltip": "草和蕨的数量。1:正常数量,0:没有。需要开启“自定义生物群系特征”。",
   "reterraforged.gui.slider.treeDensity": "树木密度",
   "reterraforged.gui.slider.treeDensity.tooltip": "树木的数量。1:正常数量,0:没有。需要开启“自定义生物群系特征”。",
+  "reterraforged.gui.slider.treeVariety": "树木多样性",
+  "reterraforged.gui.slider.treeVariety.tooltip": "模组的树木彼此差异有多大：树干最多高出4格，树冠外侧少一些树叶。关闭：每棵树都与模板完全相同，与 ReTerraForged 0.0.6 一样。需要自定义生物群系地物；对树苗长成的树也有效。",
   "reterraforged.gui.slider.plantDensity": "植物密度",
   "reterraforged.gui.slider.plantDensity.tooltip": "花、灌木、蘑菇等植物的数量。1:正常数量,0:没有。需要开启“自定义生物群系特征”。",
   "reterraforged.gui.slider.mountainBiomeUsage": "山地生物群系使用率",

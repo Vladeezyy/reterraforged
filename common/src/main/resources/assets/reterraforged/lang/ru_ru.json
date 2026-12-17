@@ -299,6 +299,8 @@
   "reterraforged.gui.slider.grassDensity.tooltip": "Сколько растёт травы и папоротников. 1: обычное количество, 0: нет совсем. Нужны «Свои элементы биомов».",
   "reterraforged.gui.slider.treeDensity": "Плотность деревьев",
   "reterraforged.gui.slider.treeDensity.tooltip": "Сколько растёт деревьев. 1: обычное количество, 0: нет совсем. Нужны «Свои элементы биомов».",
+  "reterraforged.gui.slider.treeVariety": "Разнообразие деревьев",
+  "reterraforged.gui.slider.treeVariety.tooltip": "Насколько деревья мода отличаются друг от друга: ствол выше до 4 блоков, часть листьев снаружи кроны отсутствует. Выкл.: каждое дерево точно по шаблону, как в ReTerraForged 0.0.6. Нужны «Свои элементы биомов»; действует и на деревья из саженцев.",
   "reterraforged.gui.slider.plantDensity": "Плотность растений",
   "reterraforged.gui.slider.plantDensity.tooltip": "Сколько растёт цветов, кустов, грибов и других растений. 1: обычное количество, 0: нет совсем. Нужны «Свои элементы биомов».",
   "reterraforged.gui.slider.mountainBiomeUsage": "Горные биомы",

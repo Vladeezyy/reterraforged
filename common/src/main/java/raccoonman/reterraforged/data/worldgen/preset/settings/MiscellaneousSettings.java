@@ -38,11 +38,14 @@ public class MiscellaneousSettings {
 		// presets saved before have the usual amounts (#37)
 		Codec.FLOAT.optionalFieldOf("grassDensity", 1.0F).forGetter((s) -> s.grassDensity),
 		Codec.FLOAT.optionalFieldOf("treeDensity", 1.0F).forGetter((s) -> s.treeDensity),
-		Codec.FLOAT.optionalFieldOf("plantDensity", 1.0F).forGetter((s) -> s.plantDensity)
-	).apply(instance, (settings, grassDensity, treeDensity, plantDensity) -> {
+		Codec.FLOAT.optionalFieldOf("plantDensity", 1.0F).forGetter((s) -> s.plantDensity),
+		// added in 0.0.40: presets saved before have the templates as they are
+		Codec.FLOAT.optionalFieldOf("treeVariety", 0.0F).forGetter((s) -> s.treeVariety)
+	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety) -> {
 		settings.grassDensity = grassDensity;
 		settings.treeDensity = treeDensity;
 		settings.plantDensity = plantDensity;
+		settings.treeVariety = treeVariety;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -63,6 +66,9 @@ public class MiscellaneousSettings {
 	public float grassDensity = 1.0F;
 	public float treeDensity = 1.0F;
 	public float plantDensity = 1.0F;
+	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
+	// taller trunk, some outer leaves gone), 0 the templates as they are
+	public float treeVariety = 0.0F;
 	public boolean vanillaSprings;
 	public boolean vanillaLavaLakes;
 	public boolean vanillaLavaSprings;
@@ -128,6 +134,7 @@ public class MiscellaneousSettings {
 		copy.grassDensity = this.grassDensity;
 		copy.treeDensity = this.treeDensity;
 		copy.plantDensity = this.plantDensity;
+		copy.treeVariety = this.treeVariety;
 		return copy;
 	}
 
