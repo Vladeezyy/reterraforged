@@ -196,6 +196,16 @@ public class WorldSettings {
         	this.generationVersion = CURRENT_GENERATION_VERSION;
         }
         
+        // the lava level once the world depth changes to newDepth (#50): one near the bottom (below Y 0, or within 16
+        // blocks of the bottom) keeps its height above the bottom, so a deeper world is not lava from the old bottom down
+        // (the caves of the new depth were all lava); a lava level higher up is the player's own choice and stays
+        public int lavaLevelForDepth(int newDepth) {
+        	if(this.lavaLevel < 0 || this.lavaLevel <= -this.worldDepth + 16) {
+        		return this.lavaLevel - (newDepth - this.worldDepth);
+        	}
+        	return this.lavaLevel;
+        }
+
         public int terrainScaler() {
         	return Math.min(this.worldHeight, 256);
         }
