@@ -180,6 +180,14 @@ public class WorldSettingsPage extends PresetEditorPage {
 		});
 		this.worldDepth = PresetWidgets.createIntSlider(properties.worldDepth, 0, 1024, RTFTranslationKeys.GUI_SLIDER_WORLD_DEPTH, (slider, value) -> {
 			int nearestMultiple = getNearestMultiple(slider, (float) value, 16);
+			// the lava level near the bottom goes down (or up) with it (#50)
+			if(nearestMultiple != properties.worldDepth && this.lavaLevel != null) {
+				int lava = properties.lavaLevelForDepth(nearestMultiple);
+				properties.worldDepth = nearestMultiple;
+				if(lava != properties.lavaLevel) {
+					this.lavaLevel.moveTo(this.lavaLevel.getSliderValue(lava));
+				}
+			}
 			properties.worldDepth = nearestMultiple;
 			return slider.getSliderValue(nearestMultiple);
 		});
