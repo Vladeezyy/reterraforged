@@ -42,6 +42,15 @@ public final class RTFPreviewMap {
 		} catch (Exception e) {
 			RTFCommon.LOGGER.warn("[RTF previewmap] cache clear failed", e);
 		}
+		// "@x,z <spec>": the map around that block instead of 0 0
+		float centreX = 0.0F, centreZ = 0.0F;
+		if (spec.startsWith("@")) {
+			int space = spec.indexOf(' ');
+			String[] at = spec.substring(1, space).split(",");
+			centreX = Float.parseFloat(at[0]);
+			centreZ = Float.parseFloat(at[1]);
+			spec = spec.substring(space + 1).trim();
+		}
 		Preset preset = spec.equals("default") ? Presets.makeDefault() : RTFStressTest.makePreset(spec);
 		HolderLookup.Provider patch = preset.buildPatch(server.registries().getAccessForLoading(RegistryLayer.DIMENSIONS));
 		Preset patched = patch.lookupOrThrow(RTFRegistries.PRESET).getOrThrow(Preset.KEY).value();
@@ -55,7 +64,7 @@ public final class RTFPreviewMap {
 		long mountains = 0, land = 0, ocean = 0;
 		double landSum = 0, depthSum = 0, depthMax = 0, landMax = 0;
 		for (int tz = 0; tz < TILES; tz++) for (int tx = 0; tx < TILES; tx++) {
-			float cx = (tx - (TILES - 1) / 2.0F) * tile * zoom, cz = (tz - (TILES - 1) / 2.0F) * tile * zoom;
+			float cx = centreX + (tx - (TILES - 1) / 2.0F) * tile * zoom, cz = centreZ + (tz - (TILES - 1) / 2.0F) * tile * zoom;
 			{
 				Tile t = ctx.generator.generateZoomed(cx, cz, zoom, false).join();
 				int width = t.getBlockSize().size();
