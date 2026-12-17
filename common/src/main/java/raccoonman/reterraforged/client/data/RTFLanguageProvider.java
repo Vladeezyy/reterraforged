@@ -359,6 +359,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_STRATA_MAX_DEPTH, "Strata Max Thickness");
 			this.add(RTFTranslationKeys.GUI_SLIDER_GRASS_DENSITY, "Grass Density");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TREE_DENSITY, "Tree Density");
+			this.add(RTFTranslationKeys.GUI_SLIDER_TREE_VARIETY, "Tree Variety");
 			this.add(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY, "Plant Density");
 			this.add(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE, "Mountain Biome Usage");
 			this.add(RTFTranslationKeys.GUI_SLIDER_VOLCANO_BIOME_USAGE, "Volcano Biome Usage");
@@ -581,6 +582,7 @@ public final class RTFLanguageProvider {
 				+ "instances to generate closer together."
 			);
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_GRASS_DENSITY), "How much grass and how many ferns grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TREE_VARIETY), "How much the mod's trees differ from one another: a trunk up to 4 blocks taller, some leaves missing on the outside of the crown. Off: every tree is its template, as in ReTerraForged 0.0.6. Needs Custom Biome Features; also for trees grown from saplings.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TREE_DENSITY), "How many trees grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY), "How many flowers, bushes, mushrooms and other plants grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE), "The share of the mountains with mountain biomes (peaks and slopes). The rest of the mountains get the ordinary biomes of their climate. 1: all mountains.");

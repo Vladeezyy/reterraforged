@@ -76,6 +76,7 @@ public final class RTFEffectTest {
 		// the densities of the vegetation work on custom biome features (on in Default)
 		CONTEXTS.put("miscellaneous().grassDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
 		CONTEXTS.put("miscellaneous().treeDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
+		CONTEXTS.put("miscellaneous().treeVariety", (p) -> p.miscellaneous().customBiomeFeatures = true);
 		CONTEXTS.put("miscellaneous().plantDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
 	}
 
