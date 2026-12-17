@@ -5,6 +5,7 @@ import java.util.List;
 import com.google.common.collect.ImmutableList;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ContinentType;
+import raccoonman.reterraforged.data.worldgen.preset.settings.LatitudeMode;
 import raccoonman.reterraforged.data.worldgen.preset.settings.MiscellaneousSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.RiverSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.SpawnType;
@@ -51,6 +52,9 @@ final class PresetStressTable {
 		Setting.ofFloat("climate().badlands", 0.0F, 1.0F, (p, v) -> p.climate().badlands = v),
 		Setting.ofFloat("climate().plateauBiomes", 0.0F, 1.0F, (p, v) -> p.climate().plateauBiomes = v),
 		Setting.ofFloat("climate().lowlandGroves", 0.0F, 1.0F, (p, v) -> p.climate().lowlandGroves = v),
+		Setting.ofEnum("climate().latitude", LatitudeMode.values(), (p, v) -> p.climate().latitude = v),
+		Setting.ofInt("climate().latitudeSize", ClimateSettings.MIN_LATITUDE_SIZE, ClimateSettings.MAX_LATITUDE_SIZE, (p, v) -> p.climate().latitudeSize = v).step(500),
+		Setting.ofFloat("climate().latitudeStrength", 0.0F, 1.0F, (p, v) -> p.climate().latitudeStrength = v),
 		Setting.ofBoolean("climate().warmRainforestOceans", (p, v) -> p.climate().warmRainforestOceans = v),
 		Setting.ofInt("climate().lowlandSwamps", 0, ClimateSettings.MAX_LOWLAND_SWAMPS, (p, v) -> p.climate().lowlandSwamps = v),
 		Setting.ofInt("climate().swampMaxHeight", 0, ClimateSettings.MAX_SWAMP_HEIGHT, (p, v) -> p.climate().swampMaxHeight = v),

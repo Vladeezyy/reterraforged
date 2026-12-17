@@ -10,6 +10,7 @@ import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage.Pr
 import raccoonman.reterraforged.client.gui.widget.Slider;
 import raccoonman.reterraforged.client.gui.widget.ValueButton;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
+import raccoonman.reterraforged.data.worldgen.preset.settings.LatitudeMode;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 
 class ClimateSettingsPage extends PresetEditorPage {
@@ -43,6 +44,9 @@ class ClimateSettingsPage extends PresetEditorPage {
 	private Slider badlands;
 	private Slider plateauBiomes;
 	private Slider lowlandGroves;
+	private CycleButton<LatitudeMode> latitude;
+	private Slider latitudeSize;
+	private Slider latitudeStrength;
 	private CycleButton<Boolean> warmRainforestOceans;
 	private Slider lowlandSwamps;
 	private Slider swampMaxHeight;
@@ -225,6 +229,26 @@ class ClimateSettingsPage extends PresetEditorPage {
 			return value;
 		});
 		this.left.addWidget(this.lowlandGroves);
+		this.latitude = PresetWidgets.createCycle(LatitudeMode.values(), climate.latitude, RTFTranslationKeys.GUI_BUTTON_LATITUDE, (button, value) -> {
+			climate.latitude = value;
+			this.updateLatitudeSliders(value != LatitudeMode.OFF);
+			this.regenerate();
+		});
+		this.left.addWidget(this.latitude);
+		this.latitudeSize = PresetWidgets.createIntSlider(climate.latitudeSize, ClimateSettings.MIN_LATITUDE_SIZE, ClimateSettings.MAX_LATITUDE_SIZE, RTFTranslationKeys.GUI_SLIDER_LATITUDE_SIZE, (slider, value) -> {
+			int nearestMultiple = getNearestMultiple(slider, (float) value, 500);
+			climate.latitudeSize = nearestMultiple;
+			this.regenerate();
+			return slider.getSliderValue(nearestMultiple);
+		});
+		this.left.addWidget(this.latitudeSize);
+		this.latitudeStrength = PresetWidgets.createFloatSlider(climate.latitudeStrength, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LATITUDE_STRENGTH, (slider, value) -> {
+			climate.latitudeStrength = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.latitudeStrength);
+		this.updateLatitudeSliders(climate.latitude != LatitudeMode.OFF);
 		this.warmRainforestOceans = PresetWidgets.createToggle(climate.warmRainforestOceans, RTFTranslationKeys.GUI_BUTTON_WARM_RAINFOREST_OCEANS, (button, value) -> {
 			climate.warmRainforestOceans = value;
 			this.regenerate();
@@ -272,5 +296,15 @@ class ClimateSettingsPage extends PresetEditorPage {
 	@Override
 	public Optional<Page> next() {
 		return Optional.of(new TerrainSettingsPage(this.screen, this.preset));
+	}
+
+	// Latitude Size and Strength shape the latitude: without it they do nothing
+	private void updateLatitudeSliders(boolean latitude) {
+		PresetWidgets.setUsable(this.latitudeSize, RTFTranslationKeys.GUI_SLIDER_LATITUDE_SIZE, latitude, RTFTranslationKeys.GUI_TOOLTIP_NEEDS_LATITUDE);
+		PresetWidgets.setUsable(this.latitudeStrength, RTFTranslationKeys.GUI_SLIDER_LATITUDE_STRENGTH, latitude, RTFTranslationKeys.GUI_TOOLTIP_NEEDS_LATITUDE);
+	}
+
+	private static int getNearestMultiple(Slider slider, float value, int multiple) {
+		return SliderLimits.stepTowards(slider.lerpValue(value), slider.lerpValue(slider.getPrevious()), multiple);
 	}
 }

@@ -53,6 +53,8 @@ public class ClimateModule {
 	}
 	private final ControlPoints controlPoints;
 	private final Levels levels;
+	// Latitude Climate (ClimateSettings.latitude); null when off
+	private final LatitudeTemperature latitude;
 	
 	public ClimateModule(Seed seed, Continent continent, WorldSettings.ControlPoints controlPoints, ClimateSettings climateSettings, Levels levels, boolean biomeBalance) {
 		int biomeSize = climateSettings.biomeShape.biomeSize;
@@ -82,6 +84,7 @@ public class ClimateModule {
 		this.controlPoints = controlPoints;
 		this.warpStrength = (float) climateSettings.biomeShape.biomeWarpStrength;
 		this.levels = levels;
+		this.latitude = LatitudeTemperature.of(climateSettings);
 		
 		Noise warpX = Noises.simplex(seed.next(), warpScale, 2);
 		warpX = Noises.add(warpX, -0.5F);
@@ -164,6 +167,11 @@ public class ClimateModule {
 			region.macroBiome = this.macroBiomeNoise.compute(centerX, centerZ, 0);
 			int posX = NoiseUtil.floor(centerX / this.biomeFreq);
 			int posZ = NoiseUtil.floor(centerZ / this.biomeFreq);
+			// Latitude Climate: the region's temperature, before all that reads it (its biome type, Snowy Tundra, an
+			// island's climate, the cooling with height), so they work as with the noise alone
+			if (this.latitude != null) {
+				region.temperature = this.latitude.apply(region.temperature, posZ);
+			}
 			region.continentEdge = this.continent.getLandValue(posX, posZ);
 			region.cellX = cellX;
 			region.cellZ = cellZ;
