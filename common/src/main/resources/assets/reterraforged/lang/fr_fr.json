@@ -299,6 +299,8 @@
   "reterraforged.gui.slider.grassDensity.tooltip": "Quantité d'herbe et de fougères. 1 : la quantité habituelle, 0 : aucune. Nécessite « Éléments de biome personnalisés ».",
   "reterraforged.gui.slider.treeDensity": "Densité des arbres",
   "reterraforged.gui.slider.treeDensity.tooltip": "Nombre d'arbres. 1 : la quantité habituelle, 0 : aucun. Nécessite « Éléments de biome personnalisés ».",
+  "reterraforged.gui.slider.treeVariety": "Variété des arbres",
+  "reterraforged.gui.slider.treeVariety.tooltip": "À quel point les arbres du mod diffèrent les uns des autres : un tronc jusqu'à 4 blocs plus haut, quelques feuilles en moins à l'extérieur de la couronne. Désactivé : chaque arbre est son modèle, comme dans ReTerraForged 0.0.6. Nécessite les éléments de biome personnalisés ; vaut aussi pour les arbres issus de pousses.",
   "reterraforged.gui.slider.plantDensity": "Densité des plantes",
   "reterraforged.gui.slider.plantDensity.tooltip": "Nombre de fleurs, buissons, champignons et autres plantes. 1 : la quantité habituelle, 0 : aucune. Nécessite « Éléments de biome personnalisés ».",
   "reterraforged.gui.slider.mountainBiomeUsage": "Biomes de montagne",
