@@ -56,6 +56,7 @@ public final class RTFSnowGridTest {
 		int[][] layers = new int[size][size];
 		int[][] ground = new int[size][size];
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		java.util.Map<String, Integer> topsNorthWest = new java.util.HashMap<>(), topsSouthEast = new java.util.HashMap<>();
 		for (int cx = 0; cx < chunks; cx++) for (int cz = 0; cz < chunks; cz++) {
 			ChunkAccess c = level.getChunk(cx0 + cx, cz0 + cz, ChunkStatus.FULL, true);
 			for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
@@ -66,6 +67,14 @@ public final class RTFSnowGridTest {
 				ground[cx * 16 + x][cz * 16 + z] = g;
 				BlockState state = c.getBlockState(pos.set(x, y, z));
 				layers[cx * 16 + x][cz * 16 + z] = state.is(Blocks.SNOW) ? state.getValue(SnowLayerBlock.LAYERS) : state.is(Blocks.SNOW_BLOCK) ? 8 : 0;
+				// what lies on top (and under it) in the chunk's north-west quarter and on its east and south strips:
+				// a feature that works chunk by chunk shows as different blocks there
+				java.util.Map<String, Integer> tops = x < 8 && z < 8 ? topsNorthWest : x >= 12 || z >= 12 ? topsSouthEast : null;
+				if (tops != null) {
+					String under = c.getBlockState(pos.set(x, y - 1, z)).getBlock().getName().getString();
+					String top = state.getBlock().getName().getString() + (state.is(Blocks.SNOW) ? " " + state.getValue(SnowLayerBlock.LAYERS) : "");
+					tops.merge(top + " on " + under, 1, Integer::sum);
+				}
 			}
 		}
 		// columns on a chunk's edge (x or z 0 or 15) and inside, of those with snow
@@ -124,7 +133,17 @@ public final class RTFSnowGridTest {
 			+ "more than one layer edge %.1f%% inner %.1f%%; snowy columns %d of %d at %d %d; ground steps across borders %.3f inside %.3f; mean layers by place in the chunk%s",
 			biome, i > 0 ? b / i : 0, b, i, edge == 0 ? 0 : (double) edgeLayers / edge, inner == 0 ? 0 : (double) innerLayers / inner,
 			edge == 0 ? 0 : 100.0 * edgeDeep / edge, inner == 0 ? 0 : 100.0 * innerDeep / inner, edge + inner, size * size, centre.getX(), centre.getZ(), (double) gbSum / gb, (double) giSum / gi, profile);
+		r += "; top blocks north-west " + topBlocks(topsNorthWest) + "; south-east " + topBlocks(topsSouthEast);
 		RTFCommon.LOGGER.info(r);
 		return r;
+	}
+
+	// the five commonest, with their share
+	private static String topBlocks(java.util.Map<String, Integer> tops) {
+		int total = tops.values().stream().mapToInt(Integer::intValue).sum();
+		StringBuilder b = new StringBuilder();
+		tops.entrySet().stream().sorted((e1, e2) -> e2.getValue() - e1.getValue()).limit(5)
+			.forEach((e) -> b.append(String.format(Locale.ROOT, "[%s %.0f%%]", e.getKey(), 100.0 * e.getValue() / Math.max(1, total))));
+		return b.toString();
 	}
 }
