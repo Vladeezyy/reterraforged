@@ -231,6 +231,8 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BADLANDS), "This percent of the desert regions are badlands (badlands, wooded and eroded badlands). 0%: as in ReTerraForged 0.0.6, where badlands were only on hot plateaus and mountains.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, "Plateau Biomes");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES), "How many of the plateaus get vanilla's plateau biomes (meadows, cherry groves, savanna plateaus) instead of the biomes of the land around them. 0%: as in ReTerraForged 0.0.6.");
+			this.add(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES, "Lowland Groves");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES), "How many of the regions with the climate of cherry groves have them on flat and rolling land too, as vanilla does, not only on the plateaus. Biome mods' groves of that climate come with them. Off: as in ReTerraForged 0.0.39.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_BRANCH_SIZE_FROM_MAIN, "Branch Size From Main River");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_BRANCH_SIZE_FROM_MAIN), "On: branch rivers take the size of the river they branch from where they meet it, as in TerraForged; the branch river sliders above (except Fade) are not used. Off: branch rivers have the bed and bank sizes of these sliders.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_PLAIN_STONE_EROSION, "Plain Stone Erosion");
@@ -316,6 +318,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_REGION_SIZE, "Terrain Region Size");
 			this.add(RTFTranslationKeys.GUI_SLIDER_GLOBAL_VERTICAL_SCALE, "Global Vertical Scale");
 			this.add(RTFTranslationKeys.GUI_SLIDER_GLOBAL_HORIZONTAL_SCALE, "Global Horizontal Scale");
+			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_SIZE, "Terrain Size");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_WEIGHT, "Weight");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_BASE_SCALE, "Base Scale");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_VERTICAL_SCALE, "Vertical Scale");
@@ -517,6 +520,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_REGION_SIZE), "Controls the size of terrain regions");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_GLOBAL_VERTICAL_SCALE), "Globally controls the vertical scaling of terrain");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_GLOBAL_HORIZONTAL_SCALE), "Globally controls the horizontal scaling of terrain");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_SIZE), "Makes hills, plateaus and mountains wider and taller together, keeping their shape. Unlike the horizontal scale, the terrains and mountain ranges stay as far apart as they were. Big sizes need a higher World Height. Volcanoes keep their size.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_WEIGHT), "Controls how common this terrain type is");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_BASE_SCALE), "Controls the base height of this terrain");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_VERTICAL_SCALE), "Stretches or compresses the terrain vertically");

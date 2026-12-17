@@ -39,8 +39,10 @@ public class ClimateSettings {
 		// added in 0.0.39, as in 0.0.6 for presets saved before: their worlds keep their biomes
 		Codec.FLOAT.optionalFieldOf("snowyTundra", LEGACY_SNOWY_TUNDRA).forGetter((o) -> o.snowyTundra),
 		Codec.FLOAT.optionalFieldOf("badlands", 0.0F).forGetter((o) -> o.badlands),
-		Codec.FLOAT.optionalFieldOf("plateauBiomes", 0.0F).forGetter((o) -> o.plateauBiomes)
-	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes) -> {
+		Codec.FLOAT.optionalFieldOf("plateauBiomes", 0.0F).forGetter((o) -> o.plateauBiomes),
+		// added in 0.0.40, 0 (off) for presets saved before: their worlds keep their biomes
+		Codec.FLOAT.optionalFieldOf("lowlandGroves", 0.0F).forGetter((o) -> o.lowlandGroves)
+	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes, lowlandGroves) -> {
 		ClimateSettings settings = new ClimateSettings(temperature, moisture, biomeShape, biomeEdgeShape);
 		settings.warmRainforestOceans = warmRainforestOceans;
 		settings.lowlandSwamps = lowlandSwamps;
@@ -50,6 +52,7 @@ public class ClimateSettings {
 		settings.snowyTundra = snowyTundra;
 		settings.badlands = badlands;
 		settings.plateauBiomes = plateauBiomes;
+		settings.lowlandGroves = lowlandGroves;
 		return settings;
 	}));
 	
@@ -84,6 +87,10 @@ public class ClimateSettings {
     // Plateau Biomes: how far the plateaus' weirdness reaches into the slice of vanilla's plateau biomes (meadows,
     // cherry groves, savanna plateaus); 0: as in 0.0.6, which stopped just short of it
     public float plateauBiomes = 0.0F;
+    // Lowland Groves: this share of the regions with the climate of vanilla's cherry groves (cool and dry, temperate and
+    // dry or a little dry) has the climate of vanilla's plateaus on its flat and rolling land too, so cherry groves (and
+    // the groves biome mods put there) grow on low ground as vanilla's do; 0: only on the plateaus, as in 0.0.39
+    public float lowlandGroves = 0.0F;
 
     public ClimateSettings(RangeValue temperature, RangeValue moisture, BiomeShape biomeShape, BiomeNoise biomeEdgeShape) {
     	this.temperature = temperature;
@@ -102,6 +109,7 @@ public class ClimateSettings {
     	copy.snowyTundra = this.snowyTundra;
     	copy.badlands = this.badlands;
     	copy.plateauBiomes = this.plateauBiomes;
+    	copy.lowlandGroves = this.lowlandGroves;
     	return copy;
     }
     

@@ -62,6 +62,12 @@ public class TerrainProvider {
         result.addAll(mixed);
         result.addAll(unmixable);
         Collections.shuffle(result, new Random(terrainSeed.next()));
+        // after the shuffle, which takes a seed: a terrain size leaves the order (and every seed) as it was. The volcanoes
+        // keep theirs: a volcano is placed at its region's centre
+        float size = general.terrainSize;
+        if (size != 1.0F) {
+        	result.replaceAll((populator) -> populator instanceof TerrainPopulator terrain ? terrain.sized(size) : populator);
+        }
         return result;
     }
     

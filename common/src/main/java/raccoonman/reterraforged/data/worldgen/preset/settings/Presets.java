@@ -31,6 +31,9 @@ public class Presets {
 		preset.climate().snowyTundra = 0.3F;
 		preset.climate().badlands = 0.3F;
 		preset.climate().plateauBiomes = 0.4F;
+		// cherry groves on low ground in a twentieth of their regions: 0.8% of the land against 0.38% on the plateaus
+		// alone and vanilla's 0.45% (rtf biomeshare, seed 20261013)
+		preset.climate().lowlandGroves = 0.05F;
 		return preset;
 	}
 
