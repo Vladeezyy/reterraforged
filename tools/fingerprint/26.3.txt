@@ -1255,7 +1255,7 @@ base -9728 1536 75 minecraft:savanna
 base -9728 2048 106 minecraft:sparse_jungle
 base -9728 2560 78 minecraft:savanna
 base -9728 3072 88 minecraft:savanna
-base -9728 3584 68 minecraft:plains
+base -9728 3584 68 minecraft:cherry_grove
 base -9728 4096 85 minecraft:forest
 base -9728 4608 78 minecraft:old_growth_spruce_taiga
 base -9728 5120 33 minecraft:frozen_ocean
@@ -1444,7 +1444,7 @@ base -8192 -1536 89 minecraft:plains
 base -8192 -1024 68 minecraft:forest
 base -8192 -512 66 minecraft:swamp
 base -8192 0 92 minecraft:sunflower_plains
-base -8192 512 92 minecraft:flower_forest
+base -8192 512 92 minecraft:cherry_grove
 base -8192 1024 101 minecraft:savanna
 base -8192 1536 86 minecraft:savanna
 base -8192 2048 87 minecraft:savanna
@@ -1612,9 +1612,9 @@ base -6656 -15360 25 minecraft:deep_lukewarm_ocean
 base -6656 -14848 55 minecraft:lukewarm_ocean
 base -6656 -14336 67 minecraft:bamboo_jungle
 base -6656 -13824 78 minecraft:savanna
-base -6656 -13312 117 minecraft:sunflower_plains
+base -6656 -13312 117 minecraft:cherry_grove
 base -6656 -12800 67 minecraft:plains
-base -6656 -12288 71 minecraft:plains
+base -6656 -12288 71 minecraft:cherry_grove
 base -6656 -11776 141 minecraft:taiga
 base -6656 -11264 84 minecraft:forest
 base -6656 -10752 76 minecraft:snowy_taiga
@@ -2921,7 +2921,7 @@ base 3584 -10752 82 minecraft:dappled_forest
 base 3584 -10240 77 minecraft:snowy_taiga
 base 3584 -9728 76 minecraft:taiga
 base 3584 -9216 81 minecraft:old_growth_spruce_taiga
-base 3584 -8704 85 minecraft:sunflower_plains
+base 3584 -8704 85 minecraft:cherry_grove
 base 3584 -8192 67 minecraft:old_growth_birch_forest
 base 3584 -7680 76 minecraft:savanna
 base 3584 -7168 113 minecraft:savanna
@@ -3955,7 +3955,7 @@ base 11776 -13824 20 minecraft:deep_lukewarm_ocean
 base 11776 -13312 55 minecraft:lukewarm_ocean
 base 11776 -12800 80 minecraft:plains
 base 11776 -12288 76 minecraft:old_growth_birch_forest
-base 11776 -11776 122 minecraft:plains
+base 11776 -11776 122 minecraft:cherry_grove
 base 11776 -11264 130 minecraft:windswept_hills
 base 11776 -10752 80 minecraft:plains
 base 11776 -10240 86 minecraft:old_growth_spruce_taiga
@@ -3964,7 +3964,7 @@ base 11776 -9216 74 minecraft:forest
 base 11776 -8704 70 minecraft:forest
 base 11776 -8192 94 minecraft:dark_forest
 base 11776 -7680 93 minecraft:plains
-base 11776 -7168 132 minecraft:dappled_forest
+base 11776 -7168 132 minecraft:cherry_grove
 base 11776 -6656 76 minecraft:badlands
 base 11776 -6144 69 minecraft:wooded_badlands
 base 11776 -5632 44 minecraft:ocean
@@ -4345,7 +4345,7 @@ base 14848 -13824 23 minecraft:deep_lukewarm_ocean
 base 14848 -13312 27 minecraft:deep_lukewarm_ocean
 base 14848 -12800 81 minecraft:plains
 base 14848 -12288 106 minecraft:forest
-base 14848 -11776 66 minecraft:plains
+base 14848 -11776 66 minecraft:cherry_grove
 base 14848 -11264 66 minecraft:plains
 base 14848 -10752 67 minecraft:snowy_taiga
 base 14848 -10240 77 minecraft:snowy_plains
