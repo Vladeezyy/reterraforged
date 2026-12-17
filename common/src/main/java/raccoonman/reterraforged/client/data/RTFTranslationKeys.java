@@ -106,6 +106,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_SNOWY_TUNDRA = resolve("gui.slider.snowyTundra");
 	public static final String GUI_SLIDER_BADLANDS = resolve("gui.slider.badlands");
 	public static final String GUI_SLIDER_PLATEAU_BIOMES = resolve("gui.slider.plateauBiomes");
+	public static final String GUI_SLIDER_LOWLAND_GROVES = resolve("gui.slider.lowlandGroves");
 	public static final String GUI_BUTTON_BRANCH_SIZE_FROM_MAIN = resolve("gui.button.branchSizeFromMain");
 	public static final String GUI_BUTTON_VALLEY_FOLLOWS_MEANDERS = resolve("gui.button.valleyFollowsMeanders");
 	public static final String GUI_BUTTON_NATURAL_SNOW_DECORATOR = resolve("gui.button.naturalSnowDecorator");
@@ -186,6 +187,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_TERRAIN_REGION_SIZE = resolve("gui.slider.terrainRegionSize");
 	public static final String GUI_SLIDER_GLOBAL_VERTICAL_SCALE = resolve("gui.slider.globalVerticalScale");
 	public static final String GUI_SLIDER_GLOBAL_HORIZONTAL_SCALE = resolve("gui.slider.globalHorizontalScale");
+	public static final String GUI_SLIDER_TERRAIN_SIZE = resolve("gui.slider.terrainSize");
 	public static final String GUI_SLIDER_TERRAIN_WEIGHT = resolve("gui.slider.terrain.weight");
 	public static final String GUI_SLIDER_TERRAIN_BASE_SCALE = resolve("gui.slider.terrain.baseScale");
 	public static final String GUI_SLIDER_TERRAIN_VERTICAL_SCALE = resolve("gui.slider.terrain.verticalScale");

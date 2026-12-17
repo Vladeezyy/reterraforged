@@ -52,8 +52,14 @@ public class TerrainSettings {
     		Codec.FLOAT.fieldOf("globalVerticalScale").forGetter((o) -> o.globalVerticalScale),
     		Codec.FLOAT.fieldOf("globalHorizontalScale").forGetter((o) -> o.globalHorizontalScale),
     		Codec.BOOL.fieldOf("fancyMountains").forGetter((o) -> o.fancyMountains),
-    		Codec.BOOL.optionalFieldOf("legacyMountainScaling", true).forGetter((o) -> o.legacyMountainScaling)
-    	).apply(instance, General::new));
+    		Codec.BOOL.optionalFieldOf("legacyMountainScaling", true).forGetter((o) -> o.legacyMountainScaling),
+    		// added in 0.0.40 (#49): presets saved before have the terrain as it was
+    		Codec.floatRange(0.25F, 4.0F).optionalFieldOf("terrainSize", 1.0F).forGetter((o) -> o.terrainSize)
+    	).apply(instance, (terrainSeedOffset, terrainRegionSize, globalVerticalScale, globalHorizontalScale, fancyMountains, legacyMountainScaling, terrainSize) -> {
+    		General general = new General(terrainSeedOffset, terrainRegionSize, globalVerticalScale, globalHorizontalScale, fancyMountains, legacyMountainScaling);
+    		general.terrainSize = terrainSize;
+    		return general;
+    	}));
     	
         public int terrainSeedOffset;
         public int terrainRegionSize;
@@ -61,6 +67,9 @@ public class TerrainSettings {
         public float globalHorizontalScale;
         public boolean fancyMountains;
         public boolean legacyMountainScaling;
+        // the shapes of the land (hills, plateaus, mountains) this many times wider and taller, in proportion; where the
+        // terrains are (their regions, the mountain chains) stays: the global horizontal scale moves them apart too (#49)
+        public float terrainSize = 1.0F;
         
         public General(int terrainSeedOffset, int terrainRegionSize, float globalVerticalScale, float globalHorizontalScale, boolean fancyMountains, boolean legacyMountainScaling) {
         	this.terrainSeedOffset = terrainSeedOffset;
@@ -72,7 +81,9 @@ public class TerrainSettings {
         }
         
         public General copy() {
-        	return new General(this.terrainSeedOffset, this.terrainRegionSize, this.globalVerticalScale, this.globalHorizontalScale, this.fancyMountains, this.legacyMountainScaling);
+        	General copy = new General(this.terrainSeedOffset, this.terrainRegionSize, this.globalVerticalScale, this.globalHorizontalScale, this.fancyMountains, this.legacyMountainScaling);
+        	copy.terrainSize = this.terrainSize;
+        	return copy;
         }
     }
     
