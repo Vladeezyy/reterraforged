@@ -103,6 +103,7 @@ public class PresetConfiguredFeatures {
 	
 	public static void bootstrap(Preset preset, BootstrapContext<Feature> ctx) {
 		MiscellaneousSettings miscellaneous = preset.miscellaneous();
+		float variety = miscellaneous.treeVariety;
 		SurfaceSettings surface = preset.surface();
 		SurfaceSettings.Erosion erosion = surface.erosion();
 		
@@ -139,68 +140,68 @@ public class PresetConfiguredFeatures {
 			Holder<PlacedFeature> jungleHuge = placedFeatures.getOrThrow(PresetPlacedFeatures.JUNGLE_HUGE);
 			Holder<PlacedFeature> jungleBush = placedFeatures.getOrThrow(TreePlacements.JUNGLE_BUSH);
 
-			ctx.register(OAK_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.OAK_SMALL)));
-			ctx.register(MEADOW_TREE, new TemplateFeature(makeTree(PresetTemplatePaths.OAK_SMALL, beeNest(1.0F), 3)));
-			ctx.register(OAK_FOREST, new TemplateFeature(makeTree(PresetTemplatePaths.OAK_FOREST)));
-			ctx.register(OAK_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.OAK_LARGE)));
-			ctx.register(BIRCH_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.BIRCH_SMALL)));
-			ctx.register(BIRCH_FOREST, new TemplateFeature(makeTree(PresetTemplatePaths.BIRCH_FOREST)));
-			ctx.register(BIRCH_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.BIRCH_LARGE)));
-			ctx.register(ACACIA_BUSH, new TemplateFeature(makeTree(PresetTemplatePaths.ACACIA_BUSH, 2)));
-			ctx.register(ACACIA_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.ACACIA_SMALL)));
-			ctx.register(ACACIA_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.ACACIA_LARGE)));
-			ctx.register(DARK_OAK_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.DARK_OAK_SMALL)));
-			ctx.register(DARK_OAK_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.DARK_OAK_LARGE)));
-			ctx.register(HUGE_BROWN_MUSHROOM, new TemplateFeature(makeTree(PresetTemplatePaths.BROWN_MUSHROOM, 0)));
-			ctx.register(HUGE_RED_MUSHROOM, new TemplateFeature(makeTree(PresetTemplatePaths.RED_MUSHROOM)));
-			ctx.register(WILLOW_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.WILLOW_SMALL)));
-			ctx.register(WILLOW_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.WILLOW_LARGE)));
-			ctx.register(PINE, new TemplateFeature(makeTree(PresetTemplatePaths.PINE)));
-			ctx.register(SPRUCE_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.SPRUCE_SMALL)));
-			ctx.register(SPRUCE_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.SPRUCE_LARGE)));
-			ctx.register(REDWOOD_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.REDWOOD_LARGE)));
-			ctx.register(REDWOOD_HUGE, new TemplateFeature(makeTree(PresetTemplatePaths.REDWOOD_HUGE)));
-			ctx.register(JUNGLE_SMALL, new TemplateFeature(makeTree(PresetTemplatePaths.JUNGLE_SMALL)));
-			ctx.register(JUNGLE_LARGE, new TemplateFeature(makeTree(PresetTemplatePaths.JUNGLE_LARGE)));
-			ctx.register(JUNGLE_HUGE, new TemplateFeature(makeTree(PresetTemplatePaths.JUNGLE_HUGE)));
+			ctx.register(OAK_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_SMALL)));
+			ctx.register(MEADOW_TREE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_SMALL, beeNest(1.0F), 3)));
+			ctx.register(OAK_FOREST, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_FOREST)));
+			ctx.register(OAK_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_LARGE)));
+			ctx.register(BIRCH_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BIRCH_SMALL)));
+			ctx.register(BIRCH_FOREST, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BIRCH_FOREST)));
+			ctx.register(BIRCH_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BIRCH_LARGE)));
+			ctx.register(ACACIA_BUSH, new TemplateFeature(makeTree(variety, PresetTemplatePaths.ACACIA_BUSH, 2)));
+			ctx.register(ACACIA_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.ACACIA_SMALL)));
+			ctx.register(ACACIA_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.ACACIA_LARGE)));
+			ctx.register(DARK_OAK_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.DARK_OAK_SMALL)));
+			ctx.register(DARK_OAK_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.DARK_OAK_LARGE)));
+			ctx.register(HUGE_BROWN_MUSHROOM, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BROWN_MUSHROOM, 0)));
+			ctx.register(HUGE_RED_MUSHROOM, new TemplateFeature(makeTree(variety, PresetTemplatePaths.RED_MUSHROOM)));
+			ctx.register(WILLOW_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.WILLOW_SMALL)));
+			ctx.register(WILLOW_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.WILLOW_LARGE)));
+			ctx.register(PINE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.PINE)));
+			ctx.register(SPRUCE_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.SPRUCE_SMALL)));
+			ctx.register(SPRUCE_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.SPRUCE_LARGE)));
+			ctx.register(REDWOOD_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.REDWOOD_LARGE)));
+			ctx.register(REDWOOD_HUGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.REDWOOD_HUGE)));
+			ctx.register(JUNGLE_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_SMALL)));
+			ctx.register(JUNGLE_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_LARGE)));
+			ctx.register(JUNGLE_HUGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_HUGE)));
 			
 			
 			// bee nests, as on the vanilla trees these replace (plains 5 %, flower forests 2 %, forests and birch
 			// forests 0.2 %): the decorator was there but never used, not in 0.0.6 either, and those biomes had no bees
-			Holder<PlacedFeature> oakForestBees005 = makeTreeWithBees(PresetTemplatePaths.OAK_FOREST, 0.05F, Blocks.OAK_SAPLING);
-			Holder<PlacedFeature> oakLargeBees005 = makeTreeWithBees(PresetTemplatePaths.OAK_LARGE, 0.05F, Blocks.OAK_SAPLING);
+			Holder<PlacedFeature> oakForestBees005 = makeTreeWithBees(variety, PresetTemplatePaths.OAK_FOREST, 0.05F, Blocks.OAK_SAPLING);
+			Holder<PlacedFeature> oakLargeBees005 = makeTreeWithBees(variety, PresetTemplatePaths.OAK_LARGE, 0.05F, Blocks.OAK_SAPLING);
 			ctx.register(PLAINS_TREES, makeRandom(oakForestBees005, List.of(
 				makeWeighted(0.2F, oakForestBees005), 
 				makeWeighted(0.3F, oakLargeBees005)
 			)));
 			// leaf litter under the trees of forests and dark forests, as on the vanilla trees these replace (#37)
-			Holder<PlacedFeature> oakForestBees0002 = makeTree(PresetTemplatePaths.OAK_FOREST, leafLitter(0.002F), Blocks.OAK_SAPLING);
-			Holder<PlacedFeature> oakLargeBees0002 = makeTree(PresetTemplatePaths.OAK_LARGE, leafLitter(0.002F), Blocks.OAK_SAPLING);
+			Holder<PlacedFeature> oakForestBees0002 = makeTree(variety, PresetTemplatePaths.OAK_FOREST, leafLitter(0.002F), Blocks.OAK_SAPLING);
+			Holder<PlacedFeature> oakLargeBees0002 = makeTree(variety, PresetTemplatePaths.OAK_LARGE, leafLitter(0.002F), Blocks.OAK_SAPLING);
 			ctx.register(FOREST_TREES, makeRandom(oakForestBees0002, List.of(
 				makeWeighted(0.2F, oakForestBees0002), 
 				makeWeighted(0.3F, oakLargeBees0002)
 			)));
-			Holder<PlacedFeature> birchForestBees002 = makeTreeWithBees(PresetTemplatePaths.BIRCH_FOREST, 0.02F, Blocks.BIRCH_SAPLING);
+			Holder<PlacedFeature> birchForestBees002 = makeTreeWithBees(variety, PresetTemplatePaths.BIRCH_FOREST, 0.02F, Blocks.BIRCH_SAPLING);
 			ctx.register(FLOWER_FOREST_TREES, makeRandom(birchForestBees002, List.of(
 				makeWeighted(0.2F, birchForestBees002), 
-				makeWeighted(0.2F, makeTreeWithBees(PresetTemplatePaths.BIRCH_LARGE, 0.02F, Blocks.BIRCH_SAPLING)), 
-				makeWeighted(0.2F, makeTreeWithBees(PresetTemplatePaths.OAK_FOREST, 0.02F, Blocks.OAK_SAPLING)), 
-				makeWeighted(0.2F, makeTreeWithBees(PresetTemplatePaths.OAK_LARGE, 0.02F, Blocks.OAK_SAPLING))
+				makeWeighted(0.2F, makeTreeWithBees(variety, PresetTemplatePaths.BIRCH_LARGE, 0.02F, Blocks.BIRCH_SAPLING)), 
+				makeWeighted(0.2F, makeTreeWithBees(variety, PresetTemplatePaths.OAK_FOREST, 0.02F, Blocks.OAK_SAPLING)), 
+				makeWeighted(0.2F, makeTreeWithBees(variety, PresetTemplatePaths.OAK_LARGE, 0.02F, Blocks.OAK_SAPLING))
 			)));
 			ctx.register(BIRCH_TREES, new ChanceFeature(makeChance(
-				makeChanceEntry(makeTreeWithBees(PresetTemplatePaths.BIRCH_LARGE, 0.002F, Blocks.BIRCH_SAPLING), 0.2F, RTFChanceModifiers.elevation(0.25F, 0.0F), RTFChanceModifiers.biomeEdge(0.1F, 0.3F)),
-				makeChanceEntry(makeTreeWithBees(PresetTemplatePaths.BIRCH_FOREST, 0.002F, Blocks.BIRCH_SAPLING), 0.2F, RTFChanceModifiers.elevation(0.3F, 0.0F), RTFChanceModifiers.biomeEdge(0.05F, 0.2F)),
-				makeChanceEntry(makeTreeWithBees(PresetTemplatePaths.BIRCH_SMALL, 0.002F, Blocks.BIRCH_SAPLING), 0.1F, RTFChanceModifiers.biomeEdge(0.25F, 0.0F)),
-				makeChanceEntry(makeTreeWithBees(PresetTemplatePaths.BIRCH_SMALL, 0.002F, Blocks.BIRCH_SAPLING), 0.1F, RTFChanceModifiers.elevation(0.25F, 0.65F))
+				makeChanceEntry(makeTreeWithBees(variety, PresetTemplatePaths.BIRCH_LARGE, 0.002F, Blocks.BIRCH_SAPLING), 0.2F, RTFChanceModifiers.elevation(0.25F, 0.0F), RTFChanceModifiers.biomeEdge(0.1F, 0.3F)),
+				makeChanceEntry(makeTreeWithBees(variety, PresetTemplatePaths.BIRCH_FOREST, 0.002F, Blocks.BIRCH_SAPLING), 0.2F, RTFChanceModifiers.elevation(0.3F, 0.0F), RTFChanceModifiers.biomeEdge(0.05F, 0.2F)),
+				makeChanceEntry(makeTreeWithBees(variety, PresetTemplatePaths.BIRCH_SMALL, 0.002F, Blocks.BIRCH_SAPLING), 0.1F, RTFChanceModifiers.biomeEdge(0.25F, 0.0F)),
+				makeChanceEntry(makeTreeWithBees(variety, PresetTemplatePaths.BIRCH_SMALL, 0.002F, Blocks.BIRCH_SAPLING), 0.1F, RTFChanceModifiers.elevation(0.25F, 0.65F))
 			)));
-			Holder<PlacedFeature> darkOakLargeLitter = makeTree(PresetTemplatePaths.DARK_OAK_LARGE, leafLitter(0.0F), Blocks.DARK_OAK_SAPLING);
+			Holder<PlacedFeature> darkOakLargeLitter = makeTree(variety, PresetTemplatePaths.DARK_OAK_LARGE, leafLitter(0.0F), Blocks.DARK_OAK_SAPLING);
 			ctx.register(DARK_FOREST_TREES, makeRandom(darkOakLargeLitter, List.of(
 				makeWeighted(0.025F, hugeBrownMushroom),
 				makeWeighted(0.05F, hugeRedMushroom),
 				makeWeighted(0.3F, darkOakLargeLitter),
-				makeWeighted(0.2F, makeTree(PresetTemplatePaths.DARK_OAK_SMALL, leafLitter(0.0F), Blocks.DARK_OAK_SAPLING)),
-				makeWeighted(0.05F, makeTree(PresetTemplatePaths.BIRCH_FOREST, leafLitter(0.0F), Blocks.BIRCH_SAPLING)),
-				makeWeighted(0.025F, makeTree(PresetTemplatePaths.OAK_FOREST, leafLitter(0.0F), Blocks.OAK_SAPLING))
+				makeWeighted(0.2F, makeTree(variety, PresetTemplatePaths.DARK_OAK_SMALL, leafLitter(0.0F), Blocks.DARK_OAK_SAPLING)),
+				makeWeighted(0.05F, makeTree(variety, PresetTemplatePaths.BIRCH_FOREST, leafLitter(0.0F), Blocks.BIRCH_SAPLING)),
+				makeWeighted(0.025F, makeTree(variety, PresetTemplatePaths.OAK_FOREST, leafLitter(0.0F), Blocks.OAK_SAPLING))
 			)));
 			ctx.register(SAVANNA_TREES, makeRandom(acaciaLarge, List.of(
 				makeWeighted(0.4F, acaciaLarge), 
@@ -265,12 +266,12 @@ public class PresetConfiguredFeatures {
 	}
 
 	
-	private static TemplateFeature.Config<?> makeTree(List<Identifier> templates) {
-		return makeTree(templates, 3);
+	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates) {
+		return makeTree(variety, templates, 3);
 	}
 
-	private static TemplateFeature.Config<?> makeTree(List<Identifier> templates, int baseExtension) {
-		return makeTree(templates, ImmutableList.of(), baseExtension);
+	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates, int baseExtension) {
+		return makeTree(variety, templates, ImmutableList.of(), baseExtension);
 	}
 	
 	private static List<TemplateDecorator<TreeContext>> beeNest(float chance) {
@@ -289,16 +290,16 @@ public class PresetConfiguredFeatures {
 	}
 
 	// a tree of a biome's trees with its chance of a bee nest, placed where its sapling would grow
-	private static Holder<PlacedFeature> makeTreeWithBees(List<Identifier> templates, float chance, Block sapling) {
-		return makeTree(templates, beeNest(chance), sapling);
+	private static Holder<PlacedFeature> makeTreeWithBees(float variety, List<Identifier> templates, float chance, Block sapling) {
+		return makeTree(variety, templates, beeNest(chance), sapling);
 	}
 
-	private static Holder<PlacedFeature> makeTree(List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, Block sapling) {
-		return Holder.direct(new PlacedFeature(Holder.direct(new TemplateFeature(makeTree(templates, decorators, 3))), ImmutableList.of(PlacementUtils.filteredByBlockSurvival(sapling))));
+	private static Holder<PlacedFeature> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, Block sapling) {
+		return Holder.direct(new PlacedFeature(Holder.direct(new TemplateFeature(makeTree(variety, templates, decorators, 3))), ImmutableList.of(PlacementUtils.filteredByBlockSurvival(sapling))));
 	}
 
-	private static TemplateFeature.Config<?> makeTree(List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, int baseExtension) {
-		return new TemplateFeature.Config<>(templates, TemplatePlacements.tree(), new PasteConfig(baseExtension, false, true, false, false), new DecoratorConfig<>(decorators, ImmutableMap.of()));
+	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, int baseExtension) {
+		return new TemplateFeature.Config<>(templates, TemplatePlacements.tree(), new PasteConfig(baseExtension, false, true, false, false), new DecoratorConfig<>(decorators, ImmutableMap.of()), variety);
 	}
 	
 	private static ChanceFeature.Config makeChance(ChanceFeature.Entry... entries) {

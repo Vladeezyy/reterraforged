@@ -109,6 +109,7 @@ final class PresetStressTable {
 		Setting.ofBoolean("miscellaneous().customBiomeFeatures", (p, v) -> p.miscellaneous().customBiomeFeatures = v),
 		Setting.ofFloat("miscellaneous().grassDensity", 0.0F, MiscellaneousSettings.MAX_GRASS_DENSITY, (p, v) -> p.miscellaneous().grassDensity = v),
 		Setting.ofFloat("miscellaneous().treeDensity", 0.0F, MiscellaneousSettings.MAX_TREE_DENSITY, (p, v) -> p.miscellaneous().treeDensity = v),
+		Setting.ofFloat("miscellaneous().treeVariety", 0.0F, 1.0F, (p, v) -> p.miscellaneous().treeVariety = v),
 		Setting.ofFloat("miscellaneous().plantDensity", 0.0F, MiscellaneousSettings.MAX_PLANT_DENSITY, (p, v) -> p.miscellaneous().plantDensity = v),
 		Setting.ofBoolean("miscellaneous().vanillaSprings", (p, v) -> p.miscellaneous().vanillaSprings = v),
 		Setting.ofBoolean("miscellaneous().vanillaLavaLakes", (p, v) -> p.miscellaneous().vanillaLavaLakes = v),
