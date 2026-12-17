@@ -74,6 +74,7 @@ public class DecorateSnowFeature extends Feature<Config> {
 					// snowLine: the Y above which the ground gets snow whatever the biome, -1 (presets exported
 					// before 0.0.25): none; the layers it put on the column, 0 below the line
 					int snowLineLayers = config.snowLine() >= 0 ? placeSnowLine(level, chunk, pos, x, z, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), config, rand) : 0;
+					coverSnowBlockOnIce(level, chunk, pos, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), x, z);
 					boolean aboveSnowLine = snowLineLayers > 0;
 			        if(scaledY == surfaceY && scaledY >= generator.getSeaLevel()) {
 		        		int worldX = chunkPos.getBlockX(x);
@@ -130,6 +131,26 @@ public class DecorateSnowFeature extends Feature<Config> {
 			return false;
 		}
 	}
+
+    /**
+     * A snow block on ice with nothing on it where snow falls gets its layer, as vanilla's freezing gives a snow block.
+     * Biome mods turn the snow on frozen water into snow blocks with disks that reach into the neighbouring chunks
+     * (William Wyther's Overhauled Overworld: frozen oceans' pack_ice_snow after its snowy_ground, which puts a layer
+     * on the snow blocks of the chunks made before it): the chunks made first had a layer on their blocks and the others
+     * not, a chunk grid on frozen seas. With the layer on every such block a chunk looks the same whatever was made first,
+     * and the later disks find nothing to change. Nothing else has a bare snow block on ice: vanilla's icebergs are
+     * covered by its freezing.
+     */
+    static void coverSnowBlockOnIce(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, int worldX, int worldZ, int x, int z) {
+        int topY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        if (!chunk.getBlockState(pos.set(worldX, topY, worldZ)).is(Blocks.SNOW_BLOCK) || !chunk.getBlockState(pos.setY(topY - 1)).is(net.minecraft.tags.BlockTags.ICE)) {
+            return;
+        }
+        pos.setY(topY + 1);
+        if (chunk.getBlockState(pos).isAir() && level.getBiome(pos).value().shouldSnow(level, pos)) {
+            chunk.setBlockState(pos, Blocks.SNOW.defaultBlockState());
+        }
+    }
 
     /**
      * The snow line: above it (give or take the variation: a wide noise and a little per column, so the line is
