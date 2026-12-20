@@ -8,6 +8,14 @@ public class RiverSettings {
 	public static final int NO_SLOPE_LIMIT = 90;
 	// the share of rivers whose valley is a gorge, as in ReTerraForged 0.0.6
 	public static final float DEFAULT_GORGE_CHANCE = 0.25F;
+	// #55: up to three times the branch rivers, up to three pairs of main rivers joined across the continent
+	public static final float MAX_BRANCH_AMOUNT = 3.0F;
+	public static final int MAX_CONNECTED_RIVERS = 3;
+	// #55: wider and deeper rivers, larger wetlands (were 10, 20, 50 and 500)
+	public static final int MAX_BED_DEPTH = 20;
+	public static final int MAX_BED_WIDTH = 80;
+	public static final int MAX_BANK_WIDTH = 200;
+	public static final int MAX_WETLAND_SIZE = 2000;
 	public static final Codec<RiverSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		Codec.INT.fieldOf("seedOffset").forGetter((o) -> o.seedOffset),
 		Codec.INT.fieldOf("riverCount").forGetter((o) -> o.riverCount),
@@ -22,14 +30,21 @@ public class RiverSettings {
 		Codec.FLOAT.optionalFieldOf("valleyWidth", 1.0F).forGetter((o) -> o.valleyWidth),
 		Codec.INT.optionalFieldOf("valleySlope", NO_SLOPE_LIMIT).forGetter((o) -> o.valleySlope),
 		Codec.BOOL.optionalFieldOf("valleyFollowsMeanders", false).forGetter((o) -> o.valleyFollowsMeanders),
-		Codec.FLOAT.optionalFieldOf("gorgeChance", DEFAULT_GORGE_CHANCE).forGetter((o) -> o.gorgeChance)
-	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance) -> {
+		Codec.FLOAT.optionalFieldOf("gorgeChance", DEFAULT_GORGE_CHANCE).forGetter((o) -> o.gorgeChance),
+		// added in 0.0.42 (#55), the defaults keep the rivers as before
+		Codec.FLOAT.optionalFieldOf("branchAmount", 1.0F).forGetter((o) -> o.branchAmount),
+		Codec.FLOAT.optionalFieldOf("sizeVariance", 0.0F).forGetter((o) -> o.sizeVariance),
+		Codec.INT.optionalFieldOf("connectedRivers", 0).forGetter((o) -> o.connectedRivers)
+	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance, branchAmount, sizeVariance, connectedRivers) -> {
 		RiverSettings settings = new RiverSettings(seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands);
 		settings.branchSizeFromMain = branchSizeFromMain;
 		settings.valleyWidth = valleyWidth;
 		settings.valleySlope = valleySlope;
 		settings.valleyFollowsMeanders = valleyFollowsMeanders;
 		settings.gorgeChance = gorgeChance;
+		settings.branchAmount = branchAmount;
+		settings.sizeVariance = sizeVariance;
+		settings.connectedRivers = connectedRivers;
 		return settings;
 	}));
 	
@@ -49,6 +64,12 @@ public class RiverSettings {
     public boolean valleyFollowsMeanders = false;
     // the share of rivers (and branches) whose valley is a gorge: steep sides close to the water (RiverCarver.getValleyType)
     public float gorgeChance = DEFAULT_GORGE_CHANCE;
+    // how many branch rivers leave a river, times as many as before (0: none)
+    public float branchAmount = 1.0F;
+    // how much the main rivers differ in width: each river system is up to 2^variance times wider or narrower
+    public float sizeVariance = 0.0F;
+    // how many pairs of main rivers are joined into one river across the continent (not with the Fancy continent)
+    public int connectedRivers = 0;
     
     public RiverSettings(int seedOffset, int riverCount, River mainRivers, River branchRivers, Lake lakes, Wetland wetlands) {
         this.seedOffset = seedOffset;
@@ -74,6 +95,9 @@ public class RiverSettings {
     	copy.valleySlope = this.valleySlope;
     	copy.valleyFollowsMeanders = this.valleyFollowsMeanders;
     	copy.gorgeChance = this.gorgeChance;
+    	copy.branchAmount = this.branchAmount;
+    	copy.sizeVariance = this.sizeVariance;
+    	copy.connectedRivers = this.connectedRivers;
     	return copy;
     }
 
@@ -117,8 +141,14 @@ public class RiverSettings {
     		Codec.INT.fieldOf("sizeMin").forGetter((o) -> o.sizeMin),
     		Codec.INT.fieldOf("sizeMax").forGetter((o) -> o.sizeMax),
     		Codec.INT.fieldOf("minBankHeight").forGetter((o) -> o.minBankHeight),
-    		Codec.INT.fieldOf("maxBankHeight").forGetter((o) -> o.maxBankHeight)
-    	).apply(instance, Lake::new));
+    		Codec.INT.fieldOf("maxBankHeight").forGetter((o) -> o.maxBankHeight),
+    		// added in 0.0.42 (#55): the share of the lakes away from the rivers
+    		Codec.FLOAT.optionalFieldOf("separateChance", 0.0F).forGetter((o) -> o.separateChance)
+    	).apply(instance, (chance, minStartDistance, maxStartDistance, depth, sizeMin, sizeMax, minBankHeight, maxBankHeight, separateChance) -> {
+    		Lake lake = new Lake(chance, minStartDistance, maxStartDistance, depth, sizeMin, sizeMax, minBankHeight, maxBankHeight);
+    		lake.separateChance = separateChance;
+    		return lake;
+    	}));
 
         public float chance;
         public float minStartDistance;
@@ -128,6 +158,7 @@ public class RiverSettings {
         public int sizeMax;
         public int minBankHeight;
         public int maxBankHeight;
+        public float separateChance = 0.0F;
         
         public Lake(float chance, float minStartDistance, float maxStartDistance, int depth, int sizeMin, int sizeMax, int minBankHeight, int maxBankHeight) {
         	this.chance = chance;
@@ -141,7 +172,9 @@ public class RiverSettings {
         }
         
         public Lake copy() {
-        	return new Lake(this.chance, this.minStartDistance, this.maxStartDistance, this.depth, this.sizeMin, this.sizeMax, this.minBankHeight, this.maxBankHeight);
+        	Lake copy = new Lake(this.chance, this.minStartDistance, this.maxStartDistance, this.depth, this.sizeMin, this.sizeMax, this.minBankHeight, this.maxBankHeight);
+        	copy.separateChance = this.separateChance;
+        	return copy;
         }
     }
     
