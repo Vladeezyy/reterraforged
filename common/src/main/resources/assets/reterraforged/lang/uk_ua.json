@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "Базова висота цього рельєфу",
   "reterraforged.gui.slider.terrain.horizontalScale": "Горизонтальний масштаб",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "Розтягує або стискає рельєф по горизонталі",
+  "reterraforged.gui.slider.terrain.size": "Розмір",
+  "reterraforged.gui.slider.terrain.size.tooltip": "Цей рельєф ширший і вищий водночас, з тією ж формою; множиться на «Розмір рельєфу» вище. Для великих розмірів потрібна більша висота світу.",
   "reterraforged.gui.slider.terrain.verticalScale": "Вертикальний масштаб",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "Розтягує або стискає рельєф по вертикалі",
   "reterraforged.gui.slider.terrain.weight": "Вага",

@@ -88,17 +88,26 @@ public class TerrainSettings {
     }
     
     public static class Terrain {
+    	public static final float MIN_SIZE = 0.25F;
+    	public static final float MAX_SIZE = 4.0F;
     	public static final Codec<Terrain> CODEC = RecordCodecBuilder.create(instance -> instance.group(
     		Codec.FLOAT.fieldOf("weight").forGetter((o) -> o.weight),
     		Codec.FLOAT.fieldOf("baseScale").forGetter((o) -> o.baseScale),
     		Codec.FLOAT.fieldOf("verticalScale").forGetter((o) -> o.verticalScale),
-    		Codec.FLOAT.fieldOf("horizontalScale").forGetter((o) -> o.horizontalScale)
-    	).apply(instance, Terrain::new));
+    		Codec.FLOAT.fieldOf("horizontalScale").forGetter((o) -> o.horizontalScale),
+    		Codec.floatRange(MIN_SIZE, MAX_SIZE).optionalFieldOf("size", 1.0F).forGetter((o) -> o.size)
+    	).apply(instance, (weight, baseScale, verticalScale, horizontalScale, size) -> {
+    		Terrain terrain = new Terrain(weight, baseScale, verticalScale, horizontalScale);
+    		terrain.size = size;
+    		return terrain;
+    	}));
     	
         public float weight;
         public float baseScale;
         public float verticalScale;
         public float horizontalScale;
+        // this terrain wider and taller together, keeping its shape (#52), times the general terrain size
+        public float size = 1.0F;
         
         public Terrain(float weight, float baseScale, float verticalScale, float horizontalScale) {
             this.weight = weight;
@@ -108,7 +117,9 @@ public class TerrainSettings {
         }
         
         public Terrain copy() {
-        	return new Terrain(this.weight, this.baseScale, this.verticalScale, this.horizontalScale);
+        	Terrain copy = new Terrain(this.weight, this.baseScale, this.verticalScale, this.horizontalScale);
+        	copy.size = this.size;
+        	return copy;
         }
     }
 }

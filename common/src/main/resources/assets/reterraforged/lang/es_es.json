@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "Altura base de este terreno",
   "reterraforged.gui.slider.terrain.horizontalScale": "Escala horizontal",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "Estira o comprime el terreno en horizontal",
+  "reterraforged.gui.slider.terrain.size": "Tamaño",
+  "reterraforged.gui.slider.terrain.size.tooltip": "Este terreno más ancho y más alto a la vez, con la misma forma; se multiplica por el Tamaño del terreno de arriba. Los tamaños grandes necesitan más altura del mundo.",
   "reterraforged.gui.slider.terrain.verticalScale": "Escala vertical",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "Estira o comprime el terreno en vertical",
   "reterraforged.gui.slider.terrain.weight": "Peso",
