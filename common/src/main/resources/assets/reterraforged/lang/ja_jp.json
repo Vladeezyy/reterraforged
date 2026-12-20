@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "この地形の基準の高さ",
   "reterraforged.gui.slider.terrain.horizontalScale": "水平スケール",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "地形を水平方向に引き伸ばしたり縮めたりします",
+  "reterraforged.gui.slider.terrain.size": "サイズ",
+  "reterraforged.gui.slider.terrain.size.tooltip": "この地形を形を保ったまま幅と高さを同時に変えます。上の地形サイズと掛け合わされます。大きなサイズにはより高いワールドの高さが必要です。",
   "reterraforged.gui.slider.terrain.verticalScale": "垂直スケール",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "地形を垂直方向に引き伸ばしたり縮めたりします",
   "reterraforged.gui.slider.terrain.weight": "重み",

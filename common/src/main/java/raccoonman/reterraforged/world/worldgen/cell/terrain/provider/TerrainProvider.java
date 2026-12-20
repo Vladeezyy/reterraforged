@@ -35,24 +35,24 @@ public class TerrainProvider {
     	Noise ground = PresetNoiseData.getNoise(noiseLookup, PresetTerrainTypeNoise.GROUND);
     	
     	List<TerrainPopulator> mixable = new ArrayList<>();
-    	mixable.add(Populators.makeSteppe(terrainSeed, ground, settings.steppe));
-    	mixable.add(Populators.makePlains(terrainSeed, ground, settings.plains, verticalScale));
-        mixable.add(Populators.makeDales(terrainSeed, ground, settings.dales));
-        mixable.add(Populators.makeHills1(terrainSeed, ground, settings.hills, verticalScale));
-        mixable.add(Populators.makeHills2(terrainSeed, ground, settings.hills, verticalScale));
-        mixable.add(Populators.makeTorridonian(terrainSeed, ground, settings.torridonian, biomeBalance));
-        mixable.add(Populators.makePlateau(terrainSeed, ground, settings.plateau, verticalScale, plateauBiomes));
-        mixable.add(Populators.makeBadlands(terrainSeed, ground, settings.badlands));
+    	mixable.add(Populators.makeSteppe(terrainSeed, ground, settings.steppe).sized(settings.steppe.size));
+    	mixable.add(Populators.makePlains(terrainSeed, ground, settings.plains, verticalScale).sized(settings.plains.size));
+        mixable.add(Populators.makeDales(terrainSeed, ground, settings.dales).sized(settings.dales.size));
+        mixable.add(Populators.makeHills1(terrainSeed, ground, settings.hills, verticalScale).sized(settings.hills.size));
+        mixable.add(Populators.makeHills2(terrainSeed, ground, settings.hills, verticalScale).sized(settings.hills.size));
+        mixable.add(Populators.makeTorridonian(terrainSeed, ground, settings.torridonian, biomeBalance).sized(settings.torridonian.size));
+        mixable.add(Populators.makePlateau(terrainSeed, ground, settings.plateau, verticalScale, plateauBiomes).sized(settings.plateau.size));
+        mixable.add(Populators.makeBadlands(terrainSeed, ground, settings.badlands).sized(settings.badlands.size));
     	mixable = mixable.stream().filter((populator) -> {
     		return populator.weight() > 0.0F;
     	}).toList();
         
         List<CellPopulator> unmixable = new ArrayList<>();
-        unmixable.add(Populators.makeBadlands(terrainSeed, ground, settings.badlands));
-        unmixable.add(Populators.makeMountains(terrainSeed, ground, settings.mountains, 1.0F, verticalScale, fancyMountains, legacyMountainScaling));
-        unmixable.add(Populators.makeMountains2(terrainSeed, ground, settings.mountains, verticalScale, fancyMountains, legacyMountainScaling));
-        unmixable.add(Populators.makeMountains3(terrainSeed, ground, settings.mountains, verticalScale, fancyMountains, legacyMountainScaling));
-        unmixable.add(new VolcanoPopulator(terrainSeed, config, levels, settings.volcano));
+        unmixable.add(Populators.makeBadlands(terrainSeed, ground, settings.badlands).sized(settings.badlands.size));
+        unmixable.add(Populators.makeMountains(terrainSeed, ground, settings.mountains, 1.0F, verticalScale, fancyMountains, legacyMountainScaling).sized(settings.mountains.size));
+        unmixable.add(Populators.makeMountains2(terrainSeed, ground, settings.mountains, verticalScale, fancyMountains, legacyMountainScaling).sized(settings.mountains.size));
+        unmixable.add(Populators.makeMountains3(terrainSeed, ground, settings.mountains, verticalScale, fancyMountains, legacyMountainScaling).sized(settings.mountains.size));
+        unmixable.add(new VolcanoPopulator(terrainSeed, config, levels, sized(settings.volcano)));
 
         List<TerrainPopulator> mixed = combine(mixable, (t1, t2) -> {
         	return combine(t1, t2, terrainSeed, levels, config.scale() / 2);
@@ -62,6 +62,7 @@ public class TerrainProvider {
         result.addAll(mixed);
         result.addAll(unmixable);
         Collections.shuffle(result, new Random(terrainSeed.next()));
+        // each terrain's own size (#52) is set where it is made (sized takes no seed); the general one here,
         // after the shuffle, which takes a seed: a terrain size leaves the order (and every seed) as it was. The volcanoes
         // keep theirs: a volcano is placed at its region's centre
         float size = general.terrainSize;
@@ -71,6 +72,18 @@ public class TerrainProvider {
         return result;
     }
     
+    // a volcano's size (#52) is its horizontal and vertical scale together: its cone and lowlands are not noises of
+    // the region that a frequency can stretch
+    private static TerrainSettings.Terrain sized(TerrainSettings.Terrain volcano) {
+    	if (volcano.size == 1.0F) {
+    		return volcano;
+    	}
+    	TerrainSettings.Terrain sized = volcano.copy();
+    	sized.horizontalScale *= volcano.size;
+    	sized.verticalScale *= volcano.size;
+    	return sized;
+    }
+
     private static TerrainPopulator combine(TerrainPopulator tp1, TerrainPopulator tp2, Seed seed, Levels levels, int scale) {
         Terrain type = TerrainType.registerComposite(tp1.type(), tp2.type());
         Noise selector = Noises.perlin(seed.next(), scale, 1);

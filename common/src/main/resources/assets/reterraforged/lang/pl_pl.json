@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "Bazowa wysokość tego terenu",
   "reterraforged.gui.slider.terrain.horizontalScale": "Skala pozioma",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "Rozciąga lub ściska teren w poziomie",
+  "reterraforged.gui.slider.terrain.size": "Rozmiar",
+  "reterraforged.gui.slider.terrain.size.tooltip": "Ten teren szerszy i wyższy jednocześnie, z tym samym kształtem; mnożony przez Rozmiar terenu powyżej. Duże rozmiary wymagają większej wysokości świata.",
   "reterraforged.gui.slider.terrain.verticalScale": "Skala pionowa",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "Rozciąga lub ściska teren w pionie",
   "reterraforged.gui.slider.terrain.weight": "Waga",
