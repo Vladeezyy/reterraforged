@@ -80,6 +80,7 @@ public final class RTFIslandTest {
 		Climate.Sampler climate = randomState.sampler();
 		int n = RADIUS * 2 / STEP + 1;
 		boolean[][] land = new boolean[n][n], rim = new boolean[n][n], continent = new boolean[n][n];
+		boolean[][] mushroom = new boolean[n][n];
 		List<String> lines = new ArrayList<>();
 		lines.add("# seed " + level.getSeed());
 		lines.add("# point x z terrain y continentEdge continentalness erosion weirdness surfaceBiome biomeAtY0");
@@ -90,7 +91,7 @@ public final class RTFIslandTest {
 			int x = -RADIUS + i * STEP, z = -RADIUS + j * STEP;
 			Cell raw = new Cell();
 			heightmap.applyTerrain(raw, x, z);
-			if (raw.terrain != TerrainType.ISLAND && raw.terrain != TerrainType.ISLAND_BEACH && raw.terrain != TerrainType.ISLAND_MOUNTAINS) {
+			if (raw.terrain != TerrainType.ISLAND && raw.terrain != TerrainType.ISLAND_BEACH && raw.terrain != TerrainType.ISLAND_MOUNTAINS && raw.terrain != TerrainType.MUSHROOM_FIELDS) {
 				continent[i][j] = raw.height > ctx.levels.water;
 				continue;
 			}
@@ -100,6 +101,7 @@ public final class RTFIslandTest {
 			if (cell.height <= ctx.levels.water) continue;
 			land[i][j] = raw.terrain != TerrainType.ISLAND_BEACH;
 			rim[i][j] = !land[i][j];
+			mushroom[i][j] = raw.terrain == TerrainType.MUSHROOM_FIELDS;
 			points++;
 			int y = ctx.levels.scale(cell.height);
 			if (land[i][j]) heights.add(y);
@@ -119,12 +121,14 @@ public final class RTFIslandTest {
 			return "[RTF islands] FAIL no island land within " + RADIUS + " blocks (is the archipelago on?)";
 		}
 		// real chunks around the middle of a few islands and on the rims of a few
-		List<int[]> middles = new ArrayList<>(), rims = new ArrayList<>();
+		List<int[]> middles = new ArrayList<>(), rims = new ArrayList<>(), mushrooms = new ArrayList<>();
 		int[] largest = null;
 		int largestLand = 0;
 		for (int i = MARGIN; i < n - MARGIN; i++) for (int j = MARGIN; j < n - MARGIN; j++) {
 			int x = -RADIUS + i * STEP, z = -RADIUS + j * STEP;
 			if (rim[i][j] && rims.size() < PLACES && farFrom(rims, x, z)) rims.add(new int[] { x, z });
+			// mushroom islands are small: their land a block around is enough
+			if (mushroom[i][j] && mushroom[i - 1][j] && mushroom[i + 1][j] && mushroom[i][j - 1] && mushroom[i][j + 1] && mushrooms.size() < PLACES && farFrom(mushrooms, x, z)) mushrooms.add(new int[] { x, z });
 			if (!land[i][j] || !allLand(land, i, j)) continue;
 			if (middles.size() < PLACES && farFrom(middles, x, z)) middles.add(new int[] { x, z });
 			int around = 0;
@@ -145,21 +149,26 @@ public final class RTFIslandTest {
 		if (largest != null) {
 			map(server, level, ctx, largest, lines);
 		}
-		String table = shape(land, rim, continent) + "; " + table(level);
+		// Mushroom Islands: real chunks in the middle of a few
+		Map<String, Integer> mushroomTops = new TreeMap<>(), mushroomBiomes = new TreeMap<>();
+		int mushroomChunks = 0;
+		for (int[] place : mushrooms) mushroomChunks += chunks(level, place, CHUNKS_MIDDLE, "mushroomchunk", lines, mushroomTops, mushroomBiomes);
+		String mushroomPart = mushroomChunks == 0 ? "" : String.format(Locale.ROOT, "; %d chunks of mushroom fields, on top %s, biomes %s", mushroomChunks, top(mushroomTops, mushroomChunks * 256), top(mushroomBiomes, mushroomChunks * 256));
+		String table = shape(land, rim, mushroom, continent) + "; " + table(level);
 		lines.add("# " + table);
 		java.nio.file.Files.write(server.getServerDirectory().resolve("rtf-islands.txt"), lines);
 		heights.sort(null);
 		int size = Math.max(1, heights.size());
 		String r = String.format(Locale.ROOT, "[RTF islands] %d points of island land, height of the land mean %.1f, median %d, 90%% %d, highest %d; climate bands %s; surface %s; at y 0 %s; %d chunks around the middle, on top %s, biomes %s; %d chunks on rims, on top %s, biomes %s; %s",
 			points, heights.stream().mapToInt(Integer::intValue).average().orElse(0), heights.isEmpty() ? 0 : heights.get(size / 2), heights.isEmpty() ? 0 : heights.get((int) (size * 0.9F)), heights.isEmpty() ? 0 : heights.get(size - 1),
-			top(bands, points), top(surface, points), top(below, points), chunks, top(tops, chunks * 256), top(topBiomes, chunks * 256), rimChunks, top(rimTops, rimChunks * 256), top(rimBiomes, rimChunks * 256), table);
+			top(bands, points), top(surface, points), top(below, points), chunks, top(tops, chunks * 256), top(topBiomes, chunks * 256), rimChunks, top(rimTops, rimChunks * 256), top(rimBiomes, rimChunks * 256), table + mushroomPart);
 		RTFCommon.LOGGER.info(r);
 		return r;
 	}
 
 	// how the islands lie: how many of them, the length of their coast against a square of the same area (more with a rougher
 	// coast), how far their land is from a continent's
-	private static String shape(boolean[][] land, boolean[][] rim, boolean[][] continent) {
+	private static String shape(boolean[][] land, boolean[][] rim, boolean[][] mushroom, boolean[][] continent) {
 		int n = land.length;
 		int[][] distance = new int[n][n];
 		ArrayDeque<int[]> queue = new ArrayDeque<>();
@@ -178,18 +187,20 @@ public final class RTFIslandTest {
 		}
 		boolean[][] seen = new boolean[n][n];
 		List<Integer> distances = new ArrayList<>();
-		int islands = 0, large = 0;
+		int islands = 0, large = 0, mushroomIslands = 0;
 		long area = 0;
 		double coast = 0.0;
 		for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {
 			if (seen[i][j] || !(land[i][j] || rim[i][j])) continue;
 			islands++;
 			int points = 0, edges = 0;
+			boolean anyMushroom = false;
 			seen[i][j] = true;
 			queue.add(new int[] { i, j });
 			while (!queue.isEmpty()) {
 				int[] p = queue.poll();
 				points++;
+				anyMushroom |= mushroom[p[0]][p[1]];
 				if (distance[p[0]][p[1]] >= 0) distances.add(distance[p[0]][p[1]] * STEP);
 				for (int[] d : new int[][] { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) {
 					int a = p[0] + d[0], b = p[1] + d[1];
@@ -202,6 +213,7 @@ public final class RTFIslandTest {
 					}
 				}
 			}
+			if (anyMushroom) mushroomIslands++;
 			if (points >= LARGE_ISLAND) {
 				large++;
 				area += points;
@@ -209,7 +221,7 @@ public final class RTFIslandTest {
 			}
 		}
 		distances.sort(null);
-		return String.format(Locale.ROOT, "%d islands, %d of at least %d points; coast %.2f; distance from a continent nearest %d, median %d blocks", islands, large, LARGE_ISLAND, area == 0 ? 0.0 : coast / area,
+		return String.format(Locale.ROOT, "%d islands (%d mushroom fields), %d of at least %d points; coast %.2f; distance from a continent nearest %d, median %d blocks", islands, mushroomIslands, large, LARGE_ISLAND, area == 0 ? 0.0 : coast / area,
 			distances.isEmpty() ? -1 : distances.get(0), distances.isEmpty() ? -1 : distances.get(distances.size() / 2));
 	}
 

@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "Combien de plateaux reçoivent les biomes de plateau de vanilla (prairies, cerisaies, plateaux de savane) au lieu des biomes du terrain alentour. 0 % : comme dans ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.lowlandGroves": "Bosquets de plaine",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "Combien de régions au climat des cerisaies en ont aussi sur les terres plates et vallonnées, comme en vanilla, et pas seulement sur les plateaux. Les bosquets des mods de biomes de ce climat viennent avec. Désactivé : comme dans ReTerraForged 0.0.39.",
+  "reterraforged.gui.slider.mushroomIslands": "Îles champignons",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "La part de l'archipel dont les îles sont des champs de champignons : mycélium, champignons géants et champimeuhs, entourées de mer ouverte. À 2 pour cent, environ une île sur cinquante. Désactivé : aucun champ de champignons, comme avant.",
   "reterraforged.gui.button.latitude": "Climat selon la latitude",
   "reterraforged.gui.button.latitude.tooltip": "Le climat suit la coordonnée Z, comme sur un globe : les régions chaudes et froides forment des bandes à travers le monde au lieu de taches. La toundra enneigée, le climat des îles et le refroidissement avec l'altitude fonctionnent comme avant. Désactivé : le bruit de température seul.",
   "reterraforged.gui.slider.latitudeSize": "Taille de latitude",
