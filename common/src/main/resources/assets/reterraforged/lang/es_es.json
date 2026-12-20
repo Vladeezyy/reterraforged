@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "Cuánto se diferencian entre sí los árboles del mod: un tronco hasta 4 bloques más alto y algunas hojas de menos en el exterior de la copa. Desactivado: cada árbol es su plantilla, como en ReTerraForged 0.0.6. Requiere las características de bioma propias; también para árboles de brotes.",
   "reterraforged.gui.slider.plantDensity": "Densidad de plantas",
   "reterraforged.gui.slider.plantDensity.tooltip": "Cuántas flores, arbustos, setas y otras plantas crecen. 1: la cantidad habitual, 0: ninguna. Requiere «Elementos de bioma propios».",
+  "reterraforged.gui.slider.desertPlantDensity": "Densidad de plantas del desierto",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "Cuántos cactus, saguaros, árboles de Josué y arbustos secos crecen, también los de mods de biomas. La densidad de árboles y de plantas no los cambia. 1: la cantidad habitual, 0: ninguna. Requiere «Elementos de bioma propios».",
   "reterraforged.gui.slider.mountainBiomeUsage": "Uso de biomas de montaña",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "La proporción de montañas con biomas de montaña (picos y laderas). El resto recibe los biomas normales de su clima. 1: todas las montañas.",
   "reterraforged.gui.slider.noodleCaveProbability": "Probabilidad de cuevas fideo",

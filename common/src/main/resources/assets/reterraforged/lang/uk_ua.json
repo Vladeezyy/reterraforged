@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "Наскільки дерева мода відрізняються одне від одного: стовбур вищий до 4 блоків, частини листя ззовні крони немає. Вимк.: кожне дерево точно за шаблоном, як у ReTerraForged 0.0.6. Потрібні «Власні елементи біомів»; діє й на дерева із саджанців.",
   "reterraforged.gui.slider.plantDensity": "Щільність рослин",
   "reterraforged.gui.slider.plantDensity.tooltip": "Скільки росте квітів, кущів, грибів та інших рослин. 1: звичайна кількість, 0: зовсім немає. Потрібні «Власні елементи біомів».",
+  "reterraforged.gui.slider.desertPlantDensity": "Щільність пустельних рослин",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "Скільки росте кактусів, сагуаро, дерев Джошуа та сухих кущів, зокрема з біомних модів. Щільність дерев і рослин їх не змінює. 1: звичайна кількість, 0: зовсім немає. Потрібні «Власні елементи біомів».",
   "reterraforged.gui.slider.mountainBiomeUsage": "Гірські біоми",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "Частка гір з гірськими біомами (піки та схили). Решта гір отримує звичайні біоми свого клімату. 1: усі гори.",
   "reterraforged.gui.slider.noodleCaveProbability": "Шанс локшинних печер",

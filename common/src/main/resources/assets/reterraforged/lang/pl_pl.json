@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "Jak bardzo drzewa moda różnią się od siebie: pień wyższy nawet o 4 bloki, brak części liści na zewnątrz korony. Wył.: każde drzewo dokładnie według szablonu, jak w ReTerraForged 0.0.6. Wymaga własnych elementów biomów; działa też na drzewa z sadzonek.",
   "reterraforged.gui.slider.plantDensity": "Gęstość roślin",
   "reterraforged.gui.slider.plantDensity.tooltip": "Ile rośnie kwiatów, krzewów, grzybów i innych roślin. 1: zwykła ilość, 0: wcale. Wymaga opcji „Własne elementy biomów”.",
+  "reterraforged.gui.slider.desertPlantDensity": "Gęstość roślin pustynnych",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "Ile rośnie kaktusów, saguaro, drzew Jozuego i uschniętych krzewów, także z modów biomów. Gęstość drzew i roślin ich nie zmienia. 1: zwykła ilość, 0: wcale. Wymaga opcji „Własne elementy biomów”.",
   "reterraforged.gui.slider.mountainBiomeUsage": "Użycie biomów górskich",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "Udział gór z biomami górskimi (szczyty i zbocza). Pozostałe góry dostają zwykłe biomy swojego klimatu. 1: wszystkie góry.",
   "reterraforged.gui.slider.noodleCaveProbability": "Szansa jaskiń makaronowych",
