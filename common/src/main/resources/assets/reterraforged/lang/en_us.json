@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "Controls the base height of this terrain",
   "reterraforged.gui.slider.terrain.horizontalScale": "Horizontal Scale",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "Stretches or compresses the terrain horizontally",
+  "reterraforged.gui.slider.terrain.size": "Size",
+  "reterraforged.gui.slider.terrain.size.tooltip": "This terrain wider and taller together, keeping its shape; times the Terrain Size above. Big sizes need a higher World Height.",
   "reterraforged.gui.slider.terrain.verticalScale": "Vertical Scale",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "Stretches or compresses the terrain vertically",
   "reterraforged.gui.slider.terrain.weight": "Weight",

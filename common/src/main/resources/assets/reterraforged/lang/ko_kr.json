@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "이 지형의 기본 높이",
   "reterraforged.gui.slider.terrain.horizontalScale": "수평 배율",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "지형을 수평으로 늘이거나 줄입니다",
+  "reterraforged.gui.slider.terrain.size": "크기",
+  "reterraforged.gui.slider.terrain.size.tooltip": "이 지형을 모양을 유지한 채 넓고 높게 함께 바꿉니다. 위의 지형 크기와 곱해집니다. 큰 크기에는 더 높은 월드 높이가 필요합니다.",
   "reterraforged.gui.slider.terrain.verticalScale": "수직 배율",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "지형을 수직으로 늘이거나 줄입니다",
   "reterraforged.gui.slider.terrain.weight": "가중치",
