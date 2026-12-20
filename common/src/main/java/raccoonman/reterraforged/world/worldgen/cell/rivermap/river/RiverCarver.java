@@ -35,7 +35,9 @@ public class RiverCarver implements Comparable<RiverCarver> {
         this.fadeInv = 1.0F / settings.fadeIn;
         this.bedWidth = new Range(0.25F, (float)(config.bedWidth * config.bedWidth));
         this.banksWidth = new Range(1.5625F, (float)(config.bankWidth * config.bankWidth));
-        float valleySize = settings.valleySize * config.valleyWidth;
+        // the valley is at least as wide as the banks (#55: banks up to 200 blocks; the narrowest valley of 0.0.6,
+        // 55 blocks, held the widest banks before, 50)
+        float valleySize = Math.max(settings.valleySize * config.valleyWidth, config.bankWidth * 1.1F);
         this.valleyWidth = new Range(valleySize * valleySize, valleySize * valleySize);
         // the slope limit reaches twice as far as the valley, so the tall ground beside it is cut back too
         float valleyReach = 2.0F * valleySize;
@@ -115,6 +117,16 @@ public class RiverCarver implements Comparable<RiverCarver> {
     
     // how much farther than the river's bounds (River pads them by twice 275 blocks, room for 0.0.6's widest valley of
     // 412.5 blocks and the river's warp) the carving reaches with a wider valley or the slope limit
+    // the half width of the valley and of the banks where they are widest (#55: separate lakes and joined rivers keep
+    // clear of the banks)
+    public float valleyRadius() {
+        return (float) Math.sqrt(this.valleyWidth.max());
+    }
+
+    public float bankRadius() {
+        return (float) Math.sqrt(this.banksWidth.max());
+    }
+
     public float extraBounds() {
         float reach2 = this.valleySlope > 0.0F ? this.valleyReach2 : this.valleyWidth.max();
         return Math.max(0.0F, (float) Math.sqrt(reach2) - 275.0F * 1.5F);

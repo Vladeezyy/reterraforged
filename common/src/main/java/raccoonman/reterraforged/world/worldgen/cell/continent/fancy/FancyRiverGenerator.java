@@ -36,6 +36,7 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 		List<Network.Builder> roots = new ArrayList<>(16);
 		for (Island island : this.continent.getSource().getIslands()) {
 			this.generateRoots(this.continent.getSource(), island, random, warp, roots);
+			this.placeSeparateLakes(roots);
 			for (Network.Builder river : roots) {
 				networks.add(river.build());
 			}
@@ -120,8 +121,10 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 		settings.fadeIn = config.fade;
 		settings.valleySize = 275.0F * River.FORK_VALLEY.next(random);
 		RiverWarp riverWarp = RiverWarp.create(0.1F, 0.85F, random);
-		RiverCarver carver = new RiverCarver(river, riverWarp, config, settings, this.levels);
+		float sizeScale = this.sizeScale(river.x1, river.z1);
+		RiverCarver carver = new RiverCarver(river, riverWarp, config.scaled(sizeScale), settings, this.levels);
 		Network.Builder network = Network.builder(carver);
+		network.sizeScale = sizeScale;
 		roots.add(network);
 		this.generateForks(network, River.FORK_SPACING, this.fork, random, warp, roots, 0);
 		this.generateWetlands(network, random);

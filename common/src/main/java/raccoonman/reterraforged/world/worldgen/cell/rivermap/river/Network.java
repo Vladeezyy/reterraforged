@@ -72,13 +72,22 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
         return false;
     }
     
+    // a lake that goes away from the river: where it would be on the river and its radius
+    public record PendingLake(float x, float z, float size) {
+    }
+    
     public static Builder builder(RiverCarver carver) {
         return new Builder(carver);
     }
     
     public static class Builder {
-        public final RiverCarver carver;
+        // not final: a main river joined to another across the continent gets a carver of the pair's size (#55)
+        public RiverCarver carver;
         public final List<Lake> lakes;
+        // #55: lakes to move away from the river once all rivers of the map are known (BaseRiverGenerator)
+        public final List<PendingLake> separateLakes = new ArrayList<>();
+        // #55: how much wider than the sliders this river system is (river size variance), its branches the same
+        public float sizeScale = 1.0F;
         public final List<Wetland> wetlands;
         public final List<Builder> children;
         private float minX;

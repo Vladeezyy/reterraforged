@@ -30,6 +30,9 @@ class RiverSettingsPage extends PresetEditorPage {
 	private Slider mainRiverBedWidth;
 	private Slider mainRiverBankWidth;
 	private Slider mainRiverFade;
+	private Slider branchAmount;
+	private Slider sizeVariance;
+	private Slider connectedRivers;
 
 	private Slider branchRiverBedDepth;
 	private Slider branchRiverMinBankHeight;
@@ -40,6 +43,7 @@ class RiverSettingsPage extends PresetEditorPage {
 	private CycleButton<Boolean> branchSizeFromMain;
 	
 	private Slider lakeChance;
+	private Slider lakeSeparateChance;
 	private Slider lakeMinStartDistance;
 	private Slider lakeMaxStartDistance;
 	private Slider lakeDepth;
@@ -101,7 +105,7 @@ class RiverSettingsPage extends PresetEditorPage {
 		});
 		
 		River mainRivers = river.mainRivers;
-		this.mainRiverBedDepth = PresetWidgets.createIntSlider(mainRivers.bedDepth, 1, 10, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_DEPTH, (slider, value) -> {
+		this.mainRiverBedDepth = PresetWidgets.createIntSlider(mainRivers.bedDepth, 1, RiverSettings.MAX_BED_DEPTH, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_DEPTH, (slider, value) -> {
 			mainRivers.bedDepth = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
@@ -116,12 +120,12 @@ class RiverSettingsPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
-		this.mainRiverBedWidth = PresetWidgets.createIntSlider(mainRivers.bedWidth, 1, 20, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_WIDTH, (slider, value) -> {
+		this.mainRiverBedWidth = PresetWidgets.createIntSlider(mainRivers.bedWidth, 1, RiverSettings.MAX_BED_WIDTH, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_WIDTH, (slider, value) -> {
 			mainRivers.bedWidth = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
 		});
-		this.mainRiverBankWidth = PresetWidgets.createIntSlider(mainRivers.bankWidth, 1, 50, RTFTranslationKeys.GUI_SLIDER_RIVER_BANK_WIDTH, (slider, value) -> {
+		this.mainRiverBankWidth = PresetWidgets.createIntSlider(mainRivers.bankWidth, 1, RiverSettings.MAX_BANK_WIDTH, RTFTranslationKeys.GUI_SLIDER_RIVER_BANK_WIDTH, (slider, value) -> {
 			mainRivers.bankWidth = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
@@ -132,8 +136,25 @@ class RiverSettingsPage extends PresetEditorPage {
 			return value;
 		});
 		
+		// #55: how many branch rivers, how much the main rivers differ in width, pairs joined across the continent
+		this.branchAmount = PresetWidgets.createFloatSlider(river.branchAmount, 0.0F, RiverSettings.MAX_BRANCH_AMOUNT, RTFTranslationKeys.GUI_SLIDER_BRANCH_AMOUNT, (slider, value) -> {
+			river.branchAmount = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.sizeVariance = PresetWidgets.createFloatSlider(river.sizeVariance, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_RIVER_SIZE_VARIANCE, (slider, value) -> {
+			river.sizeVariance = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.connectedRivers = PresetWidgets.createIntSlider(river.connectedRivers, 0, RiverSettings.MAX_CONNECTED_RIVERS, RTFTranslationKeys.GUI_SLIDER_CONNECTED_RIVERS, (slider, value) -> {
+			river.connectedRivers = (int) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		
 		River branchRivers = river.branchRivers;
-		this.branchRiverBedDepth = PresetWidgets.createIntSlider(branchRivers.bedDepth, 1, 10, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_DEPTH, (slider, value) -> {
+		this.branchRiverBedDepth = PresetWidgets.createIntSlider(branchRivers.bedDepth, 1, RiverSettings.MAX_BED_DEPTH, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_DEPTH, (slider, value) -> {
 			branchRivers.bedDepth = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
@@ -148,12 +169,12 @@ class RiverSettingsPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
-		this.branchRiverBedWidth = PresetWidgets.createIntSlider(branchRivers.bedWidth, 1, 20, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_WIDTH, (slider, value) -> {
+		this.branchRiverBedWidth = PresetWidgets.createIntSlider(branchRivers.bedWidth, 1, RiverSettings.MAX_BED_WIDTH, RTFTranslationKeys.GUI_SLIDER_RIVER_BED_WIDTH, (slider, value) -> {
 			branchRivers.bedWidth = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
 		});
-		this.branchRiverBankWidth = PresetWidgets.createIntSlider(branchRivers.bankWidth, 1, 50, RTFTranslationKeys.GUI_SLIDER_RIVER_BANK_WIDTH, (slider, value) -> {
+		this.branchRiverBankWidth = PresetWidgets.createIntSlider(branchRivers.bankWidth, 1, RiverSettings.MAX_BANK_WIDTH, RTFTranslationKeys.GUI_SLIDER_RIVER_BANK_WIDTH, (slider, value) -> {
 			branchRivers.bankWidth = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
@@ -173,6 +194,11 @@ class RiverSettingsPage extends PresetEditorPage {
 		Lake lake = river.lakes;
 		this.lakeChance = PresetWidgets.createFloatSlider(lake.chance, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LAKE_CHANCE, (slider, value) -> {
 			lake.chance = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.lakeSeparateChance = PresetWidgets.createFloatSlider(lake.separateChance, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LAKE_SEPARATE_CHANCE, (slider, value) -> {
+			lake.separateChance = (float) slider.scaleValue(value);
 			this.regenerate();
 			return value;
 		});
@@ -218,12 +244,12 @@ class RiverSettingsPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
-		this.wetlandSizeMin = PresetWidgets.createIntSlider(wetland.sizeMin, 50, 500, RTFTranslationKeys.GUI_SLIDER_WETLAND_SIZE_MIN, (slider, value) -> {
+		this.wetlandSizeMin = PresetWidgets.createIntSlider(wetland.sizeMin, 50, RiverSettings.MAX_WETLAND_SIZE, RTFTranslationKeys.GUI_SLIDER_WETLAND_SIZE_MIN, (slider, value) -> {
 			wetland.sizeMin = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
 		});
-		this.wetlandSizeMax = PresetWidgets.createIntSlider(wetland.sizeMax, 50, 500, RTFTranslationKeys.GUI_SLIDER_WETLAND_SIZE_MAX, (slider, value) -> {
+		this.wetlandSizeMax = PresetWidgets.createIntSlider(wetland.sizeMax, 50, RiverSettings.MAX_WETLAND_SIZE, RTFTranslationKeys.GUI_SLIDER_WETLAND_SIZE_MAX, (slider, value) -> {
 			wetland.sizeMax = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
@@ -243,6 +269,9 @@ class RiverSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.mainRiverBedWidth);
 		this.left.addWidget(this.mainRiverBankWidth);
 		this.left.addWidget(this.mainRiverFade);
+		this.left.addWidget(this.branchAmount);
+		this.left.addWidget(this.sizeVariance);
+		this.left.addWidget(this.connectedRivers);
 		
 		this.left.addWidget(PresetWidgets.createLabel(RTFTranslationKeys.GUI_LABEL_BRANCH_RIVERS));
 		this.left.addWidget(this.branchSizeFromMain);
@@ -256,6 +285,7 @@ class RiverSettingsPage extends PresetEditorPage {
 		
 		this.left.addWidget(PresetWidgets.createLabel(RTFTranslationKeys.GUI_LABEL_LAKES));
 		this.left.addWidget(this.lakeChance);
+		this.left.addWidget(this.lakeSeparateChance);
 		this.left.addWidget(this.lakeMinStartDistance);
 		this.left.addWidget(this.lakeMaxStartDistance);
 		this.left.addWidget(this.lakeDepth);
