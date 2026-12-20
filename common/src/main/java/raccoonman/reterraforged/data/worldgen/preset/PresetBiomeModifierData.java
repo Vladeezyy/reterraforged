@@ -175,8 +175,8 @@ public class PresetBiomeModifierData {
 			ctx.register(ADD_FOREST_GRASS, prepend(GenerationStep.Decoration.VEGETAL_DECORATION, Filter.Behavior.WHITELIST, forestsWithGrass, placedFeatures.getOrThrow(PresetPlacedFeatures.FOREST_GRASS)));
 			ctx.register(ADD_BIRCH_FOREST_GRASS, prepend(GenerationStep.Decoration.VEGETAL_DECORATION, Filter.Behavior.WHITELIST, birchForests, placedFeatures.getOrThrow(PresetPlacedFeatures.BIRCH_FOREST_GRASS)));
 			// none at the usual amounts: nothing to do when the world loads or in its chunks
-			if(miscellaneous.grassDensity != 1.0F || miscellaneous.treeDensity != 1.0F || miscellaneous.plantDensity != 1.0F) {
-				ctx.register(VEGETATION_DENSITY, BiomeModifiers.density(new VegetationDensity(miscellaneous.grassDensity, miscellaneous.treeDensity, miscellaneous.plantDensity)));
+			if(miscellaneous.grassDensity != 1.0F || miscellaneous.treeDensity != 1.0F || miscellaneous.plantDensity != 1.0F || miscellaneous.desertPlantDensity != 1.0F) {
+				ctx.register(VEGETATION_DENSITY, BiomeModifiers.density(new VegetationDensity(miscellaneous.grassDensity, miscellaneous.treeDensity, miscellaneous.plantDensity, miscellaneous.desertPlantDensity)));
 			}
 		}
 		

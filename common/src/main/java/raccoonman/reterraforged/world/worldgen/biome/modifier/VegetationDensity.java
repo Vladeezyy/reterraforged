@@ -30,25 +30,30 @@ public final class VegetationDensity {
 	public static final MapCodec<VegetationDensity> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		Codec.FLOAT.fieldOf("grass").forGetter((d) -> d.grass),
 		Codec.FLOAT.fieldOf("trees").forGetter((d) -> d.trees),
-		Codec.FLOAT.fieldOf("plants").forGetter((d) -> d.plants)
+		Codec.FLOAT.fieldOf("plants").forGetter((d) -> d.plants),
+		Codec.FLOAT.optionalFieldOf("desertPlants", 1.0F).forGetter((d) -> d.desertPlants)
 	).apply(instance, VegetationDensity::new));
 
 	// not plants of the ground, or under water or in caves: left alone whatever else the name has
 	private static final String[] OTHER = { "seagrass", "sea_", "ocean", "underwater", "kelp", "coral", "cave", "azalea", "lichen", "dripleaf", "spore", "sculk", "fungi", "fungus", "crimson", "warped", "nether" };
+	// the plants of dry land, before the trees: Regions Unexplored's saguaros and Joshua trees are tree features (#54)
+	private static final String[] DESERT = { "cactus", "cacti", "saguaro", "joshua", "dead_bush", "desert_shrub" };
 	private static final String[] TREES = { "tree", "fallen", "dark_forest_vegetation", "pale_garden_vegetation", "birch_tall", "bamboo_vegetation", "mangrove_vegetation" };
 	private static final String[] GRASS = { "grass", "fern" };
-	private static final String[] PLANTS = { "flower", "patch", "bush", "shrub", "mushroom", "berr", "cactus", "cane", "vine", "lily", "lilies", "petal", "bamboo", "litter", "clover", "reed", "cattail", "pumpkin", "toadstool", "scrub" };
+	private static final String[] PLANTS = { "flower", "patch", "bush", "shrub", "mushroom", "berr", "cane", "vine", "lily", "lilies", "petal", "bamboo", "litter", "clover", "reed", "cattail", "pumpkin", "toadstool", "scrub" };
 
 	private final float grass;
 	private final float trees;
 	private final float plants;
+	private final float desertPlants;
 	// a feature has one stand-in for all biomes: the same number of features in the same order for Minecraft's sorting
 	private final Map<ResourceKey<PlacedFeature>, Holder<PlacedFeature>> scaled = new HashMap<>();
 
-	public VegetationDensity(float grass, float trees, float plants) {
+	public VegetationDensity(float grass, float trees, float plants, float desertPlants) {
 		this.grass = grass;
 		this.trees = trees;
 		this.plants = plants;
+		this.desertPlants = desertPlants;
 	}
 
 	public static boolean appliesTo(Holder<Biome> biome) {
@@ -88,7 +93,7 @@ public final class VegetationDensity {
 
 	private float density(String path) {
 		String name = path.toLowerCase(Locale.ROOT);
-		return has(name, OTHER) ? 1.0F : has(name, TREES) ? this.trees : has(name, GRASS) ? this.grass : has(name, PLANTS) ? this.plants : 1.0F;
+		return has(name, OTHER) ? 1.0F : has(name, DESERT) ? this.desertPlants : has(name, TREES) ? this.trees : has(name, GRASS) ? this.grass : has(name, PLANTS) ? this.plants : 1.0F;
 	}
 
 	private static boolean has(String name, String[] parts) {

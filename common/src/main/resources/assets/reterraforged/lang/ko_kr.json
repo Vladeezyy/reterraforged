@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "모드의 나무가 서로 얼마나 다른지: 줄기가 최대 4블록 더 높아지고, 수관 바깥쪽 잎이 일부 빠집니다. 끄기: 모든 나무가 템플릿 그대로(ReTerraForged 0.0.6과 동일). 사용자 지정 생물군계 지형지물이 필요하며, 묘목에서 자란 나무에도 적용됩니다.",
   "reterraforged.gui.slider.plantDensity": "식물 밀도",
   "reterraforged.gui.slider.plantDensity.tooltip": "꽃, 덤불, 버섯 등 식물의 양. 1: 보통 양, 0: 없음. '자체 생물 군계 지형지물'이 켜져 있어야 합니다.",
+  "reterraforged.gui.slider.desertPlantDensity": "사막 식물 밀도",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "선인장, 사와로, 조슈아 나무, 마른 덤불의 양(생물 군계 모드 포함). 나무 밀도와 식물 밀도는 이것을 바꾸지 않습니다. 1: 보통 양, 0: 없음. '자체 생물 군계 지형지물'이 켜져 있어야 합니다.",
   "reterraforged.gui.slider.mountainBiomeUsage": "산악 생물 군계 사용",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "산악 생물군계(봉우리와 경사면)가 되는 산의 비율. 나머지 산은 그 기후의 일반 생물군계가 됩니다. 1: 모든 산.",
   "reterraforged.gui.slider.noodleCaveProbability": "국수 동굴 확률",

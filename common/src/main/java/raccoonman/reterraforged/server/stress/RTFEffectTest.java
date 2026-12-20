@@ -78,6 +78,7 @@ public final class RTFEffectTest {
 		CONTEXTS.put("miscellaneous().treeDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
 		CONTEXTS.put("miscellaneous().treeVariety", (p) -> p.miscellaneous().customBiomeFeatures = true);
 		CONTEXTS.put("miscellaneous().plantDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
+		CONTEXTS.put("miscellaneous().desertPlantDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
 	}
 
 	// world tiles where the terrain is: the spawn, then from the Default preview the highest land, a river, a coast

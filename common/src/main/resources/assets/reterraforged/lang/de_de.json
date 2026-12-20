@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "Wie sehr sich die Bäume der Mod voneinander unterscheiden: ein bis zu 4 Blöcke höherer Stamm, außen an der Krone fehlen einige Blätter. Aus: jeder Baum genau nach seiner Vorlage, wie in ReTerraForged 0.0.6. Benötigt eigene Biom-Features; gilt auch für Bäume aus Setzlingen.",
   "reterraforged.gui.slider.plantDensity": "Pflanzendichte",
   "reterraforged.gui.slider.plantDensity.tooltip": "Wie viele Blumen, Büsche, Pilze und andere Pflanzen wachsen. 1: die übliche Menge, 0: keine. Braucht „Eigene Biom-Features“.",
+  "reterraforged.gui.slider.desertPlantDensity": "Wüstenpflanzendichte",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "Wie viele Kakteen, Saguaros, Josuabäume und tote Büsche wachsen, auch die von Biom-Mods. Baum- und Pflanzendichte ändern sie nicht. 1: die übliche Menge, 0: keine. Braucht „Eigene Biom-Features“.",
   "reterraforged.gui.slider.mountainBiomeUsage": "Bergbiom-Anteil",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "Der Anteil der Berge mit Bergbiomen (Gipfel und Hänge). Die übrigen Berge erhalten die gewöhnlichen Biome ihres Klimas. 1: alle Berge.",
   "reterraforged.gui.slider.noodleCaveProbability": "Nudelhöhlen-Chance",

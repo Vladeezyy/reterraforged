@@ -56,6 +56,11 @@ public final class RTFVegetationTest {
 	private RTFVegetationTest() {
 	}
 
+	private static boolean isDesertPlant(BlockState state) {
+		String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+		return path.contains("cactus") || path.contains("saguaro");
+	}
+
 	public static String run(MinecraftServer server, String biome, int chunks) {
 		String[] biomes = biome != null ? new String[] { biome } : BIOMES;
 		try {
@@ -93,7 +98,7 @@ public final class RTFVegetationTest {
 		centre = middle(level, key, centre, size);
 		int cx0 = (centre.getX() >> 4) - chunks / 2, cz0 = (centre.getZ() >> 4) - chunks / 2;
 		boolean[][] land = new boolean[size][size], water = new boolean[size][size], trunk = new boolean[size][size];
-		long short_ = 0, tall = 0, fern = 0, largeFern = 0, flowers = 0, other = 0, modTrunks = 0, floating = 0;
+		long short_ = 0, tall = 0, fern = 0, largeFern = 0, flowers = 0, other = 0, desert = 0, modTrunks = 0, floating = 0;
 		List<String> floatingAt = new ArrayList<>();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		long nanos = 0;
@@ -103,7 +108,7 @@ public final class RTFVegetationTest {
 			nanos += System.nanoTime() - t0;
 			for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
 				int wx = (cx0 + cx) * 16 + x, wz = (cz0 + cz) * 16 + z;
-				long s = 0, t = 0, f = 0, lf = 0, fl = 0, o = 0;
+				long s = 0, t = 0, f = 0, lf = 0, fl = 0, o = 0, d = 0;
 				boolean wet = false, isTrunk = false, modTrunk = false, floats = false;
 				String floatInfo = null;
 				int y = c.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
@@ -137,6 +142,8 @@ public final class RTFVegetationTest {
 					else if (state.is(Blocks.FERN)) f++;
 					else if (state.is(Blocks.LARGE_FERN)) { if (lower) lf++; }
 					else if (state.is(BlockTags.FLOWERS)) { if (lower) fl++; }
+					// cacti and saguaros (#54): every block of them, down to the ground
+					else if (isDesertPlant(state)) d++;
 					else if (state.getCollisionShape(c, pos).isEmpty()) { if (lower) o++; }
 					else break;
 				}
@@ -145,7 +152,7 @@ public final class RTFVegetationTest {
 				water[ix][iz] = wet;
 				if (!wet && level.getBiome(pos.set(wx, y + 1, wz)).is(key)) {
 					land[ix][iz] = true;
-					short_ += s; tall += t; fern += f; largeFern += lf; flowers += fl; other += o;
+					short_ += s; tall += t; fern += f; largeFern += lf; flowers += fl; other += o; desert += d;
 					if (modTrunk) modTrunks++;
 					if (floats && floating++ < 5) floatingAt.add(floatInfo);
 				}
@@ -189,9 +196,9 @@ public final class RTFVegetationTest {
 		}
 		Arrays.sort(near, 0, n);
 		double p95 = n == 0 ? 0 : Math.sqrt(near[(int) (n * 0.95)]), furthest = n == 0 ? 0 : Math.sqrt(near[n - 1]);
-		String line = String.format(Locale.ROOT, "%s at %d %d: land=%d%% trees=%.2f empty16=%.0f%% empty32=%.0f%% uneven=%.2f nearest95=%.0f nearestMax=%.0f short=%.1f tall=%.1f fern=%.1f largeFern=%.1f flowers=%.1f other=%.1f gen=%.1fms",
+		String line = String.format(Locale.ROOT, "%s at %d %d: land=%d%% trees=%.2f empty16=%.0f%% empty32=%.0f%% uneven=%.2f nearest95=%.0f nearestMax=%.0f short=%.1f tall=%.1f fern=%.1f largeFern=%.1f flowers=%.1f other=%.1f cactusBlocks=%.1f gen=%.1fms",
 			biome, centre.getX(), centre.getZ(), landColumns * 100 / (size * size), trees * perChunk, empty(land, trunk, 16) * 100, empty(land, trunk, 32) * 100, uneven(land, tree, 32), p95, furthest,
-			short_ * perChunk, tall * perChunk, fern * perChunk, largeFern * perChunk, flowers * perChunk, other * perChunk, nanos / 1.0E6 / (chunks * chunks))
+			short_ * perChunk, tall * perChunk, fern * perChunk, largeFern * perChunk, flowers * perChunk, other * perChunk, desert * perChunk, nanos / 1.0E6 / (chunks * chunks))
 			+ (modTrunks > 0 ? String.format(Locale.ROOT, " modTrunks=%d%% floating=%d", modTrunks * 100 / Math.max(1, trunkColumns(land, trunk)), floating) + (floatingAt.isEmpty() ? "" : " floatingAt=" + String.join(";", floatingAt)) : "");
 		BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
 		for (int x = 0; x < size; x++) for (int z = 0; z < size; z++) {
