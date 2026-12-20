@@ -84,12 +84,15 @@ public final class RTFGuiTest {
 		new TooltipShot("WorldSettingsPage", "continent-type", (w) -> w instanceof CycleButton<?> cycle && cycle.getValue() instanceof ContinentType),
 		new TooltipShot("WorldSettingsPage", "render-mode", (w) -> w instanceof CycleButton<?> cycle && cycle.getValue() instanceof RenderMode),
 		new TooltipShot("IslandSettingsPage", "island-density", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_ISLAND_DENSITY)),
+		// 0.0.41: greyed out without the archipelago, its tooltip says so
+		new TooltipShot("IslandSettingsPage", "mushroom-islands", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS)),
 		new TooltipShot("StructureSettingsPage", "placement-seed", (w) -> startsWith(w, RTFTranslationKeys.GUI_BUTTON_SALT)),
 		// the five tooltips whose texts were lost once (0.0.22 to 0.0.31), the longest of the screen; down their pages, in the
 		// pages' order from the top (the page is only scrolled down to a widget)
 		new TooltipShot("RiverSettingsPage", "lake-min-start-distance", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_LAKE_MIN_START_DISTANCE)),
 		new TooltipShot("RiverSettingsPage", "lake-max-start-distance", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_LAKE_MAX_START_DISTANCE)),
 		new TooltipShot("MiscellaneousPage", "plain-stone-erosion", (w) -> startsWith(w, RTFTranslationKeys.GUI_BUTTON_PLAIN_STONE_EROSION)),
+		new TooltipShot("MiscellaneousPage", "desert-plant-density", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY)),
 		new TooltipShot("MiscellaneousPage", "mountain-biome-usage", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE)),
 		new TooltipShot("MiscellaneousPage", "volcano-biome-usage", (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_VOLCANO_BIOME_USAGE))
 	);
@@ -117,6 +120,14 @@ public final class RTFGuiTest {
 		// a minute: the next step fails with what is on the screen
 		readyWait = 0;
 		return true;
+	}
+
+	// the mouse to the middle of a widget. MouseHandler counts in the window's units, not the frame's pixels: twice as
+	// many on a Retina screen, where the GUI scale put the mouse past the widget (the tooltip shots had no tooltip)
+	private static void moveMouseOn(Minecraft mc, AbstractWidget widget) {
+		double sx = (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth();
+		double sy = (double) mc.getWindow().getScreenHeight() / mc.getWindow().getGuiScaledHeight();
+		moveMouse(mc, (widget.getX() + widget.getWidth() / 2.0) * sx, (widget.getY() + widget.getHeight() / 2.0) * sy);
 	}
 
 	// the mouse to a point of the window (in pixels): the screens read its position from MouseHandler for hovering
@@ -265,8 +276,7 @@ public final class RTFGuiTest {
 							return;
 						}
 						tooltipScrolls = 0;
-						double scale = mc.getWindow().getGuiScale();
-						moveMouse(mc, (widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale);
+						moveMouseOn(mc, widget);
 						tooltipShot = "gui-tooltip-" + tooltip.name();
 						wait = 5;
 						return;
@@ -328,8 +338,7 @@ public final class RTFGuiTest {
 				if (!page.isChanged(jitter)) fail("a slider moved off Default's value is not marked");
 				if (!page.hasChanges(page.getClass())) fail("the World page with changed settings is not marked");
 				// the mouse on it for the shot: its tooltip has Default's value
-				double scale = mc.getWindow().getGuiScale();
-				moveMouse(mc, (jitter.getX() + jitter.getWidth() / 2.0) * scale, (jitter.getY() + jitter.getHeight() / 2.0) * scale);
+				moveMouseOn(mc, jitter);
 				next(10);
 			}
 			case 42 -> {
