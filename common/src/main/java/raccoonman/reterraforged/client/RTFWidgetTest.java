@@ -279,6 +279,10 @@ public final class RTFWidgetTest {
 		String preview = page.previewGeneration() == generationBefore ? "preview not redrawn" : page.previewHash() == hashBefore ? "preview redrawn, same picture" : "preview changed";
 		String shown = shown(widget);
 
+		// World Depth moves the lava level along with it (#50, 0.0.40): one setting with its follower
+		if (changed.contains("world.properties.worldDepth") && changed.remove("world.properties.lavaLevel")) {
+			where += " (lava level followed)";
+		}
 		if (changed.size() > 1) {
 			RTFGuiTest.fail(where + " changed several settings: " + changed);
 		}
