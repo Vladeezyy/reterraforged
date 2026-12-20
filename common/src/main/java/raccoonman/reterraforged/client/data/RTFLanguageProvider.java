@@ -338,6 +338,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_BASE_SCALE, "Base Scale");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_VERTICAL_SCALE, "Vertical Scale");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_HORIZONTAL_SCALE, "Horizontal Scale");
+			this.add(RTFTranslationKeys.GUI_SLIDER_TERRAIN_TYPE_SIZE, "Size");
 			this.add(RTFTranslationKeys.GUI_SLIDER_RIVER_COUNT, "River Count");
 			this.add(RTFTranslationKeys.GUI_SLIDER_VALLEY_WIDTH, "Valley Width");
 			this.add(RTFTranslationKeys.GUI_SLIDER_VALLEY_SLOPE, "Steepest Valley Side");
@@ -545,6 +546,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_BASE_SCALE), "Controls the base height of this terrain");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_VERTICAL_SCALE), "Stretches or compresses the terrain vertically");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_HORIZONTAL_SCALE), "Stretches or compresses the terrain horizontally");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TERRAIN_TYPE_SIZE), "This terrain wider and taller together, keeping its shape; times the Terrain Size above. Big sizes need a higher World Height.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ISLAND_DENSITY), "Controls how frequently archipelago islands appear.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ISLAND_SIZE), "Controls the horizontal size of individual archipelago islands.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ISLAND_HEIGHT), "Controls the overall height of archipelago islands.");

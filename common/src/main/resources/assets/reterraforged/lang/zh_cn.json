@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "控制此地形的基准高度",
   "reterraforged.gui.slider.terrain.horizontalScale": "水平缩放",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "水平拉伸或压缩地形",
+  "reterraforged.gui.slider.terrain.size": "大小",
+  "reterraforged.gui.slider.terrain.size.tooltip": "按原形状同时放大或缩小此地形的宽度和高度；与上方的地形大小相乘。较大的值需要更高的世界高度。",
   "reterraforged.gui.slider.terrain.verticalScale": "垂直缩放",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "垂直拉伸或压缩地形",
   "reterraforged.gui.slider.terrain.weight": "权重",

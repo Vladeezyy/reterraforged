@@ -197,6 +197,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_TERRAIN_BASE_SCALE = resolve("gui.slider.terrain.baseScale");
 	public static final String GUI_SLIDER_TERRAIN_VERTICAL_SCALE = resolve("gui.slider.terrain.verticalScale");
 	public static final String GUI_SLIDER_TERRAIN_HORIZONTAL_SCALE = resolve("gui.slider.terrain.horizontalScale");
+	public static final String GUI_SLIDER_TERRAIN_TYPE_SIZE = resolve("gui.slider.terrain.size");
 	public static final String GUI_SLIDER_RIVER_COUNT = resolve("gui.slider.riverCount");
 	public static final String GUI_SLIDER_VALLEY_WIDTH = resolve("gui.slider.valleyWidth");
 	public static final String GUI_SLIDER_VALLEY_SLOPE = resolve("gui.slider.valleySlope");
