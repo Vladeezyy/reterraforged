@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "How many of the plateaus get vanilla's plateau biomes (meadows, cherry groves, savanna plateaus) instead of the biomes of the land around them. 0%: as in ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.lowlandGroves": "Lowland Groves",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "How many of the regions with the climate of cherry groves have them on flat and rolling land too, as vanilla does, not only on the plateaus. Biome mods' groves of that climate come with them. Off: as in ReTerraForged 0.0.39.",
+  "reterraforged.gui.slider.mushroomIslands": "Mushroom Islands",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "The share of the archipelago whose islands are mushroom fields: mycelium, huge mushrooms and mooshrooms, with open sea around them. At 2 percent about one island in fifty. Off: no mushroom fields, as before.",
   "reterraforged.gui.button.latitude": "Latitude Climate",
   "reterraforged.gui.button.latitude.tooltip": "Makes the climate follow the Z coordinate, as on a globe: the warm and the cold regions run in bands across the world instead of patches. Snowy Tundra, the islands' climate and the cooling with height work as before. Off: the temperature noise alone.",
   "reterraforged.gui.slider.latitudeSize": "Latitude Size",

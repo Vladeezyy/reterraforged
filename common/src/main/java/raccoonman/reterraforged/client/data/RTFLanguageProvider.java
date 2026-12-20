@@ -233,6 +233,8 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES), "How many of the plateaus get vanilla's plateau biomes (meadows, cherry groves, savanna plateaus) instead of the biomes of the land around them. 0%: as in ReTerraForged 0.0.6.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES, "Lowland Groves");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES), "How many of the regions with the climate of cherry groves have them on flat and rolling land too, as vanilla does, not only on the plateaus. Biome mods' groves of that climate come with them. Off: as in ReTerraForged 0.0.39.");
+			this.add(RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS, "Mushroom Islands");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS), "The share of the archipelago whose islands are mushroom fields: mycelium, huge mushrooms and mooshrooms, with open sea around them. At 2 percent about one island in fifty. Off: no mushroom fields, as before.");
 			this.add(RTFTranslationKeys.GUI_BUTTON_LATITUDE, "Latitude Climate");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_LATITUDE), "Makes the climate follow the Z coordinate, as on a globe: the warm and the cold regions run in bands across the world instead of patches. Snowy Tundra, the islands' climate and the cooling with height work as before. Off: the temperature noise alone.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_LATITUDE_SIZE, "Latitude Size");
