@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "获得原版高原生物群系（草甸、樱花树林、热带高原）而非周围地形生物群系的高原数量。0%：与 ReTerraForged 0.0.6 相同。",
   "reterraforged.gui.slider.lowlandGroves": "低地林地",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "具有樱花树林气候的区域中，有多少不只在高原上、也像原版一样在平坦和起伏的土地上出现樱花树林。同一气候的生物群系模组林地也会一同出现。关闭：与 ReTerraForged 0.0.39 相同。",
+  "reterraforged.gui.slider.mushroomIslands": "蘑菇岛",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "群岛中岛屿成为蘑菇岛（菌丝、巨型蘑菇和哞菇）的比例，周围是开阔海域。百分之二时约五十个岛中有一个。关闭：与之前一样没有蘑菇岛。",
   "reterraforged.gui.button.latitude": "纬度气候",
   "reterraforged.gui.button.latitude.tooltip": "气候随 Z 坐标变化，就像地球仪一样：温暖和寒冷的地区成带状横贯世界，而不是成片分布。积雪苔原、岛屿气候和随高度降温照常工作。关闭：仅使用温度噪声。",
   "reterraforged.gui.slider.latitudeSize": "纬度尺寸",

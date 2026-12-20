@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "バニラの高原バイオーム（牧草地、サクラの林、サバンナの高原）になる高原の量です。それ以外の高原は周囲の土地のバイオームになります。0%：ReTerraForged 0.0.6と同じ。",
   "reterraforged.gui.slider.lowlandGroves": "低地の林",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "桜の林の気候を持つ地域のうち、台地だけでなくバニラのように平地やなだらかな土地にも林ができる割合。同じ気候のバイオームMODの林も一緒に現れます。オフ：ReTerraForged 0.0.39と同じ。",
+  "reterraforged.gui.slider.mushroomIslands": "キノコ島",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "島がキノコ島（菌糸、巨大キノコ、ムーシュルーム）になる群島の割合。周りは外洋になります。2パーセントで約50島に1島。オフ：これまで通りキノコ島はありません。",
   "reterraforged.gui.button.latitude": "緯度による気候",
   "reterraforged.gui.button.latitude.tooltip": "気候がZ座標に従います（地球儀のように）。暖かい地域と寒い地域が斑点ではなく世界を横切る帯になります。雪のツンドラ、島の気候、高度による冷却は従来どおりです。オフ：温度ノイズのみ。",
   "reterraforged.gui.slider.latitudeSize": "緯度の大きさ",

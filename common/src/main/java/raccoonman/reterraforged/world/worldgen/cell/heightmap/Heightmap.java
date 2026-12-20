@@ -335,6 +335,6 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 	}
 
 	private static boolean isIslandTerrain(Cell cell) {
-	    return cell.terrain == TerrainType.ISLAND || cell.terrain == TerrainType.ISLAND_BEACH || cell.terrain == TerrainType.ISLAND_MOUNTAINS;
+	    return cell.terrain == TerrainType.ISLAND || cell.terrain == TerrainType.ISLAND_BEACH || cell.terrain == TerrainType.ISLAND_MOUNTAINS || cell.terrain == TerrainType.MUSHROOM_FIELDS;
 	}
 }

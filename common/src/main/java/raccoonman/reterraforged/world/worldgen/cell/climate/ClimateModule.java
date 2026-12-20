@@ -201,7 +201,7 @@ public class ClimateModule {
 		// as in ReTerraForged 0.0.6: a mountain keeps the climate of its biome cell (no single biome type from the
 		// region's center, which made snowy peaks next to deserts)
 
-		if (cell.terrain == TerrainType.ISLAND || cell.terrain == TerrainType.ISLAND_BEACH || cell.terrain == TerrainType.ISLAND_MOUNTAINS) {
+		if (cell.terrain == TerrainType.ISLAND || cell.terrain == TerrainType.ISLAND_BEACH || cell.terrain == TerrainType.ISLAND_MOUNTAINS || cell.terrain == TerrainType.MUSHROOM_FIELDS) {
 			float islTemp = region.temperature;
 			float islMoist = region.moisture;
 			cell.biome = BiomeType.get(islTemp, islMoist);
@@ -279,7 +279,8 @@ public class ClimateModule {
 
 	private void modifyTerrain(Cell cell, float continentEdge) {
 		if (cell.terrain.isOverground() && !cell.terrain.overridesCoast() && continentEdge <= this.controlPoints.coastMarker()
-			&& cell.terrain != TerrainType.ISLAND && cell.terrain != TerrainType.ISLAND_BEACH && cell.terrain != TerrainType.ISLAND_MOUNTAINS) {
+			&& cell.terrain != TerrainType.ISLAND && cell.terrain != TerrainType.ISLAND_BEACH && cell.terrain != TerrainType.ISLAND_MOUNTAINS
+			&& cell.terrain != TerrainType.MUSHROOM_FIELDS) {
 			cell.terrain = TerrainType.COAST;
 		}
 	}

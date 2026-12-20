@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "Cuántas mesetas reciben los biomas de meseta de vanilla (prados, arboledas de cerezos, mesetas de sabana) en lugar de los biomas del terreno de alrededor. 0 %: como en ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.lowlandGroves": "Arboledas en llanuras",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "Cuántas regiones con el clima de las arboledas de cerezos las tienen también en terreno llano y ondulado, como en vanilla, no solo en las mesetas. Las arboledas de mods de biomas con ese clima aparecen con ellas. Desactivado: como en ReTerraForged 0.0.39.",
+  "reterraforged.gui.slider.mushroomIslands": "Islas de champiñones",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "La parte del archipiélago cuyas islas son campos de champiñones: micelio, champiñones gigantes y champiñacas, rodeadas de mar abierto. Con un 2 por ciento, alrededor de una isla de cada cincuenta. Desactivado: sin campos de champiñones, como antes.",
   "reterraforged.gui.button.latitude": "Clima por latitud",
   "reterraforged.gui.button.latitude.tooltip": "El clima sigue la coordenada Z, como en un globo: las regiones cálidas y frías forman franjas a lo largo del mundo en lugar de manchas. La tundra nevada, el clima de las islas y el enfriamiento con la altura funcionan como antes. Desactivado: solo el ruido de temperatura.",
   "reterraforged.gui.slider.latitudeSize": "Tamaño de latitud",

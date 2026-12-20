@@ -5,6 +5,7 @@ import java.util.List;
 import com.google.common.collect.ImmutableList;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ContinentType;
+import raccoonman.reterraforged.data.worldgen.preset.settings.IslandSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.LatitudeMode;
 import raccoonman.reterraforged.data.worldgen.preset.settings.MiscellaneousSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.RiverSettings;
@@ -94,6 +95,7 @@ final class PresetStressTable {
 		Setting.ofFloat("island().coastNoise.lacunarity", 1.0F, 4.0F, (p, v) -> p.island().coastNoise.lacunarity = v),
 		Setting.ofFloat("island().continentDistance", 0.0F, 1.0F, (p, v) -> p.island().continentDistance = v),
 		Setting.ofBoolean("island().continentMountains", (p, v) -> p.island().continentMountains = v),
+		Setting.ofFloat("island().mushroomIslands", 0.0F, IslandSettings.MAX_MUSHROOM_ISLANDS, (p, v) -> p.island().mushroomIslands = v),
 		Setting.ofBoolean("miscellaneous().smoothLayerDecorator", (p, v) -> p.miscellaneous().smoothLayerDecorator = v),
 		Setting.ofInt("miscellaneous().strataRegionSize", 50, 1000, (p, v) -> p.miscellaneous().strataRegionSize = v),
 		Setting.ofBoolean("miscellaneous().strataDecorator", (p, v) -> p.miscellaneous().strataDecorator = v),
