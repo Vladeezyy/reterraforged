@@ -116,6 +116,15 @@ public class Lake {
         builder.record(this.center.x() + extent, this.center.y() + extent);
     }
     
+    // #55: joined rivers keep clear of the lakes
+    public Vec2f center() {
+        return this.center;
+    }
+
+    public float radius() {
+        return this.lakeRadius;
+    }
+
     public boolean overlaps(float x, float z, float radius2) {
         float dist2 = this.getDistance2(x, z);
         return dist2 < this.lakeDistance2 + radius2;
