@@ -24,6 +24,10 @@ public class ArchipelagoPopulator implements CellPopulator {
 	private static final float CONTINENT_FADE = 0.05F;
 	// the weight of the ridges in the islands' relief; the continents' mountains stand out as they do on the continents
 	private static final float RIDGE_WEIGHT = 0.5F, CONTINENT_RIDGE_WEIGHT = 1.0F;
+	// Mushroom Islands, in island sizes: the archipelago is cut into cells this wide, a share of them (IslandSettings.mushroomIslands)
+	// has mushroom fields on its islands. Where such a cell meets another, open sea this wide with the islands ending over the
+	// fade, so no island is half mushroom fields; the cells' borders wander by the warp
+	private static final float MUSHROOM_CELL = 6.0F, MUSHROOM_GAP = 0.25F, MUSHROOM_FADE = 0.5F, MUSHROOM_WARP = 1.5F;
 	
 	private final IslandSettings settings;
 	private final Levels levels;
@@ -45,6 +49,11 @@ public class ArchipelagoPopulator implements CellPopulator {
 	private final Noise islandWeirdness;
 	private final Noise beachErosion;
 	private final Noise beachWeirdness;
+	private final float mushroomShare;
+	private final float mushroomCell;
+	private final int mushroomSeed;
+	private final Noise mushroomWarpX;
+	private final Noise mushroomWarpZ;
 	
 	public ArchipelagoPopulator(IslandSettings settings, Levels levels, ControlPoints controlPoints, int worldSeed, boolean fixes, Noise continentMountains) {
 		this.settings = settings;
@@ -100,6 +109,13 @@ public class ArchipelagoPopulator implements CellPopulator {
 		this.islandWeirdness = Weirdness.MID_SLICE_NORMAL_DESCENDING.source();
 		this.beachErosion = Erosion.LEVEL_4.source();
 		this.beachWeirdness = Weirdness.MID_SLICE_NORMAL_DESCENDING.source();
+		
+		this.mushroomShare = NoiseUtil.clamp(settings.mushroomIslands, 0.0F, 1.0F);
+		this.mushroomCell = Math.max(1, size) * MUSHROOM_CELL;
+		this.mushroomSeed = seed + 7019;
+		int warpScale = Math.max(1, Math.round(this.mushroomCell * 0.5F));
+		this.mushroomWarpX = Noises.perlin(seed + 7020, warpScale, 2);
+		this.mushroomWarpZ = Noises.perlin(seed + 7021, warpScale, 2);
 	}
 
 	@Override
@@ -117,6 +133,19 @@ public class ArchipelagoPopulator implements CellPopulator {
 		}
 		if (islandAlpha <= 0.001F) {
 			return;
+		}
+		boolean mushroom = false;
+		if (this.mushroomShare > 0.0F) {
+			float warp = Math.max(1, Math.round(this.settings.islandSize)) * MUSHROOM_WARP;
+			float wx = x + (this.mushroomWarpX.compute(x, z, 0) - 0.5F) * warp;
+			float wz = z + (this.mushroomWarpZ.compute(x, z, 0) - 0.5F) * warp;
+			float border = this.mushroomBorder(wx, wz);
+			mushroom = border > 0.0F;
+			float size = Math.max(1, Math.round(this.settings.islandSize));
+			islandAlpha *= smoothStep(size * MUSHROOM_GAP, size * (MUSHROOM_GAP + MUSHROOM_FADE), Math.abs(border));
+			if (islandAlpha <= 0.001F) {
+				return;
+			}
 		}
 		
 		float beachWidth = NoiseUtil.clamp(Math.max(0.05F, this.settings.beachWidth), 0.05F, 0.45F);
@@ -147,8 +176,9 @@ public class ArchipelagoPopulator implements CellPopulator {
 		float inlandPoint = Math.max(this.controlPoints.islandInland, coastPoint + MIN_RISE);
 		float riseAlpha = smoothStep(coastPoint, inlandPoint, islandAlpha);
 		
-		float mountainGate = chanceMask(this.mountainSelector, this.settings.mountainChance, x, z);
-		float volcanoGate = chanceMask(this.volcanoSelector, this.settings.volcanoChance, x, z);
+		// mushroom fields: only the rolling hills, as vanilla's mushroom islands
+		float mountainGate = mushroom ? 0.0F : chanceMask(this.mountainSelector, this.settings.mountainChance, x, z);
+		float volcanoGate = mushroom ? 0.0F : chanceMask(this.volcanoSelector, this.settings.volcanoChance, x, z);
 		float hills = this.hillHeight.compute(x, z, 0);
 		// rolling hills inland on every island, a little more where there are mountains
 		float hillValue = hills * (0.35F + mountainGate * 0.55F);
@@ -167,6 +197,9 @@ public class ArchipelagoPopulator implements CellPopulator {
 		
 		if (islandAlpha < shelfEnd) {
 			cell.terrain = TerrainType.SHALLOW_OCEAN;
+		} else if (mushroom) {
+			// mycelium down to the water, no beach, as vanilla's
+			cell.terrain = TerrainType.MUSHROOM_FIELDS;
 		} else if (islandAlpha < beachEnd || coastAlpha + (hills - 0.5F) * COAST_BEACH_BORDER < COAST_BEACH) {
 			cell.terrain = TerrainType.ISLAND_BEACH;
 		} else if (riseAlpha > 0.35F && mountainValue > 0.35F && (mountainGate > 0.1F || volcanoGate > 0.2F)) {
@@ -200,6 +233,62 @@ public class ArchipelagoPopulator implements CellPopulator {
 		}
 		float alpha = smoothStep(coastPoint, inlandPoint, islandAlpha);
 		return NoiseUtil.lerp(this.controlPoints.beach, this.controlPoints.inland, alpha);
+	}
+	
+	// the distance in blocks from (x, z) to the nearest border between a mushroom cell and another: positive in a mushroom cell,
+	// negative in another, Float.MAX_VALUE (with its sign) when no cell of the other kind is near
+	private float mushroomBorder(float x, float z) {
+		float fx = x / this.mushroomCell;
+		float fz = z / this.mushroomCell;
+		int cx = NoiseUtil.floor(fx);
+		int cz = NoiseUtil.floor(fz);
+		float nearest = Float.MAX_VALUE;
+		float nx = 0.0F, nz = 0.0F;
+		boolean nearestMushroom = false;
+		for (int dz = -1; dz <= 1; dz++) {
+			for (int dx = -1; dx <= 1; dx++) {
+				int ix = cx + dx, iz = cz + dz;
+				float px = ix + 0.1F + 0.8F * cellHash(this.mushroomSeed, ix, iz, 0) - fx;
+				float pz = iz + 0.1F + 0.8F * cellHash(this.mushroomSeed, ix, iz, 1) - fz;
+				float d = px * px + pz * pz;
+				if (d < nearest) {
+					nearest = d;
+					nx = px;
+					nz = pz;
+					nearestMushroom = cellHash(this.mushroomSeed, ix, iz, 2) < this.mushroomShare;
+				}
+			}
+		}
+		float border = Float.MAX_VALUE;
+		for (int dz = -1; dz <= 1; dz++) {
+			for (int dx = -1; dx <= 1; dx++) {
+				int ix = cx + dx, iz = cz + dz;
+				if ((cellHash(this.mushroomSeed, ix, iz, 2) < this.mushroomShare) == nearestMushroom) {
+					continue;
+				}
+				float px = ix + 0.1F + 0.8F * cellHash(this.mushroomSeed, ix, iz, 0) - fx;
+				float pz = iz + 0.1F + 0.8F * cellHash(this.mushroomSeed, ix, iz, 1) - fz;
+				float ax = px - nx, az = pz - nz;
+				float length = NoiseUtil.sqrt(ax * ax + az * az);
+				if (length > 0.0F) {
+					// to the line halfway between the two cells' points
+					border = Math.min(border, ((px * px + pz * pz) - nearest) / (2.0F * length));
+				}
+			}
+		}
+		float blocks = border == Float.MAX_VALUE ? Float.MAX_VALUE : border * this.mushroomCell;
+		return nearestMushroom ? blocks : -blocks;
+	}
+	
+	// a value in [0, 1) of a cell and an index, the same for the same seed
+	private static float cellHash(int seed, int x, int z, int index) {
+		int h = seed ^ x * 0x27d4eb2d ^ z * 0x165667b1 ^ index * 0x1b873593;
+		h ^= h >>> 15;
+		h *= 0x85ebca6b;
+		h ^= h >>> 13;
+		h *= 0xc2b2ae35;
+		h ^= h >>> 16;
+		return (h >>> 8) / (float) (1 << 24);
 	}
 	
 	private static float chanceMask(Noise selector, float chance, float x, float z) {

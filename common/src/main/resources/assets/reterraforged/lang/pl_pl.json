@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "Ile płaskowyżów dostaje biomy płaskowyżów z wersji podstawowej (łąki, wiśniowe gaje, płaskowyże sawanny) zamiast biomów okolicznego terenu. 0%: jak w ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.lowlandGroves": "Gaje na nizinach",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "Ile regionów z klimatem wiśniowych gajów ma je także na płaskim i pagórkowatym terenie, jak w wersji vanilla, a nie tylko na płaskowyżach. Gaje modów biomów o tym klimacie pojawiają się razem z nimi. Wył.: jak w ReTerraForged 0.0.39.",
+  "reterraforged.gui.slider.mushroomIslands": "Grzybowe wyspy",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "Część archipelagu, której wyspy są grzybowymi polami: grzybnia, ogromne grzyby i muuchomory, wokół otwarte morze. Przy 2 procentach mniej więcej jedna wyspa na pięćdziesiąt. Wył.: bez grzybowych pól, jak dotąd.",
   "reterraforged.gui.button.latitude": "Klimat według szerokości",
   "reterraforged.gui.button.latitude.tooltip": "Klimat zależy od współrzędnej Z, jak na globusie: ciepłe i zimne regiony biegną pasami przez cały świat zamiast plam. Śnieżna tundra, klimat wysp i ochładzanie z wysokością działają jak dotąd. Wył.: tylko szum temperatury.",
   "reterraforged.gui.slider.latitudeSize": "Rozmiar szerokości",
