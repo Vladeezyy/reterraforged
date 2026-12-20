@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "How much the mod's trees differ from one another: a trunk up to 4 blocks taller, some leaves missing on the outside of the crown. Off: every tree is its template, as in ReTerraForged 0.0.6. Needs Custom Biome Features; also for trees grown from saplings.",
   "reterraforged.gui.slider.plantDensity": "Plant Density",
   "reterraforged.gui.slider.plantDensity.tooltip": "How many flowers, bushes, mushrooms and other plants grow. 1: the usual amount, 0: none. Needs Custom Biome Features.",
+  "reterraforged.gui.slider.desertPlantDensity": "Desert Plant Density",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "How many cacti, saguaros, Joshua trees and dead bushes grow, of biome mods too. Tree and Plant Density leave them as they are. 1: the usual amount, 0: none. Needs Custom Biome Features.",
   "reterraforged.gui.slider.mountainBiomeUsage": "Mountain Biome Usage",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "The share of the mountains with mountain biomes (peaks and slopes). The rest of the mountains get the ordinary biomes of their climate. 1: all mountains.",
   "reterraforged.gui.slider.noodleCaveProbability": "Noodle Cave Chance",

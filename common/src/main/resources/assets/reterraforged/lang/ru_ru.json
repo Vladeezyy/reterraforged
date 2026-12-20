@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "Насколько деревья мода отличаются друг от друга: ствол выше до 4 блоков, часть листьев снаружи кроны отсутствует. Выкл.: каждое дерево точно по шаблону, как в ReTerraForged 0.0.6. Нужны «Свои элементы биомов»; действует и на деревья из саженцев.",
   "reterraforged.gui.slider.plantDensity": "Плотность растений",
   "reterraforged.gui.slider.plantDensity.tooltip": "Сколько растёт цветов, кустов, грибов и других растений. 1: обычное количество, 0: нет совсем. Нужны «Свои элементы биомов».",
+  "reterraforged.gui.slider.desertPlantDensity": "Плотность пустынных растений",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "Сколько растёт кактусов, сагуаро, деревьев Джошуа и сухих кустов, в том числе из биомных модов. Плотность деревьев и растений их не меняет. 1: обычное количество, 0: нет совсем. Нужны «Свои элементы биомов».",
   "reterraforged.gui.slider.mountainBiomeUsage": "Горные биомы",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "Доля гор с горными биомами (пики и склоны). Остальные горы получают обычные биомы своего климата. 1: все горы.",
   "reterraforged.gui.slider.noodleCaveProbability": "Шанс лапшевых пещер",
