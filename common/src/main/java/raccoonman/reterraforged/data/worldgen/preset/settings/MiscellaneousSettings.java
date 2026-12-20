@@ -40,18 +40,22 @@ public class MiscellaneousSettings {
 		Codec.FLOAT.optionalFieldOf("treeDensity", 1.0F).forGetter((s) -> s.treeDensity),
 		Codec.FLOAT.optionalFieldOf("plantDensity", 1.0F).forGetter((s) -> s.plantDensity),
 		// added in 0.0.40: presets saved before have the templates as they are
-		Codec.FLOAT.optionalFieldOf("treeVariety", 0.0F).forGetter((s) -> s.treeVariety)
-	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety) -> {
+		Codec.FLOAT.optionalFieldOf("treeVariety", 0.0F).forGetter((s) -> s.treeVariety),
+		// added in 0.0.41 (#54): before, cacti went with the plants and saguaros and Joshua trees with the trees
+		Codec.FLOAT.optionalFieldOf("desertPlantDensity", 1.0F).forGetter((s) -> s.desertPlantDensity)
+	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety, desertPlantDensity) -> {
 		settings.grassDensity = grassDensity;
 		settings.treeDensity = treeDensity;
 		settings.plantDensity = plantDensity;
 		settings.treeVariety = treeVariety;
+		settings.desertPlantDensity = desertPlantDensity;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
 	public static final float MAX_GRASS_DENSITY = 3.0F;
 	public static final float MAX_TREE_DENSITY = 2.0F;
 	public static final float MAX_PLANT_DENSITY = 3.0F;
+	public static final float MAX_DESERT_PLANT_DENSITY = 3.0F;
 	
 	public boolean smoothLayerDecorator;
 	public int strataRegionSize;
@@ -66,6 +70,8 @@ public class MiscellaneousSettings {
 	public float grassDensity = 1.0F;
 	public float treeDensity = 1.0F;
 	public float plantDensity = 1.0F;
+	// cacti, saguaros, Joshua trees and dead bushes, apart from the trees and plants (#54)
+	public float desertPlantDensity = 1.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -134,6 +140,7 @@ public class MiscellaneousSettings {
 		copy.grassDensity = this.grassDensity;
 		copy.treeDensity = this.treeDensity;
 		copy.plantDensity = this.plantDensity;
+		copy.desertPlantDensity = this.desertPlantDensity;
 		copy.treeVariety = this.treeVariety;
 		return copy;
 	}

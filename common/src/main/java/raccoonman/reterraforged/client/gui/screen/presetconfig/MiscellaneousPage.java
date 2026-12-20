@@ -34,6 +34,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider treeDensity;
 	private Slider treeVariety;
 	private Slider plantDensity;
+	private Slider desertPlantDensity;
 	private CycleButton<Boolean> vanillaSprings;
 	private CycleButton<Boolean> vanillaLavaLakes;
 	private CycleButton<Boolean> vanillaLavaSprings;
@@ -139,6 +140,10 @@ public class MiscellaneousPage extends PresetEditorPage {
 			miscellaneous.plantDensity = (float) slider.scaleValue(value);
 			return value;
 		});
+		this.desertPlantDensity = PresetWidgets.createFloatSlider(miscellaneous.desertPlantDensity, 0.0F, MiscellaneousSettings.MAX_DESERT_PLANT_DENSITY, RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY, (slider, value) -> {
+			miscellaneous.desertPlantDensity = (float) slider.scaleValue(value);
+			return value;
+		});
 		this.vanillaSprings = PresetWidgets.createToggle(miscellaneous.vanillaSprings, RTFTranslationKeys.GUI_BUTTON_VANILLA_SPRINGS, (button, value) -> {
 			miscellaneous.vanillaSprings = value;
 		});
@@ -179,6 +184,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.treeDensity);
 		this.left.addWidget(this.treeVariety);
 		this.left.addWidget(this.plantDensity);
+		this.left.addWidget(this.desertPlantDensity);
 		this.left.addWidget(this.vanillaSprings);
 		this.left.addWidget(this.vanillaLavaLakes);
 		this.left.addWidget(this.vanillaLavaSprings);
