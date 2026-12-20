@@ -73,22 +73,33 @@ public final class RTFWorldChecks {
 	 * The nearest dry place where the biome is on the surface: a grid of the generator's ground heights around the centre,
 	 * nearest ring first (findClosestBiome3d at a fixed height finds biomes inside mountains or in the air).
 	 */
+	private static final long SEARCH_SECONDS = 90;
+
 	public static com.mojang.datafixers.util.Pair<BlockPos, Holder<Biome>> surfaceBiome(ServerLevel level, net.minecraft.resources.ResourceKey<Biome> key, int radius) {
 		var gen = level.getChunkSource().getGenerator();
 		var rs = level.getChunkSource().randomState();
+		// at most SEARCH_SECONDS: in a world without the biome and with slow ground heights (the "max" stress preset) the
+		// search ran for over half an hour on the server thread
+		long deadline = System.nanoTime() + SEARCH_SECONDS * 1_000_000_000L;
 		for (int r = 0; r <= radius; r += 64) {
+			if (System.nanoTime() > deadline) {
+				RTFCommon.LOGGER.info("[RTF] surface search for {} stopped after {} s at {} blocks", key, SEARCH_SECONDS, r);
+				return null;
+			}
 			for (int x = -r; x <= r; x += 64) for (int z = -r; z <= r; z += 64) {
 				if (Math.max(Math.abs(x), Math.abs(z)) != r) continue;
 				// inside the biome, not at its edge (a forest's trees thin out towards the plains): the point and at least
 				// 6 of the 9 points around it at 24 blocks dry land of that biome
 				Holder<Biome> biome = null;
 				int h = 0, inside = 0;
-				for (int i = 0; i < 9; i++) {
+				// the centre first: most points are not in the biome, and the 8 around it are only needed when it is
+				for (int k = 0; k < 9; k++) {
+					int i = k == 0 ? 4 : k <= 4 ? k - 1 : k;
 					int px = x + (i % 3 - 1) * 24, pz = z + (i / 3 - 1) * 24;
 					int ph = gen.getBaseHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 					// dry land only: a lake or a river keeps the biome of its banks (a "forest" under water has no trees)
 					Holder<Biome> b = level.getUncachedNoiseBiome(px >> 2, ph >> 2, pz >> 2);
-					boolean in = gen.getBaseHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) == ph && b.is(key);
+					boolean in = b.is(key) && gen.getBaseHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) == ph;
 					if (i == 4) {
 						if (!in) break;
 						biome = b;
