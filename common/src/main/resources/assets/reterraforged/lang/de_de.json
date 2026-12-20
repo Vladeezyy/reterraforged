@@ -425,6 +425,8 @@
   "reterraforged.gui.slider.terrain.baseScale.tooltip": "Grundhöhe dieses Geländes",
   "reterraforged.gui.slider.terrain.horizontalScale": "Horizontaler Maßstab",
   "reterraforged.gui.slider.terrain.horizontalScale.tooltip": "Streckt oder staucht das Gelände horizontal",
+  "reterraforged.gui.slider.terrain.size": "Größe",
+  "reterraforged.gui.slider.terrain.size.tooltip": "Dieses Gelände breiter und höher zugleich, mit gleicher Form; mal der Geländegröße oben. Große Werte brauchen eine größere Welthöhe.",
   "reterraforged.gui.slider.terrain.verticalScale": "Vertikaler Maßstab",
   "reterraforged.gui.slider.terrain.verticalScale.tooltip": "Streckt oder staucht das Gelände vertikal",
   "reterraforged.gui.slider.terrain.weight": "Gewicht",
