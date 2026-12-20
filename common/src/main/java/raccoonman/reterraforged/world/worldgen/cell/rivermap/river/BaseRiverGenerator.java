@@ -1,5 +1,6 @@
 package raccoonman.reterraforged.world.worldgen.cell.rivermap.river;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -16,6 +17,7 @@ import raccoonman.reterraforged.world.worldgen.cell.rivermap.lake.LakeConfig;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.wetland.Wetland;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.wetland.WetlandConfig;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
+import raccoonman.reterraforged.world.worldgen.noise.module.Line;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil.Vec2f;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 import raccoonman.reterraforged.world.worldgen.util.Variance;
@@ -34,6 +36,12 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
     protected final boolean branchSizeFromMain;
     // the percent of valleys that are gorges (RiverSettings.gorgeChance)
     protected final int gorgeChance;
+    // #55: times as many branch rivers; how much the main river systems differ in width; the share of the lakes away
+    // from the rivers; pairs of main rivers joined across the continent (SimpleRiverGenerator)
+    protected final float branchAmount;
+    protected final float sizeVariance;
+    protected final float separateLakeChance;
+    protected final int connectedRivers;
     protected final T continent;
     protected final Levels levels;
     
@@ -54,6 +62,10 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         this.lake = LakeConfig.of(context.preset.rivers().lakes, context.levels);
         this.lake.valleyWidth = rivers.valleyWidth;
         this.lake.valleySlope = valleySlope;
+        this.branchAmount = Math.max(0.0F, rivers.branchAmount);
+        this.sizeVariance = NoiseUtil.clamp(rivers.sizeVariance, 0.0F, 1.0F);
+        this.separateLakeChance = NoiseUtil.clamp(rivers.lakes.separateChance, 0.0F, 1.0F);
+        this.connectedRivers = Math.max(0, Math.min(RiverSettings.MAX_CONNECTED_RIVERS, rivers.connectedRivers));
     }
     
     @Override
@@ -65,6 +77,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         for (Network.Builder root : rivers) {
             this.generateForks(root, River.MAIN_SPACING, this.fork, random, warp, rivers, 0);
         }
+        this.placeSeparateLakes(rivers);
         for (Network.Builder river : rivers) {
             this.generateWetlands(river, random);
         }
@@ -85,7 +98,9 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
             return;
         }
         int direction = random.nextBoolean() ? 1 : -1;
-        for (float offset = 0.25F; offset < 0.9f; offset += spacing.next(random)) {
+        // #55: closer together for more branches (1: as before, 0: none)
+        float amount = this.branchAmount;
+        for (float offset = 0.25F; amount > 0.0F && offset < 0.9f; offset += spacing.next(random) / amount) {
             for (boolean attempt = true; attempt; attempt = false) {
                 direction = -direction;
                 float parentAngle = parent.carver.river.getAngle();
@@ -100,7 +115,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
                     float x2 = x1 - dx * length;
                     float z2 = z1 - dz * length;
                     if (this.continent.getEdgeValue(x2, z2) >= this.minEdgeValue) {
-                        RiverConfig forkConfig = depth == 0 && !this.branchSizeFromMain ? config : parent.carver.createForkConfig(offset, this.levels);
+                        RiverConfig forkConfig = depth == 0 && !this.branchSizeFromMain ? config.scaled(parent.sizeScale) : parent.carver.createForkConfig(offset, this.levels);
                         River river = new River(x2, z2, x1, z1);
                         if (!this.riverOverlaps(river, parent, rivers)) {
                             float valleyWidth = 275.0f * River.FORK_VALLEY.next(random);
@@ -111,6 +126,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
                             RiverWarp forkWarp = parent.carver.warp.createChild(0.15f, 0.75f, 0.65f, random);
                             RiverCarver fork = new RiverCarver(river, forkWarp, forkConfig, settings, this.levels);
                             Network.Builder builder = Network.builder(fork);
+                            builder.sizeScale = parent.sizeScale;
                             parent.children.add(builder);
                             this.generateForks(builder, River.FORK_SPACING, config, random, warp, rivers, depth + 1);
                         }
@@ -153,8 +169,110 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
             if (this.lakeOverlapsOther(cx, cz, lakeSize, branch.lakes)) {
                 return;
             }
+            // #55: a share of the lakes goes away from the river, once all rivers are known (placeSeparateLakes); a
+            // hash and not the random numbers, so the rest of the map stays as it was
+            if (this.separateLakeChance > 0.0F && hash(Float.floatToIntBits(cx) ^ this.seed, Float.floatToIntBits(cz)) < this.separateLakeChance) {
+                branch.separateLakes.add(new Network.PendingLake(cx, cz, lakeSize));
+                return;
+            }
             branch.lakes.add(new Lake(new Vec2f(cx, cz), lakeSize, 1.0f, this.lake));
         }
+    }
+    
+    // #55: the lakes picked to be away from the rivers go beside their river, as far from it as the lake and the banks
+    // are wide and a gap more, on a side picked by a hash; where neither side is clear of the other rivers and lakes, or
+    // is in the sea, the lake stays on the river
+    public void placeSeparateLakes(List<Network.Builder> roots) {
+        if (this.separateLakeChance <= 0.0F) {
+            return;
+        }
+        List<Network.Builder> all = new ArrayList<>();
+        for (Network.Builder root : roots) {
+            collect(root, all);
+        }
+        for (Network.Builder builder : all) {
+            for (Network.PendingLake pending : builder.separateLakes) {
+                Lake lake = this.separateLake(builder, pending, all);
+                if (lake == null && !this.lakeOverlapsOther(pending.x(), pending.z(), pending.size(), builder.lakes)) {
+                    lake = new Lake(new Vec2f(pending.x(), pending.z()), pending.size(), 1.0F, this.lake);
+                }
+                if (lake != null) {
+                    builder.lakes.add(lake);
+                }
+            }
+            builder.separateLakes.clear();
+        }
+    }
+    
+    // the gap between a separate lake's shore and the banks: of its own river, which the lake follows when it meanders
+    // (Network.carveLakes), and of the other rivers, which meander up to 220 blocks away from their lines (RiverWarp)
+    private static final float SEPARATE_LAKE_GAP = 96.0F;
+    private static final float OTHER_RIVER_GAP = 240.0F;
+    private static final float[] SEPARATE_LAKE_ATTEMPTS = { 1.0F, 1.5F, 2.0F, 3.0F };
+    
+    private Lake separateLake(Network.Builder builder, Network.PendingLake pending, List<Network.Builder> all) {
+        River river = builder.carver.river;
+        float distance = pending.size() + builder.carver.bankRadius() + SEPARATE_LAKE_GAP;
+        float side = hash(Float.floatToIntBits(pending.x()), Float.floatToIntBits(pending.z()) ^ this.seed) < 0.5F ? 1.0F : -1.0F;
+        // both sides, then farther out where the near ground is taken
+        for (int attempt = 0; attempt < SEPARATE_LAKE_ATTEMPTS.length * 2; attempt++, side = -side) {
+            float reach = distance * SEPARATE_LAKE_ATTEMPTS[attempt / 2];
+            float x = pending.x() + river.normX * side * reach;
+            float z = pending.z() + river.normZ * side * reach;
+            if (this.continent.getEdgeValue(x, z) < this.minEdgeValue || this.nearRiver(x, z, pending.size(), builder, all)) {
+                continue;
+            }
+            return new Lake(new Vec2f(x, z), pending.size(), 1.0F, this.lake);
+        }
+        return null;
+    }
+    
+    private boolean nearRiver(float x, float z, float size, Network.Builder own, List<Network.Builder> all) {
+        for (Network.Builder other : all) {
+            float gap = size + other.carver.bankRadius() + (other == own ? SEPARATE_LAKE_GAP : OTHER_RIVER_GAP);
+            if (distanceToRiver2(x, z, other.carver.river) < gap * gap * 0.999F) {
+                return true;
+            }
+            // the lakes the river has already, with the gap between the shores
+            float lakeGap = size + SEPARATE_LAKE_GAP;
+            if (this.lakeOverlapsOther(x, z, lakeGap, other.lakes)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    // the squared distance from a point to the river's straight line between its ends
+    public static float distanceToRiver2(float x, float z, River river) {
+        float t = NoiseUtil.clamp(Line.distanceOnLine(x, z, river.x1, river.z1, river.x2, river.z2), 0.0F, 1.0F);
+        return Line.distSq(x, z, river.x1 + river.dx * t, river.z1 + river.dz * t);
+    }
+    
+    private static void collect(Network.Builder builder, List<Network.Builder> all) {
+        all.add(builder);
+        for (Network.Builder child : builder.children) {
+            collect(child, all);
+        }
+    }
+    
+    // #55 (river size variance): how much wider a main river system is, from 2^-variance to 2^variance, by a hash of
+    // where it starts (the same river on every run, without taking a random number from the rest of the map)
+    public float sizeScale(float x, float z) {
+        if (this.sizeVariance <= 0.0F) {
+            return 1.0F;
+        }
+        float r = hash(Float.floatToIntBits(x) ^ (this.seed * 31), Float.floatToIntBits(z));
+        return (float) Math.pow(2.0, this.sizeVariance * (2.0F * r - 1.0F));
+    }
+    
+    // a number in [0, 1) from two ints (SplitMix64)
+    public static float hash(int a, int b) {
+        long h = ((long) a << 32) ^ (b & 0xFFFFFFFFL);
+        h += 0x9E3779B97F4A7C15L;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        h ^= h >>> 31;
+        return (h >>> 40) * 0x1.0p-24F;
     }
     
     public boolean riverOverlaps(River river, Network.Builder parent, List<Network.Builder> rivers) {

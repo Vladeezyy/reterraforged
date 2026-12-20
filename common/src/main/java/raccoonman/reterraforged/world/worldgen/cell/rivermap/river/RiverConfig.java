@@ -59,6 +59,20 @@ public class RiverConfig {
         return fork;
     }
     
+    // #55 (river size variance): the same river with its bed and banks scale times as wide; 1: this config itself
+    public RiverConfig scaled(float scale) {
+        if (scale == 1.0F) {
+            return this;
+        }
+        int bedWidth = Math.max(1, Math.round(this.bedWidth * scale));
+        int bankWidth = Math.max(bedWidth + 1, Math.round(this.bankWidth * scale));
+        RiverConfig scaled = new RiverConfig(this.main, this.order, bedWidth, bankWidth, this.bedHeight, this.minBankHeight, this.maxBankHeight, this.length, this.length2, this.fade);
+        scaled.valleyWidth = this.valleyWidth;
+        scaled.valleySlope = this.valleySlope;
+        scaled.valleyFollowsMeanders = this.valleyFollowsMeanders;
+        return scaled;
+    }
+    
     public static Builder builder(Levels levels) {
         return new Builder(levels);
     }
