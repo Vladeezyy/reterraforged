@@ -305,6 +305,8 @@
   "reterraforged.gui.slider.treeVariety.tooltip": "Modの木がどれだけ互いに違うか：幹が最大4ブロック高くなり、樹冠の外側の葉が一部欠けます。オフ：すべての木がテンプレートどおり（ReTerraForged 0.0.6と同じ）。独自のバイオーム地物が必要です。苗木から育つ木にも適用されます。",
   "reterraforged.gui.slider.plantDensity": "植物の密度",
   "reterraforged.gui.slider.plantDensity.tooltip": "花、低木、キノコなどの植物の量。1: 通常の量、0: なし。「独自のバイオーム地物」が必要です。",
+  "reterraforged.gui.slider.desertPlantDensity": "砂漠の植物の密度",
+  "reterraforged.gui.slider.desertPlantDensity.tooltip": "サボテン、サワロ、ジョシュアツリー、枯れ木の量（バイオームMODのものも含む）。木と植物の密度では変わりません。1: 通常の量、0: なし。「独自のバイオーム地物」が必要です。",
   "reterraforged.gui.slider.mountainBiomeUsage": "山岳バイオームの使用",
   "reterraforged.gui.slider.mountainBiomeUsage.tooltip": "山岳バイオーム（山頂と斜面）になる山の割合。残りの山はその気候の普通のバイオームになります。1：すべての山。",
   "reterraforged.gui.slider.noodleCaveProbability": "ヌードル洞窟の確率",

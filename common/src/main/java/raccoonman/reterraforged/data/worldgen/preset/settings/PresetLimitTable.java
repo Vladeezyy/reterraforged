@@ -83,6 +83,7 @@ final class PresetLimitTable {
 		PresetLimits.Limit.ofFloat("miscellaneous().treeDensity", 0.0F, MiscellaneousSettings.MAX_TREE_DENSITY, p -> p.miscellaneous().treeDensity, (p, v) -> p.miscellaneous().treeDensity = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().treeVariety", 0.0F, 1.0F, p -> p.miscellaneous().treeVariety, (p, v) -> p.miscellaneous().treeVariety = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().plantDensity", 0.0F, MiscellaneousSettings.MAX_PLANT_DENSITY, p -> p.miscellaneous().plantDensity, (p, v) -> p.miscellaneous().plantDensity = v),
+		PresetLimits.Limit.ofFloat("miscellaneous().desertPlantDensity", 0.0F, MiscellaneousSettings.MAX_DESERT_PLANT_DENSITY, p -> p.miscellaneous().desertPlantDensity, (p, v) -> p.miscellaneous().desertPlantDensity = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().mountainBiomeUsage", 0.0F, 1.0F, p -> p.miscellaneous().mountainBiomeUsage, (p, v) -> p.miscellaneous().mountainBiomeUsage = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().volcanoBiomeUsage", 0.0F, 1.0F, p -> p.miscellaneous().volcanoBiomeUsage, (p, v) -> p.miscellaneous().volcanoBiomeUsage = v),
 		PresetLimits.Limit.ofInt("rivers().riverCount", 0, 30, 1, p -> p.rivers().riverCount, (p, v) -> p.rivers().riverCount = v),

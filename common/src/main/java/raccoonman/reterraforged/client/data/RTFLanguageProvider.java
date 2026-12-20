@@ -379,6 +379,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_TREE_DENSITY, "Tree Density");
 			this.add(RTFTranslationKeys.GUI_SLIDER_TREE_VARIETY, "Tree Variety");
 			this.add(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY, "Plant Density");
+			this.add(RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY, "Desert Plant Density");
 			this.add(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE, "Mountain Biome Usage");
 			this.add(RTFTranslationKeys.GUI_SLIDER_VOLCANO_BIOME_USAGE, "Volcano Biome Usage");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ISLAND_DENSITY, "Island Density");
@@ -604,6 +605,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TREE_VARIETY), "How much the mod's trees differ from one another: a trunk up to 4 blocks taller, some leaves missing on the outside of the crown. Off: every tree is its template, as in ReTerraForged 0.0.6. Needs Custom Biome Features; also for trees grown from saplings.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TREE_DENSITY), "How many trees grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY), "How many flowers, bushes, mushrooms and other plants grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY), "How many cacti, saguaros, Joshua trees and dead bushes grow, of biome mods too. Tree and Plant Density leave them as they are. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE), "The share of the mountains with mountain biomes (peaks and slopes). The rest of the mountains get the ordinary biomes of their climate. 1: all mountains.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_VOLCANO_BIOME_USAGE), "The share of volcanoes with a volcanic surface: basalt on the rock of the cone, magma and blackstone in the crater. 0: none. Needs the erosion decorator.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_STRATA_REGION_SIZE), "Controls the size of strata regions");
