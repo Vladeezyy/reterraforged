@@ -87,8 +87,16 @@ public final class RTFSelfTest {
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		})).then(Commands.literal("previewmap").then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("zoom", IntegerArgumentType.integer(1, 256)).then(Commands.argument("spec", StringArgumentType.greedyString()).executes(ctx -> {
-			String result = RTFPreviewMap.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"), IntegerArgumentType.getInteger(ctx, "zoom"), StringArgumentType.getString(ctx, "spec"));
-			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			String result;
+			try {
+				result = RTFPreviewMap.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"), IntegerArgumentType.getInteger(ctx, "zoom"), StringArgumentType.getString(ctx, "spec"));
+			} catch (RuntimeException e) {
+				// the server says only "An unexpected error occurred" and keeps the trace to itself
+				RTFCommon.LOGGER.error("[RTF previewmap] " + StringArgumentType.getString(ctx, "name") + " failed", e);
+				result = "[RTF previewmap] " + StringArgumentType.getString(ctx, "name") + " failed: " + e;
+			}
+			final String message = result;
+			ctx.getSource().sendSuccess(() -> Component.literal(message), false);
 			return 1;
 		}))))).then(Commands.literal("valleys").then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer()).then(Commands.argument("seed", LongArgumentType.longArg()).then(Commands.argument("spec", StringArgumentType.greedyString()).executes(ctx -> {
 			String result = RTFValleyTest.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"), IntegerArgumentType.getInteger(ctx, "x"), IntegerArgumentType.getInteger(ctx, "z"), LongArgumentType.getLong(ctx, "seed"), StringArgumentType.getString(ctx, "spec"));
@@ -653,7 +661,10 @@ public final class RTFSelfTest {
 		check("the preset's biome modifiers are not left in Fabric's list (" + fabricModifiersOfThisMod() + ")", fabricModifiersOfThisMod() <= 0);
 
 		// a village exists and its start sits on the terrain, not floating or buried
-		BlockPos village = level.findNearestMapStructure(StructureTags.VILLAGE, BlockPos.ZERO, 100, false);
+		// the radius counts rings of the villages' placement grid (34 chunks), not chunks: 100 searched 54 000 blocks
+		// around and ran for hours in a world without villages (the "max" stress preset); villages are found at about
+		// 2 000 blocks (ring 4), 10 rings reach 5 400
+		BlockPos village = level.findNearestMapStructure(StructureTags.VILLAGE, BlockPos.ZERO, 10, false);
 		check("a village is found", village != null);
 		if (village != null) {
 			ChunkAccess vc = full(level, village.getX() >> 4, village.getZ() >> 4);

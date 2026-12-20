@@ -363,7 +363,7 @@ for loader in $LOADERS; do
             seen=$(grep -c 'RTF previewmap\] ' "$dir/console.log")
             echo "rtf previewmap ${m%% *} ${PREVIEWMAP_ZOOM:-16} ${m#* }" >> "$dir/console.in"
             for i in $(seq 1 600); do [ "$(grep -c 'RTF previewmap\] ' "$dir/console.log")" -gt "$seen" ] && break; pgrep -f "rtf.run=$TAG " > /dev/null || break; sleep 1; done
-            cp "$dir/rtf-previewmap-${m%% *}.png" "$dir/rtf-previewmap-${m%% *}-screen.png" "run/previewmap-$loader/" 2>/dev/null
+            cp "$dir/rtf-previewmap-${m%% *}.png" "$dir/rtf-previewmap-${m%% *}-screen.png" "$dir/rtf-previewmap-${m%% *}-rivers.png" "run/previewmap-$loader/" 2>/dev/null
         done
         grep -o 'RTF previewmap\] .*' "$dir/console.log" | sed 's/ -> .*//' | tee "run/previewmap-$loader/previewmap.txt" | sed 's/^/  /'
     fi
