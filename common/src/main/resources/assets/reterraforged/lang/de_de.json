@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "Wie viele Plateaus die Plateaubiome von Vanilla erhalten (Wiese, Kirschblütenhain, Savannenhochebene) statt der Biome des Landes um sie herum. 0 %: wie in ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.lowlandGroves": "Haine im Flachland",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "Wie viele Regionen mit dem Klima der Kirschblütenhaine diese auch auf flachem und hügeligem Land bekommen, wie in Vanilla, nicht nur auf den Hochebenen. Haine von Biom-Mods mit diesem Klima kommen mit. Aus: wie in ReTerraForged 0.0.39.",
+  "reterraforged.gui.slider.mushroomIslands": "Pilzinseln",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "Der Anteil des Archipels, dessen Inseln Pilzland sind: Myzel, Riesenpilze und Mooshrooms, mit offenem Meer ringsum. Bei 2 Prozent etwa eine von fünfzig Inseln. Aus: kein Pilzland, wie bisher.",
   "reterraforged.gui.button.latitude": "Breitengrad-Klima",
   "reterraforged.gui.button.latitude.tooltip": "Das Klima folgt der Z-Koordinate wie auf einem Globus: Warme und kalte Regionen verlaufen in Bändern durch die Welt statt in Flecken. Verschneite Tundra, das Klima der Inseln und die Abkühlung mit der Höhe funktionieren wie bisher. Aus: nur das Temperaturrauschen.",
   "reterraforged.gui.slider.latitudeSize": "Breitengrad-Größe",

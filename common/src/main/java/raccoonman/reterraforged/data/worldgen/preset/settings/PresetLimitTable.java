@@ -68,6 +68,7 @@ final class PresetLimitTable {
 		PresetLimits.Limit.ofFloat("island().coastNoise.gain", 0.0F, 1.0F, p -> p.island().coastNoise.gain, (p, v) -> p.island().coastNoise.gain = v),
 		PresetLimits.Limit.ofFloat("island().coastNoise.lacunarity", 1.0F, 4.0F, p -> p.island().coastNoise.lacunarity, (p, v) -> p.island().coastNoise.lacunarity = v),
 		PresetLimits.Limit.ofFloat("island().continentDistance", 0.0F, 1.0F, p -> p.island().continentDistance, (p, v) -> p.island().continentDistance = v),
+		PresetLimits.Limit.ofFloat("island().mushroomIslands", 0.0F, IslandSettings.MAX_MUSHROOM_ISLANDS, p -> p.island().mushroomIslands, (p, v) -> p.island().mushroomIslands = v),
 		PresetLimits.Limit.ofInt("miscellaneous().strataRegionSize", 50, 1000, 1, p -> p.miscellaneous().strataRegionSize, (p, v) -> p.miscellaneous().strataRegionSize = v),
 		PresetLimits.Limit.ofInt("miscellaneous().strata.minLayers", 1, 64, 1, p -> p.miscellaneous().strata.minLayers, (p, v) -> p.miscellaneous().strata.minLayers = v),
 		PresetLimits.Limit.ofInt("miscellaneous().strata.maxLayers", 1, 64, 1, p -> p.miscellaneous().strata.maxLayers, (p, v) -> p.miscellaneous().strata.maxLayers = v),

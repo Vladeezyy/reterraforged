@@ -31,6 +31,7 @@ public class IslandSettingsPage extends PresetEditorPage {
 	private Slider coastNoiseLacunarity;
 	private Slider continentDistance;
 	private CycleButton<Boolean> continentMountains;
+	private Slider mushroomIslands;
 
 	public IslandSettingsPage(PresetConfigScreen screen, PresetEntry preset) {
 		super(screen, preset);
@@ -55,6 +56,7 @@ public class IslandSettingsPage extends PresetEditorPage {
 		PresetWidgets.setUsable(this.coastNoiseLacunarity, RTFTranslationKeys.GUI_SLIDER_ISLAND_COAST_NOISE_LACUNARITY, archipelago, RTFTranslationKeys.GUI_TOOLTIP_NEEDS_ARCHIPELAGO);
 		PresetWidgets.setUsable(this.continentDistance, RTFTranslationKeys.GUI_SLIDER_ISLAND_CONTINENT_DISTANCE, archipelago, RTFTranslationKeys.GUI_TOOLTIP_NEEDS_ARCHIPELAGO);
 		PresetWidgets.setUsable(this.continentMountains, RTFTranslationKeys.GUI_BUTTON_ISLAND_CONTINENT_MOUNTAINS, archipelago, RTFTranslationKeys.GUI_TOOLTIP_NEEDS_ARCHIPELAGO);
+		PresetWidgets.setUsable(this.mushroomIslands, RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS, archipelago, RTFTranslationKeys.GUI_TOOLTIP_NEEDS_ARCHIPELAGO);
 	}
 
 	@Override
@@ -158,6 +160,12 @@ public class IslandSettingsPage extends PresetEditorPage {
 			this.regenerate();
 		});
 
+		this.mushroomIslands = PresetWidgets.createFloatSlider(island.mushroomIslands, 0.0F, IslandSettings.MAX_MUSHROOM_ISLANDS, RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS, (slider, value) -> {
+			island.mushroomIslands = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+
 		this.updateIslandSliders(island.enableArchipelago);
 		this.left.addWidget(PresetWidgets.createLabel(RTFTranslationKeys.GUI_LABEL_ISLAND));
 		this.left.addWidget(this.enableArchipelago);
@@ -175,6 +183,7 @@ public class IslandSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.mountainChance);
 		this.left.addWidget(this.continentMountains);
 		this.left.addWidget(this.volcanoChance);
+		this.left.addWidget(this.mushroomIslands);
 		this.left.addWidget(this.offshoreDepth);
 		this.left.addWidget(this.beachWidth);
 		this.left.addWidget(this.beachCoverage);

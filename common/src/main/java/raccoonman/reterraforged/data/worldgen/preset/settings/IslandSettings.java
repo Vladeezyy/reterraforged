@@ -1,10 +1,13 @@
 package raccoonman.reterraforged.data.worldgen.preset.settings;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class IslandSettings {
-	public static final Codec<IslandSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	// Mojang's RecordCodecBuilder takes at most 16 fields: the later ones are a second map of the same object
+	private static final MapCodec<IslandSettings> BASE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		Codec.BOOL.fieldOf("enableArchipelago").forGetter((o) -> o.enableArchipelago),
 		Codec.FLOAT.fieldOf("islandDensity").forGetter((o) -> o.islandDensity),
 		Codec.FLOAT.fieldOf("islandSize").forGetter((o) -> o.islandSize),
@@ -22,6 +25,13 @@ public class IslandSettings {
 		Codec.FLOAT.optionalFieldOf("continentDistance", 0.0F).forGetter((o) -> o.continentDistance),
 		Codec.BOOL.optionalFieldOf("continentMountains", false).forGetter((o) -> o.continentMountains)
 	).apply(instance, IslandSettings::new));
+	public static final Codec<IslandSettings> CODEC = Codec.mapPair(BASE_CODEC, Codec.FLOAT.optionalFieldOf("mushroomIslands", 0.0F)).xmap((pair) -> {
+		IslandSettings settings = pair.getFirst();
+		settings.mushroomIslands = pair.getSecond();
+		return settings;
+	}, (settings) -> Pair.of(settings, settings.mushroomIslands)).codec();
+	
+	public static final float MAX_MUSHROOM_ISLANDS = 0.1F;
 	
 	public boolean enableArchipelago;
 	public float islandDensity;
@@ -42,6 +52,8 @@ public class IslandSettings {
 	public float continentDistance;
 	// the mountains of the continents instead of the islands' own ridges
 	public boolean continentMountains;
+	// Mushroom Islands (0.0.41): the share of the archipelago with mushroom fields on its islands; 0 none (presets saved before)
+	public float mushroomIslands;
 	
 	public IslandSettings(boolean enableArchipelago, float islandDensity, float islandSize, float islandHeight, float islandBaseScale, float islandVerticalScale, float islandHorizontalScale, float mountainChance, float volcanoChance, float offshoreDepth, float beachWidth, float beachCoverage, int seedOffset, CoastNoise coastNoise, float continentDistance, boolean continentMountains) {
 		this.enableArchipelago = enableArchipelago;
@@ -63,7 +75,9 @@ public class IslandSettings {
 	}
 	
 	public IslandSettings copy() {
-		return new IslandSettings(this.enableArchipelago, this.islandDensity, this.islandSize, this.islandHeight, this.islandBaseScale, this.islandVerticalScale, this.islandHorizontalScale, this.mountainChance, this.volcanoChance, this.offshoreDepth, this.beachWidth, this.beachCoverage, this.seedOffset, this.coastNoise.copy(), this.continentDistance, this.continentMountains);
+		IslandSettings copy = new IslandSettings(this.enableArchipelago, this.islandDensity, this.islandSize, this.islandHeight, this.islandBaseScale, this.islandVerticalScale, this.islandHorizontalScale, this.mountainChance, this.volcanoChance, this.offshoreDepth, this.beachWidth, this.beachCoverage, this.seedOffset, this.coastNoise.copy(), this.continentDistance, this.continentMountains);
+		copy.mushroomIslands = this.mushroomIslands;
+		return copy;
 	}
 	
 	public static IslandSettings makeDefault() {
