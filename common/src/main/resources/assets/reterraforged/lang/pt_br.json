@@ -350,6 +350,8 @@
   "reterraforged.gui.slider.plateauBiomes.tooltip": "Quantos planaltos recebem os biomas de planalto do vanilla (prados, bosques de cerejeiras, planaltos de savana) em vez dos biomas do terreno ao redor. 0%: como no ReTerraForged 0.0.6.",
   "reterraforged.gui.slider.lowlandGroves": "Bosques nas planícies",
   "reterraforged.gui.slider.lowlandGroves.tooltip": "Quantas regiões com o clima dos bosques de cerejeira também os têm em terreno plano e ondulado, como no vanilla, e não só nos planaltos. Os bosques de mods de biomas com esse clima vêm junto. Desligado: como no ReTerraForged 0.0.39.",
+  "reterraforged.gui.slider.mushroomIslands": "Ilhas de cogumelos",
+  "reterraforged.gui.slider.mushroomIslands.tooltip": "A parcela do arquipélago cujas ilhas são campos de cogumelos: micélio, cogumelos gigantes e coguvacas, cercadas de mar aberto. Com 2 por cento, cerca de uma ilha em cinquenta. Desligado: sem campos de cogumelos, como antes.",
   "reterraforged.gui.button.latitude": "Clima por latitude",
   "reterraforged.gui.button.latitude.tooltip": "O clima segue a coordenada Z, como num globo: as regiões quentes e frias formam faixas pelo mundo em vez de manchas. Tundra nevada, o clima das ilhas e o resfriamento com a altitude funcionam como antes. Desligado: só o ruído de temperatura.",
   "reterraforged.gui.slider.latitudeSize": "Tamanho da latitude",

@@ -107,6 +107,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_BADLANDS = resolve("gui.slider.badlands");
 	public static final String GUI_SLIDER_PLATEAU_BIOMES = resolve("gui.slider.plateauBiomes");
 	public static final String GUI_SLIDER_LOWLAND_GROVES = resolve("gui.slider.lowlandGroves");
+	public static final String GUI_SLIDER_MUSHROOM_ISLANDS = resolve("gui.slider.mushroomIslands");
 	public static final String GUI_BUTTON_LATITUDE = resolve("gui.button.latitude");
 	public static final String GUI_SLIDER_LATITUDE_SIZE = resolve("gui.slider.latitudeSize");
 	public static final String GUI_SLIDER_LATITUDE_STRENGTH = resolve("gui.slider.latitudeStrength");
