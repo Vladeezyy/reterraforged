@@ -41,6 +41,8 @@ public class Cell {
     public float temperature;
     public float moisture;
     public FakeWaterBiomeTarget fakeWaterBiome;
+    // Altitude Biomes: the level the cell's height gave its climate (AltitudeBiomes), 0 none
+    public int altitudeBiome;
     
     public float beachNoise;
 
@@ -83,6 +85,7 @@ public class Cell {
         this.temperature = other.temperature;
         this.moisture = other.moisture;
         this.fakeWaterBiome = other.fakeWaterBiome;
+        this.altitudeBiome = other.altitudeBiome;
         this.beachNoise = other.beachNoise;
     }
 
