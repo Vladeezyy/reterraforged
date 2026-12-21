@@ -107,6 +107,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_BADLANDS = resolve("gui.slider.badlands");
 	public static final String GUI_SLIDER_PLATEAU_BIOMES = resolve("gui.slider.plateauBiomes");
 	public static final String GUI_SLIDER_LOWLAND_GROVES = resolve("gui.slider.lowlandGroves");
+	public static final String GUI_SLIDER_ALTITUDE_BIOMES = resolve("gui.slider.altitudeBiomes");
 	public static final String GUI_SLIDER_MUSHROOM_ISLANDS = resolve("gui.slider.mushroomIslands");
 	public static final String GUI_BUTTON_LATITUDE = resolve("gui.button.latitude");
 	public static final String GUI_SLIDER_LATITUDE_SIZE = resolve("gui.slider.latitudeSize");
@@ -160,6 +161,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_DIRT_VARIANCE = resolve("gui.slider.dirtVariance");
 	public static final String GUI_SLIDER_DIRT_MIN = resolve("gui.slider.dirtMin");
 	public static final String GUI_SLIDER_ROCK_STEEPNESS = resolve("gui.slider.rockSteepness");
+	public static final String GUI_SLIDER_ROCK_LINE_STEEPNESS = resolve("gui.slider.rockLineSteepness");
 	public static final String GUI_SLIDER_DIRT_STEEPNESS = resolve("gui.slider.dirtSteepness");
 	public static final String GUI_SLIDER_SCREE_STEEPNESS = resolve("gui.slider.screeSteepness");
 	public static final String GUI_SLIDER_ENTRANCE_CAVE_PROBABILITY = resolve("gui.slider.entranceCaveProbability");
