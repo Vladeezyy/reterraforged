@@ -82,25 +82,7 @@ public class DecorateSnowFeature extends Feature<Config> {
 				        pos.set(worldX, surfaceY, worldZ);
 				        
 				        if(config.erode) {
-				        	// steep rock above the snow line sheds its snow like a cold biome's
-				        	if(aboveSnowLine || level.getBiome(pos).value().getTemperature(pos, generator.getSeaLevel()) <= 0.25) {
-					            float var = -ColumnDecorator.sampleNoise(worldX, worldZ, 16, 0);
-					            float hNoise = rand.compute(worldX, worldZ, 4) * erodeConfig.heightModifier();
-					            float sNoise = rand.compute(worldX, worldZ, 5) * erodeConfig.slopeModifier();
-					            float vModifier = cell.terrain == TerrainType.VOLCANO ? 0.15F : 0F;
-					            float height = cell.height + var + hNoise + vModifier;
-					            float steepness = cell.gradient + var + sNoise + vModifier;
-					            if (snowErosion(erodeConfig, worldX, worldZ, steepness, height)) {
-					                Predicate<BlockState> predicate = Heightmap.Types.MOTION_BLOCKING.isOpaque();
-					                for (int dy = 2; dy > 0; dy--) {
-					                    pos.setY(surfaceY + dy);
-					                    BlockState state = chunk.getBlockState(pos);
-					                    if (!predicate.test(state) || state.is(Blocks.SNOW)) {
-							            	erodeSnow(chunk, pos);
-					                    }
-					                }
-					            }
-					        }
+				        	erodeColumn(level, chunk, pos, cell, surfaceY, worldX, worldZ, aboveSnowLine, erodeConfig, rand, generator.getSeaLevel());
 				        }
 				        
 				        // deeper snow of the snow line keeps its depth: the smoothing below sets the layers from the
@@ -123,6 +105,9 @@ public class DecorateSnowFeature extends Feature<Config> {
 				        }
 			        }
 				}
+			}
+			if(config.erode) {
+				erodeNeighbourEdges(level, generatorContext, chunkX, chunkZ, levels, generator.getSeaLevel(), config, rand, pos);
 			}
 	        return true;
 		} else {
@@ -211,6 +196,78 @@ public class DecorateSnowFeature extends Feature<Config> {
         float t = Math.max(0.0F, Math.min(1.0F, (topY - line) / Math.max(1, depthRange)));
         float layers = depth + (peakDepth - depth) * t;
         return Math.max(1, Math.min(SnowLayerBlock.MAX_HEIGHT, Math.round(layers + 0.35F * local)));
+    }
+
+    /**
+     * Steep rock sheds its snow: in a cold biome, or anywhere above the snow line, the snow on a column steep enough for
+     * the erosion's rock is taken off (surfaceY: the column's ground, where the terrain's height says it is).
+     */
+    private static void erodeColumn(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, Cell cell, int surfaceY, int worldX, int worldZ, boolean aboveSnowLine, ErodeFeature.Config erodeConfig, Noise rand, int seaLevel) {
+        pos.set(worldX, surfaceY, worldZ);
+        // steep rock above the snow line sheds its snow like a cold biome's
+        if(aboveSnowLine || level.getBiome(pos).value().getTemperature(pos, seaLevel) <= 0.25) {
+            float var = -ColumnDecorator.sampleNoise(worldX, worldZ, 16, 0);
+            float hNoise = rand.compute(worldX, worldZ, 4) * erodeConfig.heightModifier();
+            float sNoise = rand.compute(worldX, worldZ, 5) * erodeConfig.slopeModifier();
+            float vModifier = cell.terrain == TerrainType.VOLCANO ? 0.15F : 0F;
+            float height = cell.height + var + hNoise + vModifier;
+            float steepness = cell.gradient + var + sNoise + vModifier;
+            if (snowErosion(erodeConfig, worldX, worldZ, steepness, height)) {
+                Predicate<BlockState> predicate = Heightmap.Types.MOTION_BLOCKING.isOpaque();
+                for (int dy = 2; dy > 0; dy--) {
+                    pos.setY(surfaceY + dy);
+                    BlockState state = chunk.getBlockState(pos);
+                    if (!predicate.test(state) || state.is(Blocks.SNOW)) {
+                        erodeSnow(chunk, pos);
+                    }
+                }
+            }
+        }
+    }
+
+    // how far a biome mod's snow disk reaches into the next chunk: William Wythers' Overhauled Overworld's snowy_ground
+    // has a radius of up to 8 around a place in its own chunk
+    private static final int NEIGHBOUR_EDGE = 8;
+
+    /**
+     * The steep rock on the edges of the neighbouring chunks that have their features already sheds the snow again.
+     * Biome mods put snow with disks that reach into the neighbouring chunks (William Wythers' Overhauled Overworld's
+     * snowy_ground on cold biomes: a layer on the air above anything solid, radius 3 to 8): on a chunk made before them
+     * the steep rock had shed its snow and got it back on its edges only, bare rock squares with snowy borders on cold
+     * mountain sides. The disks of this chunk ran before this feature (it is the last of the step), so the neighbours
+     * made earlier get their edges eroded once more; the ones still to come erode themselves. Only the columns within
+     * the disks' reach, only where the ground is where the terrain says (as for the chunk's own).
+     */
+    private static void erodeNeighbourEdges(WorldGenLevel level, GeneratorContext generatorContext, int chunkX, int chunkZ, Levels levels, int seaLevel, Config config, Noise rand, BlockPos.MutableBlockPos pos) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) {
+                    continue;
+                }
+                int nx = chunkX + dx, nz = chunkZ + dz;
+                ChunkAccess neighbour = level.getChunk(nx, nz, net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false);
+                if (neighbour == null || !neighbour.getPersistedStatus().isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FEATURES)) {
+                    continue;
+                }
+                // the neighbour's columns next to this chunk: all 16 along the shared side, NEIGHBOUR_EDGE deep
+                int x0 = dx < 0 ? 16 - NEIGHBOUR_EDGE : 0, x1 = dx > 0 ? NEIGHBOUR_EDGE : 16;
+                int z0 = dz < 0 ? 16 - NEIGHBOUR_EDGE : 0, z1 = dz > 0 ? NEIGHBOUR_EDGE : 16;
+                Tile.Chunk tileChunk = generatorContext.cache.provideAtChunk(nx, nz).getChunkReader(nx, nz);
+                for (int x = x0; x < x1; x++) {
+                    for (int z = z0; z < z1; z++) {
+                        Cell cell = tileChunk.getCell(x, z);
+                        int scaledY = levels.scale(cell.height);
+                        int surfaceY = neighbour.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                        if (scaledY != surfaceY || scaledY < seaLevel) {
+                            continue;
+                        }
+                        int worldX = nx * 16 + x, worldZ = nz * 16 + z;
+                        boolean aboveSnowLine = config.snowLine() >= 0 && snowLineLayers(neighbour.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), worldX, worldZ, config.snowLine(), config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand) > 0;
+                        erodeColumn(level, neighbour, pos, cell, surfaceY, worldX, worldZ, aboveSnowLine, config.erodeConfig(), rand, seaLevel);
+                    }
+                }
+            }
+        }
     }
 
     private static boolean snowErosion(ErodeFeature.Config erodeConfig, float x, float z, float steepness, float height) {
