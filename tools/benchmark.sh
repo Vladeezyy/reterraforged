@@ -64,8 +64,8 @@ for mode in ${MODES:-reterraforged vanilla}; do
     printf "online-mode=false\nserver-port=$PORT\nlevel-seed=20261013\nspawn-protection=0\nmax-tick-time=-1\nlevel-name=$world\n" > "$dir/server.properties"
     jfr="-XX:StartFlightRecording=filename=../../$OUT/$mode.jfr,settings=profile,dumponexit=true"
     case $LOADER in
-        neoforge) start=("$JAVA" -Drtf.selftest=true "-Drtf.run=$TAG" -Xmx4G "$jfr" ${CORES:+-XX:ActiveProcessorCount=$CORES} @libraries/net/neoforged/neoforge/$NEOFORGE/$ARGS_FILE nogui) ;;
-        fabric) start=("$JAVA" -Drtf.selftest=true "-Drtf.run=$TAG" -Xmx4G "$jfr" ${CORES:+-XX:ActiveProcessorCount=$CORES} -jar fabric-server-launch.jar nogui) ;;
+        neoforge) start=("$JAVA" -Drtf.selftest=true "-Drtf.run=$TAG" -Xmx${HEAP:-4G} "$jfr" ${CORES:+-XX:ActiveProcessorCount=$CORES} @libraries/net/neoforged/neoforge/$NEOFORGE/$ARGS_FILE nogui) ;;
+        fabric) start=("$JAVA" -Drtf.selftest=true "-Drtf.run=$TAG" -Xmx${HEAP:-4G} "$jfr" ${CORES:+-XX:ActiveProcessorCount=$CORES} -jar fabric-server-launch.jar nogui) ;;
     esac
     start_server bench.log
     if ! wait_for bench.log 'Done (' 600; then echo "$mode: server did not start"; kill "$(cat "$dir/tail.pid")" 2>/dev/null; kill_servers; failed=1; continue; fi
