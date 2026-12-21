@@ -34,6 +34,10 @@ public class Presets {
 		// cherry groves on low ground in a twentieth of their regions: 0.8% of the land against 0.38% on the plateaus
 		// alone and vanilla's 0.45% (rtf biomeshare, seed 20261013)
 		preset.climate().lowlandGroves = 0.05F;
+		// new presets (#52): land from 55 blocks above the sea has vanilla's mountain biomes by its height (upland, slopes
+		// from 72, peaks from 94); the flat ground above the rock line keeps its grass, snow and trees, only slopes are rock
+		preset.climate().altitudeBiomes = 55;
+		preset.surface().erosion().rockLineSteepness = 0.4F;
 		return preset;
 	}
 
