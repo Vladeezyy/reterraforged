@@ -78,9 +78,11 @@ for mode in ${MODES:-reterraforged vanilla}; do
     wait_for bench.log '\[RTF bench\] [a-zA-Z]*:' 1800
     # HISTO=1: what stays in the heap after the generation (a full GC first): the biggest classes and ReTerraForged's
     if [ -n "$HISTO" ]; then
+        # HISTO_WAIT=<s> first: ReTerraForged's tiles leave the cache 60 s after their last use, what stays is held elsewhere
+        sleep "${HISTO_WAIT:-0}"
         jpid=$(pgrep -f "rtf.run=$TAG " | head -1)
         "$(dirname "$JAVA")/jmap" -histo:live "$jpid" > "$OUT/$mode-histo.txt" 2>&1
-        echo "$mode heap after a full GC (jmap -histo:live):"; sed -n '1,13p' "$OUT/$mode-histo.txt"; grep -E 'reterraforged|structurify' "$OUT/$mode-histo.txt" | head -8
+        echo "$mode heap after a full GC (jmap -histo:live):"; sed -n '1,13p' "$OUT/$mode-histo.txt"; grep -E 'reterraforged|structurify' "$OUT/$mode-histo.txt" | head -12
     fi
     echo "stop" >> "$dir/console.in"
     wait_for bench.log 'All dimensions are saved' 120; sleep 5
