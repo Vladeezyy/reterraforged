@@ -11,6 +11,7 @@
 		"MixinChunkGenerator",
 		"MixinMultiNoiseBiomeSource",
 		"MixinChunkAccess",
+		"ChunkAccessAccessor",
 		"MixinRandomState",
 		"MixinChunkMap",
 		"MixinUtil",
