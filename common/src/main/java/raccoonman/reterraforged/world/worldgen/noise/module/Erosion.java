@@ -1,6 +1,5 @@
 package raccoonman.reterraforged.world.worldgen.noise.module;
 
-import java.util.Arrays;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -65,7 +64,7 @@ public record Erosion(Noise input, int seed, int octaves, float strength, float 
 		float gain = 1.0F;
 		float distance = this.gridSize;
 		for (int i = 0; i < this.octaves; ++i) {
-			float value = this.getSingleErosionValue(x, y, distance, cache.cells, cache.heights[i]);
+			float value = this.getSingleErosionValue(x, y, distance, cache.downhill[i], cache.heights[i]);
 			value *= gain;
 			sum += value;
 			max += gain;
@@ -77,45 +76,15 @@ public record Erosion(Noise input, int seed, int octaves, float strength, float 
 		return sum / max;
 	}
 
-	// cache: the heights of the 5 x 5 cells around (0 - 24, -1 until sampled), then their points' x (25 - 49) and z
-	// (50 - 74), worked out once (each cell was looked up for every one of its up to 9 neighbours)
-	private float getSingleErosionValue(float x, float y, float gridSize, float[] cache, Heights heights) {
-		Arrays.fill(cache, 0, 25, -1.0F);
+	// the distance to the nearest of the 9 segments from the points of the cells around to their lowest neighbours'
+	private float getSingleErosionValue(float x, float y, float gridSize, Downhill downhill, Heights heights) {
 		int pix = NoiseUtil.floor(x / gridSize);
 		int piy = NoiseUtil.floor(y / gridSize);
-		for (int dy = -2; dy <= 2; ++dy) {
-			for (int dx = -2; dx <= 2; ++dx) {
-				int px = pix + dx;
-				int py = piy + dy;
-				Vec2f vec = NoiseUtil.cell(this.seed, px, py);
-				int index = (dy + 2) * 5 + (dx + 2);
-				cache[25 + index] = (px + vec.x()) * gridSize;
-				cache[50 + index] = (py + vec.y()) * gridSize;
-			}
-		}
 		float minHeight2 = Float.MAX_VALUE;
 		for (int dy1 = -1; dy1 <= 1; ++dy1) {
 			for (int dx1 = -1; dx1 <= 1; ++dx1) {
-				int a = (dy1 + 2) * 5 + (dx1 + 2);
-				float ax = cache[25 + a];
-				float ay = cache[50 + a];
-				float bx = ax;
-				float by = ay;
-				float lowestNeighbour = Float.MAX_VALUE;
-				for (int dy2 = -1; dy2 <= 1; ++dy2) {
-					for (int dx2 = -1; dx2 <= 1; ++dx2) {
-						int b = a + dy2 * 5 + dx2;
-						float candidateX = cache[25 + b];
-						float candidateY = cache[50 + b];
-						float height = getNoiseValue(dx1 + dx2, dy1 + dy2, pix, piy, candidateX, candidateY, this.input, cache, heights);
-						if (height < lowestNeighbour) {
-							lowestNeighbour = height;
-							bx = candidateX;
-							by = candidateY;
-						}
-					}
-				}
-				float height2 = sd(x, y, ax, ay, bx, by);
+				int slot = downhill.get(pix + dx1, piy + dy1, gridSize, this.seed, this.input, heights);
+				float height2 = sd(x, y, downhill.ax[slot], downhill.ay[slot], downhill.bx[slot], downhill.by[slot]);
 				if (height2 < minHeight2) {
 					minHeight2 = height2;
 				}
@@ -124,14 +93,58 @@ public record Erosion(Noise input, int seed, int octaves, float strength, float 
 		return NoiseUtil.clamp(sqrt(minHeight2) / gridSize, 0.0F, 1.0F);
 	}
 
-	private static float getNoiseValue(int dx, int dy, int pix, int piy, float px, float py, Noise module, float[] cache, Heights heights) {
-		int index = (dy + 2) * 5 + (dx + 2);
-		float value = cache[index];
-		if (value == -1.0F) {
-			value = heights.get(pix + dx, piy + dy, px, py, module);
-			cache[index] = value;
+	/**
+	 * A cell's point and the point of its lowest neighbour (itself and the 8 around, the first lowest), for the next
+	 * samples of one octave: they depend on the cell only, and every sample looked for them again in its 9 cells (25 cell
+	 * points and 81 heights compared per sample and octave, the hottest part of a world with fancy mountains).
+	 * Direct-mapped by the cell.
+	 */
+	static final class Downhill {
+		private static final int SIZE = 1024;
+		private final long[] cells = new long[SIZE];
+		final float[] ax = new float[SIZE];
+		final float[] ay = new float[SIZE];
+		final float[] bx = new float[SIZE];
+		final float[] by = new float[SIZE];
+
+		Downhill() {
+			java.util.Arrays.fill(this.cells, Long.MIN_VALUE);
 		}
-		return value;
+
+		int get(int cellX, int cellY, float gridSize, int seed, Noise module, Heights heights) {
+			int slot = (cellX * 73856093 ^ cellY * 19349663) & (SIZE - 1);
+			long key = ((long) cellX << 32) | (cellY & 0xFFFFFFFFL);
+			if (this.cells[slot] == key) {
+				return slot;
+			}
+			Vec2f vec = NoiseUtil.cell(seed, cellX, cellY);
+			float ax = (cellX + vec.x()) * gridSize;
+			float ay = (cellY + vec.y()) * gridSize;
+			float bx = ax;
+			float by = ay;
+			float lowestNeighbour = Float.MAX_VALUE;
+			for (int dy = -1; dy <= 1; ++dy) {
+				for (int dx = -1; dx <= 1; ++dx) {
+					int nx = cellX + dx;
+					int ny = cellY + dy;
+					Vec2f n = NoiseUtil.cell(seed, nx, ny);
+					float candidateX = (nx + n.x()) * gridSize;
+					float candidateY = (ny + n.y()) * gridSize;
+					float height = heights.get(nx, ny, candidateX, candidateY, module);
+					if (height < lowestNeighbour) {
+						lowestNeighbour = height;
+						bx = candidateX;
+						by = candidateY;
+					}
+				}
+			}
+			this.cells[slot] = key;
+			this.ax[slot] = ax;
+			this.ay[slot] = ay;
+			this.bx[slot] = bx;
+			this.by[slot] = by;
+			return slot;
+		}
 	}
 
 	/**
@@ -161,14 +174,16 @@ public record Erosion(Noise input, int seed, int octaves, float strength, float 
 		}
 	}
 
-	/** One thread's arrays: the 5 x 5 cells of the sample (see getSingleErosionValue) and the heights of every octave */
+	/** One thread's caches of every octave: the cells' lowest neighbours and the heights at the cells' points */
 	static final class Scratch {
-		final float[] cells = new float[3 * 5 * 5];
+		final Downhill[] downhill;
 		final Heights[] heights;
 
 		Scratch(int octaves) {
+			this.downhill = new Downhill[Math.max(octaves, 0)];
 			this.heights = new Heights[Math.max(octaves, 0)];
 			for (int i = 0; i < this.heights.length; i++) {
+				this.downhill[i] = new Downhill();
 				this.heights[i] = new Heights();
 			}
 		}
