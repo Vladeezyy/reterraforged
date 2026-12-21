@@ -15,7 +15,7 @@ LOADER=${1:-neoforge}
 SIZE=${SIZE:-32}
 prop() { grep "^$1=" gradle.properties | cut -d= -f2- | tr -d '\r'; }
 MC=$(prop minecraft_version)
-NEOFORGE=$(prop neoforge_version)
+NEOFORGE=${NEOFORGE:-$(prop neoforge_version)}
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1; ARGS_FILE=win_args.txt ;; *) WIN=; ARGS_FILE=unix_args.txt ;; esac
 JAVA=${JAVA:-${JAVA_HOME:+$JAVA_HOME/bin/java}}; JAVA=${JAVA:-java}
 JFR=$(dirname "$JAVA")/jfr
