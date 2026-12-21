@@ -193,7 +193,9 @@ for loader in $LOADERS; do
             start=("$JAVA" -Drtf.selftest=true "-Drtf.run=$TAG" -Xmx$HEAP $EXTRA_JVM -jar fabric-server-launch.jar nogui) ;;
     esac
     rm -f "$dir"/mods/reterraforged-*.jar
-    cp "$jar" "$dir/mods/"
+    # under a reterraforged- name: a MOD_JAR named otherwise stayed in mods/ beside the next run's jar
+    name=$(basename "$jar"); [[ "$name" == reterraforged-* ]] || name="reterraforged-$name"
+    cp "$jar" "$dir/mods/$name"
     bash tools/extramods.sh $loader "$dir/mods" $MODS || { FAILS=$((FAILS+1)); continue; }
     # CONFIG_DIR=<folder>: a modpack's config/ over the server's (its ReTerraForged performance.conf left out: made for
     # another machine)
