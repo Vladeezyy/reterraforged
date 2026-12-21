@@ -7,7 +7,7 @@
 # enabled by -Drtf.selftest=true), then "rtf structures" (every overworld structure near the spawn, built and checked).
 # Prints the result lines and every error / exception the log contains.
 # PRESET=min|max|random:N exports a stress test preset instead of "Default" (tools/stressworld.sh).
-# MODS="biomes-o-plenty ..." also installs these Modrinth projects with their dependencies (tools/extramods.sh) and runs
+# MODS="biomes-o-plenty ..." also installs these Modrinth projects with their dependencies (a folder: all its jars, tools/extramods.sh) and runs
 # "rtf biomemods" in both worlds: the vanilla export world is the reference for the other mods' biomes.
 # After the self test "rtf heights" writes the world's shape (run/heights-<loader>.txt); with both loaders the two must
 # be identical. More (the FreeTerraForged release test plan): SEED=<number or text> another seed; PRESET=set:...seaLevel=
@@ -37,6 +37,7 @@
 # TILECACHE=1 biomes, surface heights and the structure rule asked before and after the tile is cached must agree.
 # BIOMESHARE=1|"<step> <radius>" the share of the land each biome has, in both worlds ("rtf biomeshare", run/biomeshare-<loader>-<rtf|vanilla>.txt),
 # also by the height above the sea (#52).
+# SNOWSLOPE=<spots> snow on steep cold ground on chunk edges against inside ("rtf snowslope", run/snowslope-<loader>/).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
 # SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # SNOWGRID="<biome> ..." snow layers on chunk edges against inside where each biome is (run/snowgrid-<loader>/, #28).
@@ -434,6 +435,16 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF highground\] \(rtf\|FAIL\)' 1500
         grep -o 'RTF highground\] [rF].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
         cp "$dir/rtf-highground-rtf.txt" "run/highground-$loader.txt" 2>/dev/null
+    fi
+    # SNOWSLOPE=<spots>: snow on steep ground of cold biomes on chunk edges against inside ("rtf snowslope"), the maps in
+    # run/snowslope-<loader>/
+    if [ -n "$SNOWSLOPE" ]; then
+        rm -f "$dir"/rtf-snowslope-*.png
+        echo "rtf snowslope $SNOWSLOPE" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF snowslope\] [0-9F]' 1500
+        grep -o 'RTF snowslope\] [0-9F].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
+        mkdir -p "run/snowslope-$loader"; rm -f "run/snowslope-$loader"/*.png
+        cp "$dir"/rtf-snowslope-*.png "run/snowslope-$loader/" 2>/dev/null
     fi
     # VEGETATION=1 or VEGETATION="<biome> ...": trees, empty ground and plants per biome ("rtf vegetation", #37), first thing
     # in the new world: the time it reports is that of new chunks
