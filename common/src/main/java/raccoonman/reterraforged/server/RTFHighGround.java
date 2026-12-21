@@ -123,7 +123,7 @@ public final class RTFHighGround {
 					int y = c.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 					BlockState ground = null;
 					boolean trunk = false;
-					for (; y > level.getMinBuildHeight(); y--) {
+					for (; y > level.getMinY(); y--) {
 						BlockState state = c.getBlockState(pos.set(wx, y, wz));
 						if (state.isAir() || state.is(BlockTags.LEAVES) || state.is(Blocks.SNOW) || state.is(Blocks.VINE)) continue;
 						if (state.is(BlockTags.LOGS)) {
@@ -153,11 +153,11 @@ public final class RTFHighGround {
 							if (cell.gradient < 0.6F) rockFlat++;
 						}
 					}
-					biomes.merge(level.getBiome(pos.set(wx, y + 1, wz)).unwrapKey().map((key) -> key.location().getPath()).orElse("?"), 1, Integer::sum);
+					biomes.merge(level.getBiome(pos.set(wx, y + 1, wz)).unwrapKey().map((key) -> key.identifier().getPath()).orElse("?"), 1, Integer::sum);
 				}
 				// every spot 80 blocks above the sea or higher, and the rocky ones below
 				if (spotColumns > 0 && (b >= 1 || spotKinds[0] * 2 >= spotColumns) && rocky.size() < 60) {
-					String biome = level.getBiome(pos.set(spot[0], spot[2], spot[1])).unwrapKey().map((key) -> key.location().getPath()).orElse("?");
+					String biome = level.getBiome(pos.set(spot[0], spot[2], spot[1])).unwrapKey().map((key) -> key.identifier().getPath()).orElse("?");
 					rocky.add(String.format(Locale.ROOT, "  spot %s: %d %d %d %s rock=%d%% soil=%d%% snow=%d%%", BAND_NAMES[b], spot[0], spot[2], spot[1], biome, spotKinds[0] * 100 / spotColumns, spotKinds[1] * 100 / spotColumns, spotKinds[3] * 100 / spotColumns));
 				}
 			}
