@@ -7,6 +7,7 @@
 # per second; the server runs with spark ("spark tps" during the generation: TPS, tick times, CPU; printed in the
 # console, nothing is uploaded) and a Java Flight Recorder recording,
 # whose hottest methods are printed. Both are downloaded/kept in run/ and taken out of the server's mods afterwards.
+# HISTO=1 prints the classes left in the heap after the generation (jmap -histo:live).
 # SIZE=n changes the square (n x n chunks); ORIGIN="x z" the chunk at its corner; MODES="reterraforged" measures one world only; CORES=n lets the server
 # see n cores (a small server: fewer generation threads, and the tiles are waited for).
 { # parsed as a whole before running, so editing this file during a run is safe
@@ -75,6 +76,12 @@ for mode in ${MODES:-reterraforged vanilla}; do
     sleep 8
     echo "spark tps" >> "$dir/console.in"
     wait_for bench.log '\[RTF bench\] [a-zA-Z]*:' 1800
+    # HISTO=1: what stays in the heap after the generation (a full GC first): the biggest classes and ReTerraForged's
+    if [ -n "$HISTO" ]; then
+        jpid=$(pgrep -f "rtf.run=$TAG " | head -1)
+        "$(dirname "$JAVA")/jmap" -histo:live "$jpid" > "$OUT/$mode-histo.txt" 2>&1
+        echo "$mode heap after a full GC (jmap -histo:live):"; sed -n '1,13p' "$OUT/$mode-histo.txt"; grep -E 'reterraforged|structurify' "$OUT/$mode-histo.txt" | head -8
+    fi
     echo "stop" >> "$dir/console.in"
     wait_for bench.log 'All dimensions are saved' 120; sleep 5
     kill "$(cat "$dir/tail.pid")" 2>/dev/null; kill_servers; wait $pid 2>/dev/null
