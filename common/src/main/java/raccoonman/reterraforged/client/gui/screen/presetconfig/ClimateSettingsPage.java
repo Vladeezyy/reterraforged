@@ -44,6 +44,7 @@ class ClimateSettingsPage extends PresetEditorPage {
 	private Slider badlands;
 	private Slider plateauBiomes;
 	private Slider lowlandGroves;
+	private Slider altitudeBiomes;
 	private CycleButton<LatitudeMode> latitude;
 	private Slider latitudeSize;
 	private Slider latitudeStrength;
@@ -229,6 +230,12 @@ class ClimateSettingsPage extends PresetEditorPage {
 			return value;
 		});
 		this.left.addWidget(this.lowlandGroves);
+		this.altitudeBiomes = PresetWidgets.createIntSlider(climate.altitudeBiomes, 0, ClimateSettings.MAX_ALTITUDE_BIOMES, RTFTranslationKeys.GUI_SLIDER_ALTITUDE_BIOMES, (slider, value) -> {
+			climate.altitudeBiomes = (int) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.left.addWidget(this.altitudeBiomes);
 		this.latitude = PresetWidgets.createCycle(LatitudeMode.values(), climate.latitude, RTFTranslationKeys.GUI_BUTTON_LATITUDE, (button, value) -> {
 			climate.latitude = value;
 			this.updateLatitudeSliders(value != LatitudeMode.OFF);
