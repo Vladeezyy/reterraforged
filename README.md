@@ -38,17 +38,17 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 
 | Minecraft | Release | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
-| 26.3 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.4 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
+| 26.3 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
+| 26.2 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 Every release has a NeoForge jar, a Fabric jar (Fabric API required) and a preset datapack for servers.
 New versions are released for 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4; 1.21.3 to 1.21.10 stay at 0.0.25.
@@ -172,6 +172,14 @@ and the selected preset's settings.
   presets saved before). Before, cacti went with Plant Density and Regions Unexplored's saguaros and Joshua trees with
   Tree Density, so more trees also filled the deserts. With Regions Unexplored, cactus blocks per chunk in its Saguaro
   Desert: 15 at 1, 28.5 at 2, none at 0; Tree and Plant Density at 2 leave them at 15. Needs Custom Biome Features.
+- **Rivers page** (0.0.42, [#55](https://github.com/Vladeezyy/reterraforged/issues/55)): higher limits: river Bank Width up to 200 (was 50), Bed Width up to 80 (was 20), Bed Depth up to 20 (was 10), wetland sizes up to 2000 (was 500); the valley is at least as wide as the banks. Applies to main and branch rivers. The defaults keep the rivers as in 0.0.41.
+- **Branch Amount** (0.0.42, Rivers page): how many branch rivers leave the rivers, 0 to 3 times the usual amount (1 = as before, 0 = none).
+- **River Size Variance** (0.0.42, Rivers page): 0 to 100 %; at 100 % each main river system with its branches is from half to twice as wide as the sliders set. 0 = as before.
+- **Cross-Continent Rivers** (0.0.42, Rivers page): 0 to 3 pairs of opposite main rivers joined into one river across the continent, as wide from end to end; a pair that would come close to another river, lake or the sea stays apart. Not used with the Experimental continent type.
+- **Separate Lakes** (0.0.42, lakes section): the share of lakes that lie beside the rivers instead of on them.
+- **Per-terrain Size** (0.0.42, [#52](https://github.com/Vladeezyy/reterraforged/issues/52), Terrain page): each of the nine terrain types (steppe, plains, hills, dales, plateau, badlands, torridonian, mountains, volcano) has a Size slider, 0.25 to 4, 1 by default: the terrain gets wider and taller together, keeping its shape, and is multiplied by the global Terrain Size. Big sizes need a higher World Height.
+- **Altitude Biomes** (0.0.42, [#52](https://github.com/Vladeezyy/reterraforged/issues/52), Climate page): 0 to 256 blocks, 55 in new presets, 0 = off. Land this many blocks above the sea and higher gets vanilla's mountain biomes by its height: plateau biomes and meadows, then snowy slopes and groves from 1.3 times as high (72 blocks at 55), then peaks from 1.7 times (94 blocks at 55); temperature and moisture pick which. Rivers, lakes, wetlands and volcanoes keep theirs. Tall hills and plateaus no longer show plains on top. Presets saved before read it as 0.
+- **Rock Line Steepness** (0.0.42, [#52](https://github.com/Vladeezyy/reterraforged/issues/52), Surface page): 0 to 3, 0.4 in new presets, 0 = as before. Above the erosion rock line only steep ground turns to rock; flat high ground keeps its grass, snow and trees. Presets saved before read it as 0.
 - **Island settings** (0.0.30, Islands page, [#38](https://github.com/Vladeezyy/reterraforged/issues/38)): Coast Noise Octaves (1 to 8, default 5), Coast Noise Gain (0 to 1, default 0.5) and Coast Noise Lacunarity (1 to 4, default 2) make island coasts rough instead of always smooth. Island Seed Offset (with a button for a random one) moves the islands to another layout. Distance From Continents (0 to 1, default 0) keeps islands away from continents: at 1 the nearest island is about 190 blocks from a continent and the median island 860, against 30 and 610 at 0. Continent Mountains (off by default) gives islands the continents' mountain noise; with the island mountain sliders at maximum, the highest point is about 300 instead of 235.
 - **Vegetation density** (0.0.30, Miscellaneous page, [#37](https://github.com/Vladeezyy/reterraforged/issues/37)): Grass Density (0 to 3), Tree Density (0 to 2) and Plant Density (0 to 3, flowers, bushes, mushrooms and other plants): 1 is the usual amount, 0 none. They need Custom Biome Features (on in Default). They also scale the vegetation of other mods' biomes, recognised by the names of their features (one with an unknown name stays as it is). At 1 they cost nothing. In new worlds they apply
 - **River current** (0.0.36, [#47](https://github.com/Vladeezyy/reterraforged/issues/47)): the water of ReTerraForged's rivers flows from each river's source to its mouth along its bends, pushes items, boats, mobs and players downstream and is drawn as flowing water. Streams Reflowing 2.17.5 can't read ReTerraForged's rivers, so the current turns on by itself when Streams Reflowing is installed. `config/reterraforged/rivers.conf`: `riverCurrent=auto` (default), `on` (also without Streams Reflowing) or `off`. World generation does not change. Since 0.0.38 the current also wins over the flow Streams Reflowing gives the still water of river beds when a player is near, which mostly ran upstream ([#48](https://github.com/Vladeezyy/reterraforged/pull/48)).
@@ -1126,17 +1134,17 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 
 | Minecraft | Релиз | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
-| 26.3 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.4 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
+| 26.3 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
+| 26.2 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.41](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.41-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.42](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.42-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 В каждом релизе — jar для NeoForge, jar для Fabric (нужен Fabric API) и датапак пресета для серверов.
 Новые версии выходят для 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 и 26.4; 1.21.3–1.21.10 остаются на 0.0.25.
@@ -1244,6 +1252,14 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
   Regions Unexplored — с «Плотностью деревьев», поэтому больше деревьев засаживало и пустыни. С Regions Unexplored в его
   Saguaro Desert блоков кактусов на чанк: 15 при 1, 28,5 при 2, ни одного при 0; «Плотность деревьев» и «Плотность
   растений» на 2 оставляют их на 15. Нужны «Свои элементы биомов».
+- **Страница «Реки»** (0.0.42, [#55](https://github.com/Vladeezyy/reterraforged/issues/55)): выше пределы: «Ширина берегов» до 200 (было 50), «Ширина русла» до 80 (было 20), «Глубина русла» до 20 (было 10), размеры болот до 2000 (было 500); долина не уже берегов. Относится к главным и ответвлённым рекам. По умолчанию реки как в 0.0.41.
+- **Количество притоков** (0.0.42, страница «Реки»): сколько ответвлённых рек отходит от рек, от 0 до 3 от обычного количества (1 — как раньше, 0 — ни одной).
+- **Разброс ширины рек** (0.0.42, страница «Реки»): от 0 до 100 %; при 100 % каждая система главной реки с ответвлениями от половины до двойной ширины заданной ползунками. 0 — как раньше.
+- **Реки через континент** (0.0.42, страница «Реки»): от 0 до 3 пар противоположных главных рек соединяются в одну реку через весь континент, одинаково широкую от конца до конца; пара, которая подошла бы близко к другой реке, озеру или морю, остаётся раздельной. Не используется с типом континента «Экспериментальный».
+- **Отдельные озёра** (0.0.42, раздел «Озёра»): доля озёр рядом с реками, а не на них.
+- **Размер по типу рельефа** (0.0.42, [#52](https://github.com/Vladeezyy/reterraforged/issues/52), страница «Рельеф»): у каждого из девяти типов рельефа (степь, равнины, холмы, долы, плато, бэдлендс, торридоньян, горы, вулкан) свой ползунок «Размер», от 0,25 до 4, по умолчанию 1: рельеф становится шире и выше одновременно, форма сохраняется; умножается на общий «Размер рельефа». Большие размеры требуют большей «Высоты мира».
+- **Биомы по высоте** (0.0.42, [#52](https://github.com/Vladeezyy/reterraforged/issues/52), страница «Климат»): от 0 до 256 блоков, в новых пресетах 55, 0 — выключено. Суша на такой высоте над морем и выше получает горные биомы ванили по высоте: биомы плато и луга, затем заснеженные склоны и рощи с 1,3 раза выше (72 блока при 55), затем пики с 1,7 раза (94 блока при 55); температура и влажность выбирают, какие. Реки, озёра, болота и вулканы сохраняют свои. Высокие холмы и плато больше не показывают равнину сверху. В сохранённых раньше пресетах — 0.
+- **Крутизна у линии камня** (0.0.42, [#52](https://github.com/Vladeezyy/reterraforged/issues/52), страница «Поверхность»): от 0 до 3, в новых пресетах 0,4, 0 — как раньше. Выше каменной линии эрозии в камень превращается только крутой склон; ровная высокая местность сохраняет траву, снег и деревья. В сохранённых раньше пресетах — 0.
 - **Настройки островов** (0.0.30, страница «Острова», [#38](https://github.com/Vladeezyy/reterraforged/issues/38)): «Октавы шума берегов» (от 1 до 8, по умолчанию 5), «Усиление шума берегов» (от 0 до 1, по умолчанию 0,5) и «Лакунарность шума берегов» (от 1 до 4, по умолчанию 2) делают берега островов неровными, а не всегда гладкими. «Смещение сида островов» (с кнопкой для случайного значения) переносит острова на другое расположение. «Расстояние от континентов» (от 0 до 1, по умолчанию 0) держит острова дальше от континентов: при 1 ближайший остров примерно в 190 блоках от континента, а медианный остров — в 860, против 30 и 610 при 0. «Горы континентов» (по умолчанию выключено) дают островам шум гор континентов; при максимальных ползунках гор островов самая высокая точка около 300 вместо 235.
 - **Плотность растительности** (0.0.30, страница «Прочее», [#37](https://github.com/Vladeezyy/reterraforged/issues/37)): «Плотность травы» (от 0 до 3), «Плотность деревьев» (от 0 до 2) и «Плотность растений» (от 0 до 3; цветы, кусты, грибы и другие растения): 1 — обычное количество, 0 — ни одного. Нужны «Свои элементы биомов» (включены в «По умолчанию»). Они меняют и растительность биомов других модов, которых узнают по именам элементов (элемент с неизвестным именем остаётся как есть). При 1 ничего не стоят. В новых мирах они действуют только там, где пресет строит рельеф, а не в других измерениях, которые используют те же биомы.
 - **Течение рек** (0.0.36, [#47](https://github.com/Vladeezyy/reterraforged/issues/47)): вода рек ReTerraForged течёт от истока к устью по изгибам русла, сносит вниз по течению предметы, лодки, мобов и игроков и рисуется текущей водой. Streams Reflowing 2.17.5 не умеет читать реки ReTerraForged, поэтому течение включается само, когда установлен Streams Reflowing. `config/reterraforged/rivers.conf`: `riverCurrent=auto` (по умолчанию), `on` (и без Streams Reflowing) или `off`. Генерация мира не меняется. С 0.0.38 течение берёт верх и над течением, которое Streams Reflowing даёт стоячей воде русел рядом с игроком и которое чаще шло вверх по реке ([#48](https://github.com/Vladeezyy/reterraforged/pull/48)).
