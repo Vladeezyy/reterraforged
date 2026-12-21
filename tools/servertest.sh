@@ -34,7 +34,9 @@
 # STREAMSFLOW=1 the water of the rivers flows downstream ("rtf streamsflow", #47; MODS=streams-reflowing, or riverCurrent=on in
 # run/server-<loader>/config/reterraforged/rivers.conf): run/streamsflow-<loader>.txt.
 # TILECACHE=1 biomes, surface heights and the structure rule asked before and after the tile is cached must agree.
-# BIOMESHARE=1|"<step> <radius>" the share of the land each biome has, in both worlds ("rtf biomeshare", run/biomeshare-<loader>-<rtf|vanilla>.txt).
+# BIOMESHARE=1|"<step> <radius>" the share of the land each biome has, in both worlds ("rtf biomeshare", run/biomeshare-<loader>-<rtf|vanilla>.txt),
+# also by the height above the sea (#52).
+# HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
 # SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # SNOWGRID="<biome> ..." snow layers on chunk edges against inside where each biome is (run/snowgrid-<loader>/, #28).
 # VEGETATION=1|"<biome> ..." trees, empty ground and plants per biome ("rtf vegetation", #37, run/vegetation-<loader>.txt, maps in run/vegetation-<loader>/).
@@ -423,6 +425,15 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF biomeshare\] \(rtf\|FAIL\)' 1200
         grep -o 'RTF biomeshare\] [rF].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
         cp "$dir/rtf-biomeshare-rtf.txt" "run/biomeshare-$loader-rtf.txt" 2>/dev/null
+    fi
+    # HIGHGROUND=<spots>: what the flat high ground is made of, by its height above the sea ("rtf highground", #52):
+    # run/highground-<loader>.txt
+    if [ -n "$HIGHGROUND" ] && [ -z "$NOPRESET" ]; then
+        rm -f "$dir/rtf-highground-rtf.txt"
+        echo "rtf highground $HIGHGROUND" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF highground\] \(rtf\|FAIL\)' 1500
+        grep -o 'RTF highground\] [rF].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
+        cp "$dir/rtf-highground-rtf.txt" "run/highground-$loader.txt" 2>/dev/null
     fi
     # VEGETATION=1 or VEGETATION="<biome> ...": trees, empty ground and plants per biome ("rtf vegetation", #37), first thing
     # in the new world: the time it reports is that of new chunks
