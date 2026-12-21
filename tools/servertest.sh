@@ -106,7 +106,7 @@ PY=$(command -v python3 >/dev/null && python3 -c '' 2>/dev/null && echo python3 
 # a modpack with Biomes O' Plenty and the like gets 4 GB (the biome mod test after the structure test filled 3 GB on
 # Fabric), the mod alone 3 GB
 # VEGETATION: the chunks of its biomes are still in memory when the self test starts (out of memory on Fabric with 3G)
-HEAP=$([ -n "$MODS$VEGETATION" ] && echo 4G || echo 3G)
+HEAP=${HEAP:-$([ -n "$MODS$VEGETATION" ] && echo 4G || echo 3G)}
 PORT=${PORT:-25599}  # another port lets two checkouts test at the same time
 TAG=$(pwd | cksum | cut -d' ' -f1)  # marks this checkout's server processes (a number: MSYS rewrites path-like args)
 FAILS=0
