@@ -24,6 +24,7 @@ public class ClimateSettings {
 	public static final float PLATEAU_WEIRDNESS = -0.42F, PLATEAU_WEIRDNESS_RANGE = 0.2F;
 	public static final int MIN_LATITUDE_SIZE = 1000, MAX_LATITUDE_SIZE = 50000, DEFAULT_LATITUDE_SIZE = 10000;
 	public static final float DEFAULT_LATITUDE_STRENGTH = 0.75F;
+	public static final int MAX_ALTITUDE_BIOMES = 256;
 
 	// the three settings of Latitude Climate, one object in the preset file
 	public record Latitude(LatitudeMode mode, int size, float strength) {
@@ -55,8 +56,10 @@ public class ClimateSettings {
 		// added in 0.0.40, 0 (off) for presets saved before: their worlds keep their biomes
 		Codec.FLOAT.optionalFieldOf("lowlandGroves", 0.0F).forGetter((o) -> o.lowlandGroves),
 		// added in 0.0.40, off for presets saved before and new ones: the temperature noise alone
-		Latitude.CODEC.optionalFieldOf("latitude", Latitude.OFF).forGetter((o) -> new Latitude(o.latitude, o.latitudeSize, o.latitudeStrength))
-	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes, lowlandGroves, latitude) -> {
+		Latitude.CODEC.optionalFieldOf("latitude", Latitude.OFF).forGetter((o) -> new Latitude(o.latitude, o.latitudeSize, o.latitudeStrength)),
+		// added in 0.0.41 (#52), 0 (off) for presets saved before: their worlds keep their biomes
+		Codec.INT.optionalFieldOf("altitudeBiomes", 0).forGetter((o) -> o.altitudeBiomes)
+	).apply(instance, (temperature, moisture, biomeShape, biomeEdgeShape, warmRainforestOceans, lowlandSwamps, swampMaxHeight, swampBasins, forests, snowyTundra, badlands, plateauBiomes, lowlandGroves, latitude, altitudeBiomes) -> {
 		ClimateSettings settings = new ClimateSettings(temperature, moisture, biomeShape, biomeEdgeShape);
 		settings.warmRainforestOceans = warmRainforestOceans;
 		settings.lowlandSwamps = lowlandSwamps;
@@ -70,6 +73,7 @@ public class ClimateSettings {
 		settings.latitude = latitude.mode();
 		settings.latitudeSize = latitude.size();
 		settings.latitudeStrength = latitude.strength();
+		settings.altitudeBiomes = altitudeBiomes;
 		return settings;
 	}));
 	
@@ -114,6 +118,12 @@ public class ClimateSettings {
     public LatitudeMode latitude = LatitudeMode.OFF;
     public int latitudeSize = DEFAULT_LATITUDE_SIZE;
     public float latitudeStrength = DEFAULT_LATITUDE_STRENGTH;
+    // Altitude Biomes (#52): land this many blocks above the sea and higher gets the climate of vanilla's mountains, by
+    // its height before the tile's filters: upland (vanilla's plateau biomes: meadows, savanna plateaus, the forests and
+    // taigas of the plateau table), from 1.3 times as high slopes (snowy slopes, groves), from 1.7 times as high peaks
+    // (jagged, frozen, stony peaks); the region's temperature and moisture pick which, as vanilla's table does
+    // (AltitudeBiomes). 0: off, the erosion and weirdness of the terrain types alone, as before 0.0.41
+    public int altitudeBiomes = 0;
 
     public ClimateSettings(RangeValue temperature, RangeValue moisture, BiomeShape biomeShape, BiomeNoise biomeEdgeShape) {
     	this.temperature = temperature;
@@ -136,6 +146,7 @@ public class ClimateSettings {
     	copy.latitude = this.latitude;
     	copy.latitudeSize = this.latitudeSize;
     	copy.latitudeStrength = this.latitudeStrength;
+    	copy.altitudeBiomes = this.altitudeBiomes;
     	return copy;
     }
     
