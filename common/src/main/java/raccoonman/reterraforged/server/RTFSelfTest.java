@@ -243,8 +243,8 @@ public final class RTFSelfTest {
 			String result = RTFHighGround.run(ctx.getSource().getServer(), 24);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}).then(Commands.argument("spots", IntegerArgumentType.integer(1, 256)).executes(ctx -> {
-			String result = RTFHighGround.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "spots"));
+		}).then(Commands.argument("spots", IntegerArgument.integer(1, 256)).executes(ctx -> {
+			String result = RTFHighGround.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "spots"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
 		}))).then(Commands.literal("surfacemap").then(Commands.argument("biome", net.minecraft.commands.arguments.IdentifierArgument.id()).executes(ctx -> {

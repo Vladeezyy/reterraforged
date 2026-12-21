@@ -232,6 +232,8 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES, "Plateau Biomes");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLATEAU_BIOMES), "How many of the plateaus get vanilla's plateau biomes (meadows, cherry groves, savanna plateaus) instead of the biomes of the land around them. 0%: as in ReTerraForged 0.0.6.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES, "Lowland Groves");
+			this.add(RTFTranslationKeys.GUI_SLIDER_ALTITUDE_BIOMES, "Altitude Biomes");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ALTITUDE_BIOMES), "Land this many blocks above the sea and higher gets vanilla's mountain biomes by its height: plateaus and meadows, then snowy slopes and groves from 1.3 times as high, then peaks from 1.7 times; the climate decides which. 0: off, the biomes follow the terrain types only, as before 0.0.42.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_LOWLAND_GROVES), "How many of the regions with the climate of cherry groves have them on flat and rolling land too, as vanilla does, not only on the plateaus. Biome mods' groves of that climate come with them. Off: as in ReTerraForged 0.0.39.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS, "Mushroom Islands");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ISLANDS), "The share of the archipelago whose islands are mushroom fields: mycelium, huge mushrooms and mooshrooms, with open sea around them. At 2 percent about one island in fifty. Off: no mushroom fields, as before.");
@@ -301,6 +303,8 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_DIRT_VARIANCE, "Dirt Variance");
 			this.add(RTFTranslationKeys.GUI_SLIDER_DIRT_MIN, "Dirt Min");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ROCK_STEEPNESS, "Rock Steepness");
+			this.add(RTFTranslationKeys.GUI_SLIDER_ROCK_LINE_STEEPNESS, "Rock Line Steepness");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ROCK_LINE_STEEPNESS), "Above the rock line (Rock Min and Rock Variance) only ground at least this steep turns to rock; flat high ground keeps its grass, snow and trees. 0: all ground above the line is rock, as before 0.0.42.");
 			this.add(RTFTranslationKeys.GUI_SLIDER_DIRT_STEEPNESS, "Dirt Steepness");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SCREE_STEEPNESS, "Scree Steepness");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ENTRANCE_CAVE_PROBABILITY, "Entrance Cave Chance");
