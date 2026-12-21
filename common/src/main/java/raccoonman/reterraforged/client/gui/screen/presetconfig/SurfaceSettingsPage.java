@@ -16,6 +16,7 @@ public class SurfaceSettingsPage extends PresetEditorPage {
 	private Slider dirtVariance;
 	private Slider dirtMin;
 	private Slider rockSteepness;
+	private Slider rockLineSteepness;
 	private Slider dirtSteepness; //TODO ensure is above rockSteepness
 	private Slider screeSteepness; //TODO ensure is above dirtSteepness
 	
@@ -56,6 +57,10 @@ public class SurfaceSettingsPage extends PresetEditorPage {
 			erosion.rockSteepness = (float) slider.scaleValue(value);
 			return value;
 		});
+		this.rockLineSteepness = PresetWidgets.createFloatSlider(erosion.rockLineSteepness, 0.0F, 3.0F, RTFTranslationKeys.GUI_SLIDER_ROCK_LINE_STEEPNESS, (slider, value) -> {
+			erosion.rockLineSteepness = (float) slider.scaleValue(value);
+			return value;
+		});
 		this.dirtSteepness = PresetWidgets.createFloatSlider(erosion.dirtSteepness, 0.0F, 3.0F, RTFTranslationKeys.GUI_SLIDER_DIRT_STEEPNESS, (slider, value) -> {
 			erosion.dirtSteepness = (float) slider.scaleValue(value);
 			return value;
@@ -71,6 +76,7 @@ public class SurfaceSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.dirtVariance);
 		this.left.addWidget(this.dirtMin);
 		this.left.addWidget(this.rockSteepness);
+		this.left.addWidget(this.rockLineSteepness);
 		this.left.addWidget(this.dirtSteepness);
 		this.left.addWidget(this.screeSteepness);
 	}
