@@ -39,6 +39,12 @@ while [ ${#todo[@]} -gt 0 ]; do
     p=${todo[0]}; todo=("${todo[@]:1}")
     [[ "$seen" == *" $p "* ]] && continue
     seen="$seen$p "
+    # a folder: all its jars as they are (a modpack's mods, e.g. from CurseForge), no dependencies looked up
+    if [ -d "$p" ]; then
+        for j in "$p"/*.jar; do cp "$j" "$DIR/"; basename "$j" >> "$DIR/.extramods"; done
+        echo "extra mods: $(ls "$p"/*.jar | wc -l | tr -d ' ') jars from $p"
+        continue
+    fi
     read -r url file deps < <(resolve "$p") || { echo "extramods: no $p for $MC $LOADER"; exit 1; }
     [ -n "$url" ] || { echo "extramods: no $p for $MC $LOADER"; exit 1; }
     [ -f "run/modcache/$file" ] || curl -fsSL -o "run/modcache/$file" "$url" || exit 1
