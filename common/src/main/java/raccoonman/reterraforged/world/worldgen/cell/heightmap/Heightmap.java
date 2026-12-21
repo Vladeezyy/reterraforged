@@ -5,6 +5,7 @@ import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import net.minecraft.core.HolderGetter;
 import raccoonman.reterraforged.data.worldgen.preset.PresetNoiseData;
 import raccoonman.reterraforged.data.worldgen.preset.PresetTerrainTypeNoise;
+import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.TerrainSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.IslandSettings;
@@ -43,7 +44,7 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
-public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns, float badlandsRegions, boolean biomeBalance, float lowlandGroves) {
+public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns, float badlandsRegions, boolean biomeBalance, float lowlandGroves, @org.jetbrains.annotations.Nullable AltitudeBiomes altitudeBiomes) {
 
 	// a block column as a tile's cell before its filters (TileGenerator, WorldLookup): the terrain, the rivers and the
 	// climate. farColumns (generation version 1): a column a float does not hold is interpolated (FarColumns)
@@ -197,6 +198,12 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         	cell.erosion = Erosion.LEVEL_2.mid();
         	cell.weirdness = Weirdness.MID_SLICE_VARIANT_ASCENDING.mid();
         }
+        // Altitude Biomes (ClimateSettings.altitudeBiomes, #52): the climate of vanilla's mountains by the height, last; it
+        // needs no temperature or moisture, so a cell without the climate has the same erosion and weirdness
+        cell.altitudeBiome = AltitudeBiomes.NONE;
+        if (this.altitudeBiomes != null) {
+        	this.altitudeBiomes.apply(cell, x, z);
+        }
 	}
 
 	// flat or rolling land above the sea of a Lowland Groves region: the climate of the cherry groves in vanilla's
@@ -308,7 +315,7 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         // off: no height is at most the water's
         int lowlandSwamps = preset.climate().lowlandSwamps;
         float lowlandSwampTop = lowlandSwamps > 0 ? levels.water(lowlandSwamps) : levels.water;
-        return new Heightmap(terrain, region, continent, climate, levels, controlPoints, terrainFrequency, beachNoise, fakeWaterBiomeResolver, Math.min(1.0F, preset.miscellaneous().mountainBiomeUsage), mountainBiomeMask, lowlandSwampTop, swampBasins, world.properties.generationFixes, world.properties.fixes(1), NoiseUtil.clamp(preset.climate().badlands, 0.0F, 1.0F), world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION), NoiseUtil.clamp(preset.climate().lowlandGroves, 0.0F, 1.0F));
+        return new Heightmap(terrain, region, continent, climate, levels, controlPoints, terrainFrequency, beachNoise, fakeWaterBiomeResolver, Math.min(1.0F, preset.miscellaneous().mountainBiomeUsage), mountainBiomeMask, lowlandSwampTop, swampBasins, world.properties.generationFixes, world.properties.fixes(1), NoiseUtil.clamp(preset.climate().badlands, 0.0F, 1.0F), world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION), NoiseUtil.clamp(preset.climate().lowlandGroves, 0.0F, 1.0F), AltitudeBiomes.make(Math.min(preset.climate().altitudeBiomes, ClimateSettings.MAX_ALTITUDE_BIOMES), levels, ctx.seed));
 	}
 
 	// the noise of the continents' mountains for the islands, at the islands' scale; its own seed, so the other noises keep theirs

@@ -275,7 +275,8 @@ public record ErodeFeature(Config config) implements Feature {
         float height = cell.height + rand.compute(x, z, 0) * config.heightModifier();
         float steepness = cell.gradient + rand.compute(x, z, 1) * config.slopeModifier();
 
-        if (steepness > config.rockSteepness() || height > ColumnDecorator.sampleNoise(x, z, config.rockVar(), config.rockMin())) {
+        // above the rock line: rock where it is steep enough for it (rockLineSteepness, #52; 0: everywhere, as in 0.0.6)
+        if (steepness > config.rockSteepness() || (config.rockLineSteepness() <= 0.0F || steepness > config.rockLineSteepness()) && height > ColumnDecorator.sampleNoise(x, z, config.rockVar(), config.rockMin())) {
             return rock(middle);
         }
 
@@ -315,11 +316,12 @@ public record ErodeFeature(Config config) implements Feature {
     // plainStone (Plain Stone Erosion): eroded rock slopes of plain stone; off, of the rock layer found below them (the
     // strata), as before 0.0.20 when the setting did nothing
     // volcanoSurface (Volcano Biome Usage): the share of volcanoes with a volcanic surface (isActiveVolcano)
-    public record Config(int rockVar, int rockMin, int dirtVar, int dirtMin, float rockSteepness, float dirtSteepness, float screeSteepness, float heightModifier, float slopeModifier, float sedimentModifier, float sedimentNoise, float screeValue, boolean plainStone, float volcanoSurface) {
+    // rockLineSteepness (Rock Line Steepness, #52): above the rock line only ground at least this steep is rock; 0: all of it
+    public record Config(int rockVar, int rockMin, int dirtVar, int dirtMin, float rockSteepness, float dirtSteepness, float screeSteepness, float heightModifier, float slopeModifier, float sedimentModifier, float sedimentNoise, float screeValue, boolean plainStone, float volcanoSurface, float rockLineSteepness) {
 		// the preset's erosion settings (PresetConfiguredFeatures registers the feature with them)
 		public static Config of(Preset preset) {
 			SurfaceSettings.Erosion erosion = preset.surface().erosion();
-			return new Config(erosion.rockVariance, erosion.rockMin, erosion.dirtVariance, erosion.dirtMin, erosion.rockSteepness, erosion.dirtSteepness, erosion.screeSteepness, 6F / 255F, 3F / 255F, 256, 3F / 255F, 0.55F, preset.miscellaneous().plainStoneErosion, preset.miscellaneous().volcanoBiomeUsage);
+			return new Config(erosion.rockVariance, erosion.rockMin, erosion.dirtVariance, erosion.dirtMin, erosion.rockSteepness, erosion.dirtSteepness, erosion.screeSteepness, 6F / 255F, 3F / 255F, 256, 3F / 255F, 0.55F, preset.miscellaneous().plainStoneErosion, preset.miscellaneous().volcanoBiomeUsage, erosion.rockLineSteepness);
 		}
 
 		public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -336,7 +338,8 @@ public record ErodeFeature(Config config) implements Feature {
 			Codec.FLOAT.fieldOf("sediment_noise").forGetter(Config::sedimentNoise),
 			Codec.FLOAT.fieldOf("screeValue").forGetter(Config::screeValue),
 			Codec.BOOL.optionalFieldOf("plain_stone", false).forGetter(Config::plainStone),
-			Codec.FLOAT.optionalFieldOf("volcano_surface", 0.0F).forGetter(Config::volcanoSurface)
+			Codec.FLOAT.optionalFieldOf("volcano_surface", 0.0F).forGetter(Config::volcanoSurface),
+			Codec.FLOAT.optionalFieldOf("rock_line_steepness", 0.0F).forGetter(Config::rockLineSteepness)
 		).apply(instance, Config::new));
 	}
 }

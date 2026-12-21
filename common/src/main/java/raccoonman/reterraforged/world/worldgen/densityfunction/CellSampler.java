@@ -25,6 +25,7 @@ import raccoonman.reterraforged.world.worldgen.biome.Continentalness;
 import raccoonman.reterraforged.world.worldgen.biome.Erosion;
 import raccoonman.reterraforged.world.worldgen.biome.Weirdness;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.AltitudeBiomes;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
@@ -278,6 +279,10 @@ public final class CellSampler {
 				alpha = NoiseUtil.lerp(alpha, beach, inland, 0.0F, 1.0F);
 				float continentalness = NoiseUtil.lerp(Continentalness.NEAR_INLAND.mid(), Continentalness.FAR_INLAND.max(), alpha);
 				// Lowland Groves: vanilla's plateau biomes are far inland, the groves reach down to the beaches
+				// Altitude Biomes: vanilla's plateau biomes are mid or far inland (AltitudeBiomes)
+				if (cell.altitudeBiome != AltitudeBiomes.NONE) {
+					return Math.max(continentalness, AltitudeBiomes.CONTINENTALNESS);
+				}
 				if (heightmap.isLowlandGrove(cell)) {
 					return Math.max(continentalness, Continentalness.FAR_INLAND.min() + 0.05F);
 				}
