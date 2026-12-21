@@ -49,6 +49,7 @@
 # MAX_TICK_TIME=<ms> the server's watchdog (vanilla's default is 60000); without it -1, no watchdog.
 # VANILLA_CLIENT=1 a client without any mod joins the world first (tools/vanillaclient.sh, macOS).
 # EXTRA_JVM="..." more JVM arguments for the server.
+# CONFIG_DIR=<folder> copies a modpack's config/ into the server (keep such runs in their own checkout: it stays).
 # MOD_JAR=<jar> (one loader) runs that jar instead of the newest build (a release's: the reference of FINGERPRINT_REF).
 # NEOFORGE=<version> the NeoForge server's (default: gradle.properties' neoforge_version), e.g. for a mod that needs a newer one.
 # FABRIC_LOADER=<version> FABRIC_API=<version> the Fabric server's (default: gradle.properties' fabric_*_test_version).
@@ -194,6 +195,11 @@ for loader in $LOADERS; do
     rm -f "$dir"/mods/reterraforged-*.jar
     cp "$jar" "$dir/mods/"
     bash tools/extramods.sh $loader "$dir/mods" $MODS || { FAILS=$((FAILS+1)); continue; }
+    # CONFIG_DIR=<folder>: a modpack's config/ over the server's (its ReTerraForged performance.conf left out: made for
+    # another machine)
+    if [ -n "$CONFIG_DIR" ]; then
+        mkdir -p "$dir/config"; cp -R "$CONFIG_DIR"/. "$dir/config/"; rm -f "$dir/config/reterraforged/performance.conf"
+    fi
     echo "eula=true" > "$dir/eula.txt"
     # pause-when-empty-seconds (1.21.2+, 60 by default): a server with no one on it stops ticking, entities too
     props="online-mode=false\nserver-port=$PORT\nlevel-seed=${SEED:-20261013}\nspawn-protection=0\nmax-players=5\nmax-tick-time=${MAX_TICK_TIME:--1}\nwhite-list=false\npause-when-empty-seconds=0\n"
