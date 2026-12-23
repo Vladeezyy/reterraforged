@@ -111,7 +111,7 @@ final class PresetStressTable {
 		Setting.ofBoolean("miscellaneous().plainStoneErosion", (p, v) -> p.miscellaneous().plainStoneErosion = v),
 		Setting.ofBoolean("miscellaneous().naturalSnowDecorator", (p, v) -> p.miscellaneous().naturalSnowDecorator = v),
 		Setting.ofBoolean("miscellaneous().snowLine.enabled", (p, v) -> p.miscellaneous().snowLine.enabled = v),
-		Setting.ofInt("miscellaneous().snowLine.height", -64, 1024, (p, v) -> p.miscellaneous().snowLine.height = v),
+		Setting.ofInt("miscellaneous().snowLine.height", -64, 2032, (p, v) -> p.miscellaneous().snowLine.height = v),
 		Setting.ofInt("miscellaneous().snowLine.variation", 0, 64, (p, v) -> p.miscellaneous().snowLine.variation = v),
 		Setting.ofInt("miscellaneous().snowLine.depth", 1, MiscellaneousSettings.SnowLine.MAX_DEPTH, (p, v) -> p.miscellaneous().snowLine.depth = v),
 		Setting.ofInt("miscellaneous().snowLine.peakDepth", 1, MiscellaneousSettings.SnowLine.MAX_DEPTH, (p, v) -> p.miscellaneous().snowLine.peakDepth = v),
@@ -259,13 +259,14 @@ final class PresetStressTable {
 		Setting.ofFloat("world().controlPoints.coast", 0.0F, 1.0F, (p, v) -> p.world().controlPoints.coast = v),
 		Setting.ofFloat("world().controlPoints.inland", 0.0F, 1.0F, (p, v) -> p.world().controlPoints.inland = v),
 		Setting.ofEnum("world().properties.spawnType", SpawnType.values(), (p, v) -> p.world().properties.spawnType = v),
-		Setting.ofInt("world().properties.worldHeight", 16, 1024, (p, v) -> p.world().properties.worldHeight = v).step(16),
+		Setting.ofInt("world().properties.worldHeight", 16, 2032, (p, v) -> p.world().properties.worldHeight = v).step(16),
 		Setting.ofBoolean("world().properties.altitudeCoolingFollowsHeight", (p, v) -> p.world().properties.altitudeCoolingFollowsHeight = v),
 		Setting.ofInt("world().properties.worldDepth", 0, 1024, (p, v) -> p.world().properties.worldDepth = v).step(16),
 		Setting.ofInt("world().properties.seaLevel", 0, 255, (p, v) -> p.world().properties.seaLevel = v),
 		Setting.ofInt("world().properties.oceanDepth", 0, 160, (p, v) -> p.world().properties.oceanDepth = v),
 		Setting.ofInt("world().properties.lavaLevel", -1024, 128, (p, v) -> p.world().properties.lavaLevel = v),
 		Setting.ofInt("world().properties.deepslateLevel", -1024, 256, (p, v) -> p.world().properties.deepslateLevel = v),
+		Setting.ofBoolean("world().properties.oresFollowDepth", (p, v) -> p.world().properties.oresFollowDepth = v),
 		Setting.ofBoolean("world().properties.generationFixes", (p, v) -> p.world().properties.generationFixes = v)
 	);
 

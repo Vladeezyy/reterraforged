@@ -20,6 +20,8 @@
 		"MixinStructure",
 		"StructurePlacementAccessor",
 		"StructureSetAccessor",
+		"HeightRangePlacementAccessor",
+		"MixinPlacedFeature",
 		"NoiseGeneratorSettingsAccessor",
 		"MixinRegistryDataLoader",
 		"MixinRegistrySetBuilder$EmptyTagLookup",

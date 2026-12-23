@@ -21,6 +21,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunction.NoiseHolder;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -36,6 +37,7 @@ import raccoonman.reterraforged.data.worldgen.compat.terrablender.TBNoiseRouterD
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.tags.RTFDensityFunctionTags;
+import raccoonman.reterraforged.world.worldgen.DeepOres;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.OverworldRegistries;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
@@ -74,6 +76,9 @@ class MixinRandomState {
 	@Unique
 	private boolean reTerraForgedFunctions;
 	
+	@Unique
+	@Nullable
+	private volatile DeepOres deepOres;
 	@Unique
 	private long seed;
 	@Unique
@@ -242,6 +247,19 @@ class MixinRandomState {
 		return this.preset;
 	}
 	
+	public DeepOres reterraforged$RTFRandomState$deepOres(ServerLevel level, ChunkGenerator generator) {
+		DeepOres ores = this.deepOres;
+		if(ores == null) {
+			synchronized(this) {
+				ores = this.deepOres;
+				if(ores == null) {
+					this.deepOres = ores = DeepOres.find(level, generator);
+				}
+			}
+		}
+		return ores;
+	}
+
 	public boolean reterraforged$RTFRandomState$hasReTerraForgedFunctions() {
 		return this.reTerraForgedFunctions;
 	}
