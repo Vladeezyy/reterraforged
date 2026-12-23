@@ -88,7 +88,7 @@ public record BouldersFeature(Config config) implements Feature {
 				continue;
 			}
 			if (buildings < 0) {
-				buildings = GroundUtils.hasBuildings(chunk) ? 1 : 0;
+				buildings = GroundUtils.hasBuildings(level, minX >> 4, minZ >> 4) ? 1 : 0;
 			}
 			if (buildings == 1) {
 				return placed;
@@ -104,7 +104,7 @@ public record BouldersFeature(Config config) implements Feature {
 			this.scree(level, random, pos, x, z, SIDES[side], 2 + random.nextInt(3));
 		}
 		if (random.nextFloat() < GROUP_CHANCE * amount) {
-			if (buildings < 0 ? GroundUtils.hasBuildings(chunk) : buildings == 1) {
+			if (buildings < 0 ? GroundUtils.hasBuildings(level, minX >> 4, minZ >> 4) : buildings == 1) {
 				return placed;
 			}
 			int x = minX + random.nextInt(16), z = minZ + random.nextInt(16);
