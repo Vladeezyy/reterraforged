@@ -22,8 +22,10 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.StructureSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.StructureSettings.StructureSetEntry;
+import raccoonman.reterraforged.registries.RTFRegistries;
 
 /**
  * The placement a structure set has without the preset. The structure page fills in an entry for every set it shows,

@@ -1,5 +1,6 @@
 package raccoonman.reterraforged.world.worldgen.noise.module;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

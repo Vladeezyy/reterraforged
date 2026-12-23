@@ -2,6 +2,7 @@ package raccoonman.reterraforged.world.worldgen.feature.placement;
 
 import java.util.List;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 

@@ -25,6 +25,7 @@ import raccoonman.reterraforged.world.worldgen.feature.template.decorator.Decora
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorator;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorators;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TreeContext;
+import raccoonman.reterraforged.world.worldgen.feature.template.paste.Paste;
 import raccoonman.reterraforged.world.worldgen.feature.template.paste.PasteConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.paste.PasteType;
 import raccoonman.reterraforged.world.worldgen.feature.template.placement.TemplatePlacement;

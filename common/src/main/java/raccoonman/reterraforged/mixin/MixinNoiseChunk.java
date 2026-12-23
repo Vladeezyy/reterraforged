@@ -1,5 +1,7 @@
 package raccoonman.reterraforged.mixin;
 
+import java.util.function.Function;
+
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,6 +34,8 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.C2MECompat;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.ClampToNearestUnit;
 import raccoonman.reterraforged.world.worldgen.densityfunction.ColumnCache;
+import raccoonman.reterraforged.world.worldgen.densityfunction.ConditionalFlatCache;
+import raccoonman.reterraforged.world.worldgen.densityfunction.LinearSplineFunction;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 
 @Mixin(NoiseChunk.class)
