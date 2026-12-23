@@ -38,6 +38,9 @@ public class PresetPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> ERODE = createKey("erode");
 	public static final ResourceKey<PlacedFeature> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<PlacedFeature> SWAMP_SURFACE = createKey("swamp_surface");
+	public static final ResourceKey<PlacedFeature> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<PlacedFeature> WINDFALL = createKey("windfall");
+	public static final ResourceKey<PlacedFeature> BOULDERS = createKey("boulders");
 
 	public static final ResourceKey<PlacedFeature> OAK_SMALL = createKey("oak/small");
 	public static final ResourceKey<PlacedFeature> OAK_FOREST = createKey("oak/forest");
@@ -103,6 +106,16 @@ public class PresetPlacedFeatures {
 			PlacementUtils.register(ctx, DECORATE_SNOW, features.getOrThrow(PresetConfiguredFeatures.DECORATE_SNOW));
 		}
 		
+		if(miscellaneous.fallenTrees > 0.0F) {
+			PlacementUtils.register(ctx, WINDFALL, features.getOrThrow(PresetConfiguredFeatures.WINDFALL));
+		}
+		if(miscellaneous.boulders > 0.0F) {
+			PlacementUtils.register(ctx, BOULDERS, features.getOrThrow(PresetConfiguredFeatures.BOULDERS));
+		}
+		if(miscellaneous.hasOceanFormations()) {
+			PlacementUtils.register(ctx, OCEAN_FORMATIONS, features.getOrThrow(PresetConfiguredFeatures.OCEAN_FORMATIONS));
+		}
+
 		PlacementUtils.register(ctx, SWAMP_SURFACE, features.getOrThrow(PresetConfiguredFeatures.SWAMP_SURFACE));
 		
         if(!miscellaneous.vanillaSprings) {

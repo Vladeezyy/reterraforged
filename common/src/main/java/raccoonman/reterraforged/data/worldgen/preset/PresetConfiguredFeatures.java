@@ -44,6 +44,9 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.SurfaceSettings;
 import raccoonman.reterraforged.world.worldgen.feature.DecorateSnowFeature;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
 import raccoonman.reterraforged.world.worldgen.feature.RTFFeatures;
+import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
+import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature;
+import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
 import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceModifier;
@@ -59,6 +62,9 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ERODE = createKey("erode");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> SWAMP_SURFACE = createKey("swamp_surface");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> WINDFALL = createKey("windfall");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> BOULDERS = createKey("boulders");
 
 	public static final ResourceKey<ConfiguredFeature<?, ?>> OAK_SMALL = createKey("oak/small");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> OAK_FOREST = createKey("oak/forest");
@@ -121,6 +127,16 @@ public class PresetConfiguredFeatures {
 			FeatureUtils.register(ctx, DECORATE_SNOW, RTFFeatures.DECORATE_SNOW, new DecorateSnowFeature.Config(miscellaneous.naturalSnowDecorator, miscellaneous.smoothLayerDecorator, erodeConfig, miscellaneous.snowLine.enabled ? miscellaneous.snowLine.height : -1, miscellaneous.snowLine.variation, miscellaneous.snowLine.depth, miscellaneous.snowLine.peakDepth, miscellaneous.snowLine.depthRange));
 		}
 		
+		if(miscellaneous.fallenTrees > 0.0F) {
+			FeatureUtils.register(ctx, WINDFALL, RTFFeatures.WINDFALL, new WindfallFeature.Config(miscellaneous.fallenTrees));
+		}
+		if(miscellaneous.boulders > 0.0F) {
+			FeatureUtils.register(ctx, BOULDERS, RTFFeatures.BOULDERS, new BouldersFeature.Config(miscellaneous.boulders));
+		}
+		if(miscellaneous.hasOceanFormations()) {
+			FeatureUtils.register(ctx, OCEAN_FORMATIONS, RTFFeatures.OCEAN_FORMATIONS, new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, miscellaneous.iceSheets, miscellaneous.iceSheetSize));
+		}
+
 		FeatureUtils.register(ctx, SWAMP_SURFACE, RTFFeatures.SWAMP_SURFACE, new SwampSurfaceFeature.Config(Blocks.CLAY.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.DIRT.defaultBlockState(), preset.world().properties.generationFixes));
 		
 		if(miscellaneous.customBiomeFeatures) {

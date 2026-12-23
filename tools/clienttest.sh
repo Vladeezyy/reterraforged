@@ -25,7 +25,9 @@ elif [ ! -f "$WORLD/level.dat" ]; then echo "no $WORLD, run tools/servertest.sh 
 mkdir -p "$RUN/saves" "$OUT"
 bash tools/extramods.sh $LOADER "$RUN/mods" $MODS || exit 1
 [ -n "$BIOMES" ] && export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS:+$JDK_JAVA_OPTIONS }-Drtf.clientbiomes=$BIOMES"
-# SPOTS="x,z;x,z": a screenshot looking down at each place (the pits "rtf holes" lists); "x,z,distance,pitch" sets the camera
+# SPOTS="x,z;x,z": a screenshot looking down at each place (the pits "rtf holes" lists); "x,z,distance,pitch" or "x,y,z,yaw,pitch" sets the camera
+# SPOTS_ONLY=1: only these places, without the usual scenes
+[ -n "$SPOTS_ONLY" ] && export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS:+$JDK_JAVA_OPTIONS }-Drtf.clientspotsonly=true"
 [ -n "$SPOTS" ] && export JDK_JAVA_OPTIONS="${JDK_JAVA_OPTIONS:+$JDK_JAVA_OPTIONS }-Drtf.clientspots=$SPOTS"
 # gui with RAIN=1: the new world is checked in the rain in the nearest plains (RTFRainProbe: rain sounds, the biome the
 # rain is decided by, Ecliptic Seasons' surface biome when it is installed, #22); RAIN=vanilla makes the world with vanilla

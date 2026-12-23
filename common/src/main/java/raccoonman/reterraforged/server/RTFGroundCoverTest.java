@@ -1,0 +1,164 @@
+package raccoonman.reterraforged.server;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import com.mojang.datafixers.util.Pair;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.core.Direction;
+import raccoonman.reterraforged.RTFCommon;
+import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
+import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
+
+/**
+ * "rtf groundcover [biome biome ...]" (with -Drtf.selftest=true): builds 14 x 14 chunks in some biomes and counts the fallen trees and the
+ * groups of boulders in them, with places to look at. A lying log with nothing but air under it for more than two
+ * blocks in a row fails the test.
+ */
+public final class RTFGroundCoverTest {
+	private static final int CHUNKS = 14;
+	private static final String[] BIOMES = { "forest", "taiga", "old_growth_pine_taiga", "dark_forest", "jungle", "birch_forest", "savanna", "plains", "desert", "windswept_hills", "stony_peaks", "snowy_taiga" };
+
+	private RTFGroundCoverTest() {
+	}
+
+	public static String run(MinecraftServer server, String only) {
+		ServerLevel level = server.overworld();
+		int trees = 0, hanging = 0;
+		for (String name : BIOMES) {
+			if (only != null && !List.of(only.split(" ")).contains(name)) {
+				continue;
+			}
+			ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(name));
+			Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(b -> b.is(key), new BlockPos(0, 100, 0), 6400, 32, 64);
+			if (found == null) {
+				RTFCommon.LOGGER.info("[RTF groundcover] {} not found", name);
+				continue;
+			}
+			WindfallFeature.PLACED.clear();
+			WindfallFeature.BRANCHES.clear();
+			BouldersFeature.PLACED.clear();
+			BouldersFeature.SCREE.clear();
+			int cx = found.getFirst().getX() >> 4, cz = found.getFirst().getZ() >> 4;
+			long time = System.nanoTime();
+			for (int x = 0; x < CHUNKS; x++) for (int z = 0; z < CHUNKS; z++) level.getChunk(cx + x - CHUNKS / 2, cz + z - CHUNKS / 2, ChunkStatus.FULL, true);
+			time = System.nanoTime() - time;
+			List<WindfallFeature.Placed> felled = new ArrayList<>(WindfallFeature.PLACED);
+			List<BlockPos> rocks = new ArrayList<>(BouldersFeature.PLACED);
+			trees += felled.size();
+			for (WindfallFeature.Placed tree : felled) {
+				String bad = hangs(level, tree);
+				if (bad != null) {
+					hanging++;
+					RTFCommon.LOGGER.info("[RTF groundcover] hanging log at {} (tree {})", bad, tree.pos().toShortString());
+				}
+			}
+			List<BlockPos> branches = new ArrayList<>(WindfallFeature.BRANCHES);
+			for (BlockPos branch : branches) {
+				boolean held = false;
+				// on a log, or on a rock: vanilla's boulders of a neighbour chunk replace whatever is there, the trunk too
+				for (Direction direction : Direction.values()) {
+					BlockState next = level.getBlockState(branch.relative(direction));
+					held |= next.blocksMotion() && !next.is(BlockTags.LEAVES);
+				}
+				if (!held && level.getBlockState(branch).is(BlockTags.LOGS)) {
+					hanging++;
+					RTFCommon.LOGGER.info("[RTF groundcover] loose branch at {}", branch.toShortString());
+				}
+			}
+			List<BlockPos> scree = new ArrayList<>(BouldersFeature.SCREE);
+			RTFCommon.LOGGER.info(String.format(Locale.ROOT, "[RTF groundcover] %s: %d fallen trees, %d groups of boulders, %d big rocks under slopes, %d columns with a lying log, %.1f ms a chunk; cameras tree=%s boulder=%s scree=%s", name, felled.size(), rocks.size(), scree.size(), lying(level, cx - CHUNKS / 2, cz - CHUNKS / 2), time / 1.0e6 / (CHUNKS * CHUNKS), camera(level, felled.stream().map(RTFGroundCoverTest::points).toList(), 11.0), camera(level, rocks(rocks), 13.0), camera(level, rocks(scree), 16.0)));
+		}
+		String result = "[RTF groundcover] " + (hanging == 0 ? "PASS " : "FAIL ") + trees + " fallen trees, " + hanging + " hang in the air";
+		RTFCommon.LOGGER.info(result);
+		return result;
+	}
+
+	// logs on their side right on the ground, of any mod
+	private static int lying(ServerLevel level, int minX, int minZ) {
+		int count = 0;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int i = 0; i < CHUNKS * CHUNKS; i++) {
+			ChunkAccess chunk = level.getChunk(minX + i % CHUNKS, minZ + i / CHUNKS);
+			for (int c = 0; c < 256; c++) {
+				int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c & 15, c >> 4);
+				BlockState state = chunk.getBlockState(pos.set(c & 15, y, c >> 4));
+				if (state.is(BlockTags.LOGS) && state.hasProperty(RotatedPillarBlock.AXIS) && state.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y && chunk.getBlockState(pos.set(c & 15, y - 1, c >> 4)).is(BlockTags.SUBSTRATE_OVERWORLD)) {
+					count++;
+				}
+			}
+		}
+		return count;
+	}
+
+	// a place in the open that sees all of the points, "x,y,z,yaw,pitch" for tools/clienttest.sh SPOTS
+	private static String camera(ServerLevel level, List<double[][]> things, double distance) {
+		String best = "";
+		int most = 0;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (double[][] points : things) {
+			double[] middle = points[points.length / 2];
+			for (int a = 0; a < 16; a++) {
+				for (double up = 2.5; up <= 5.5; up += 1.5) {
+					double x = middle[0] + Math.cos(a * Math.PI / 8) * distance, y = middle[1] + up, z = middle[2] + Math.sin(a * Math.PI / 8) * distance;
+					int seen = 0;
+					for (double[] p : points) {
+						boolean clear = true;
+						for (double t = 0.0; t < 0.8 && clear; t += 0.02) {
+							BlockState state = level.getBlockState(pos.set((int) Math.floor(x + (p[0] - x) * t), (int) Math.floor(y + (p[1] - y) * t), (int) Math.floor(z + (p[2] - z) * t)));
+							clear = !state.blocksMotion() && !state.is(BlockTags.LEAVES) && state.getFluidState().isEmpty();
+						}
+						if (clear) seen++;
+					}
+					int score = seen * 100 / points.length + (seen == points.length ? points.length : 0);
+					if (score > most) {
+						most = score;
+						double dx = middle[0] - x, dy = middle[1] - y - 0.6, dz = middle[2] - z;
+						best = String.format(Locale.ROOT, "%.0f,%.0f,%.0f,%.0f,%.0f", x, y, z, Math.toDegrees(Math.atan2(-dx, dz)), Math.toDegrees(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	private static List<double[][]> rocks(List<BlockPos> list) {
+		return list.stream().map(p -> new double[][] { { p.getX() + 0.5, p.getY() + 7, p.getZ() + 0.5 }, { p.getX() + 0.5, p.getY() + 4, p.getZ() + 5.5 }, { p.getX() + 5.5, p.getY() + 4, p.getZ() + 0.5 }, { p.getX() + 0.5, p.getY() + 4, p.getZ() - 4.5 }, { p.getX() - 4.5, p.getY() + 4, p.getZ() + 0.5 } }).toList();
+	}
+
+	private static double[][] points(WindfallFeature.Placed tree) {
+		double[][] points = new double[tree.base().length][];
+		for (int i = 0; i < points.length; i++) points[i] = new double[] { tree.pos().getX() + 0.5 + tree.way().getStepX() * i, tree.base()[i] + tree.width() + 0.9, tree.pos().getZ() + 0.5 + tree.way().getStepZ() * i };
+		return points;
+	}
+
+	private static String hangs(ServerLevel level, WindfallFeature.Placed tree) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		Direction side = tree.way().getClockWise();
+		int air = 0;
+		for (int i = tree.from(); i < tree.base().length; i++) {
+			boolean lies = false;
+			for (int w = 0; w < tree.width(); w++) {
+				lies |= level.getBlockState(pos.set(tree.pos().getX() + tree.way().getStepX() * i + side.getStepX() * w, tree.base()[i], tree.pos().getZ() + tree.way().getStepZ() * i + side.getStepZ() * w)).blocksMotion();
+			}
+			air = lies ? 0 : air + 1;
+			if (air > 2) return pos.toShortString();
+		}
+		return null;
+	}
+}

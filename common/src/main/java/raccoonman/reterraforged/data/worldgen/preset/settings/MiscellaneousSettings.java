@@ -42,13 +42,26 @@ public class MiscellaneousSettings {
 		// added in 0.0.40: presets saved before have the templates as they are
 		Codec.FLOAT.optionalFieldOf("treeVariety", 0.0F).forGetter((s) -> s.treeVariety),
 		// added in 0.0.41 (#54): before, cacti went with the plants and saguaros and Joshua trees with the trees
-		Codec.FLOAT.optionalFieldOf("desertPlantDensity", 1.0F).forGetter((s) -> s.desertPlantDensity)
-	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety, desertPlantDensity) -> {
+		Codec.FLOAT.optionalFieldOf("desertPlantDensity", 1.0F).forGetter((s) -> s.desertPlantDensity),
+		// added in 0.0.43 (#51), 0 (none) for presets saved before
+		Codec.FLOAT.optionalFieldOf("seaStacks", 0.0F).forGetter((s) -> s.seaStacks),
+		Codec.INT.optionalFieldOf("seaStackHeight", MiscellaneousSettings.DEFAULT_SEA_STACK_HEIGHT).forGetter((s) -> s.seaStackHeight),
+		Codec.FLOAT.optionalFieldOf("iceSheets", 0.0F).forGetter((s) -> s.iceSheets),
+		Codec.INT.optionalFieldOf("iceSheetSize", MiscellaneousSettings.DEFAULT_ICE_SHEET_SIZE).forGetter((s) -> s.iceSheetSize),
+		Codec.FLOAT.optionalFieldOf("fallenTrees", 0.0F).forGetter((s) -> s.fallenTrees),
+		Codec.FLOAT.optionalFieldOf("boulders", 0.0F).forGetter((s) -> s.boulders)
+	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety, desertPlantDensity, seaStacks, seaStackHeight, iceSheets, iceSheetSize, fallenTrees, boulders) -> {
 		settings.grassDensity = grassDensity;
 		settings.treeDensity = treeDensity;
 		settings.plantDensity = plantDensity;
 		settings.treeVariety = treeVariety;
 		settings.desertPlantDensity = desertPlantDensity;
+		settings.seaStacks = seaStacks;
+		settings.seaStackHeight = seaStackHeight;
+		settings.iceSheets = iceSheets;
+		settings.iceSheetSize = iceSheetSize;
+		settings.fallenTrees = fallenTrees;
+		settings.boulders = boulders;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -56,6 +69,11 @@ public class MiscellaneousSettings {
 	public static final float MAX_TREE_DENSITY = 2.0F;
 	public static final float MAX_PLANT_DENSITY = 3.0F;
 	public static final float MAX_DESERT_PLANT_DENSITY = 3.0F;
+	public static final float MAX_SEA_STACKS = 3.0F;
+	public static final float MAX_FALLEN_TREES = 3.0F;
+	public static final float MAX_BOULDERS = 3.0F;
+	public static final int MIN_SEA_STACK_HEIGHT = 10, MAX_SEA_STACK_HEIGHT = 120, DEFAULT_SEA_STACK_HEIGHT = 45;
+	public static final int MIN_ICE_SHEET_SIZE = 12, MAX_ICE_SHEET_SIZE = 200, DEFAULT_ICE_SHEET_SIZE = 32;
 	
 	public boolean smoothLayerDecorator;
 	public int strataRegionSize;
@@ -72,6 +90,15 @@ public class MiscellaneousSettings {
 	public float plantDensity = 1.0F;
 	// cacti, saguaros, Joshua trees and dead bushes, apart from the trees and plants (#54)
 	public float desertPlantDensity = 1.0F;
+	// #51 (OceanFormations): how many groups of sea stacks stand off the coasts (1 the usual amount, 0 none) and how high
+	// the tallest are; the share of the frozen seas under split ice sheets (0 none, 1 all) and how wide a floe is, in blocks
+	public float seaStacks = 0.0F;
+	public int seaStackHeight = DEFAULT_SEA_STACK_HEIGHT;
+	public float iceSheets = 0.0F;
+	public int iceSheetSize = DEFAULT_ICE_SHEET_SIZE;
+	// fallen trees in the woods (WindfallFeature), boulders and scree (BouldersFeature): 1 the usual amount, 0 none
+	public float fallenTrees = 0.0F;
+	public float boulders = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -142,7 +169,17 @@ public class MiscellaneousSettings {
 		copy.plantDensity = this.plantDensity;
 		copy.desertPlantDensity = this.desertPlantDensity;
 		copy.treeVariety = this.treeVariety;
+		copy.seaStacks = this.seaStacks;
+		copy.seaStackHeight = this.seaStackHeight;
+		copy.iceSheets = this.iceSheets;
+		copy.iceSheetSize = this.iceSheetSize;
+		copy.fallenTrees = this.fallenTrees;
+		copy.boulders = this.boulders;
 		return copy;
+	}
+
+	public boolean hasOceanFormations() {
+		return this.seaStacks > 0.0F || this.iceSheets > 0.0F;
 	}
 
 	/**
