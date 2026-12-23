@@ -16,6 +16,9 @@ public class RTFFeatures {
 	public static final Feature<ErodeFeature.Config> ERODE = register("erode", new ErodeFeature(ErodeFeature.Config.CODEC));
 	public static final Feature<DecorateSnowFeature.Config> DECORATE_SNOW = register("decorate_snow", new DecorateSnowFeature(DecorateSnowFeature.Config.CODEC));
 	public static final Feature<SwampSurfaceFeature.Config> SWAMP_SURFACE = register("swamp_surface", new SwampSurfaceFeature(SwampSurfaceFeature.Config.CODEC));
+	public static final Feature<OceanFormationsFeature.Config> OCEAN_FORMATIONS = register("ocean_formations", new OceanFormationsFeature(OceanFormationsFeature.Config.CODEC));
+	public static final Feature<WindfallFeature.Config> WINDFALL = register("windfall", new WindfallFeature(WindfallFeature.Config.CODEC));
+	public static final Feature<BouldersFeature.Config> BOULDERS = register("boulders", new BouldersFeature(BouldersFeature.Config.CODEC));
 	
 	public static void bootstrap() {
 	}
