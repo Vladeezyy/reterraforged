@@ -9,6 +9,7 @@ import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -35,6 +36,7 @@ import raccoonman.reterraforged.data.worldgen.compat.terrablender.TBNoiseRouterD
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.tags.RTFDensityFunctionTags;
+import raccoonman.reterraforged.world.worldgen.DeepOres;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.OverworldRegistries;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
@@ -69,6 +71,9 @@ class MixinRandomState {
 	@Unique
 	@Nullable
 	private volatile BiPredicate<Integer, Integer> spawnWater;
+	@Unique
+	@Nullable
+	private volatile DeepOres deepOres;
 	// TerraBlender's region choice from the preset's biome regions (MixinParameterList)
 	@Unique
 	@Nullable
@@ -274,5 +279,18 @@ class MixinRandomState {
 		this.spawnSearchCenter = null;
 		this.spawnWater = null;
 		this.tbUniqueness = null;
+	}
+
+	public DeepOres reterraforged$RTFRandomState$deepOres(ServerLevel level, ChunkGenerator generator) {
+		DeepOres ores = this.deepOres;
+		if(ores == null) {
+			synchronized(this) {
+				ores = this.deepOres;
+				if(ores == null) {
+					this.deepOres = ores = DeepOres.find(level, generator);
+				}
+			}
+		}
+		return ores;
 	}
 }
