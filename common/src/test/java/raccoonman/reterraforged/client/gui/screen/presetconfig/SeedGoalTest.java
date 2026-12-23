@@ -51,6 +51,18 @@ class SeedGoalTest {
 		assertEquals(0, land.islandAtSpawn());
 	}
 
+	// the spawn type Islands: the island nearest the middle, though the middle is far out at sea
+	@Test
+	void theSpawnMovesToTheNearestLand() {
+		SeedGoal.Land land = ocean();
+		box(land.sea, 80, 60, 8, false);
+		box(land.sea, 10, 60, 8, false);
+		assertFalse(SeedGoal.LONE_ISLAND.matches(land));
+		land.spawnOnLand();
+		assertEquals(80, land.spawnX);
+		assertTrue(SeedGoal.LONE_ISLAND.matches(land));
+	}
+
 	@Test
 	void manyIslandsAreAnArchipelago() {
 		SeedGoal.Land land = ocean();

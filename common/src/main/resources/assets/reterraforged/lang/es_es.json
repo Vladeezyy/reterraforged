@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "Parar",
   "reterraforged.gui.seedFinder.status": "Semillas probadas: %s, encontradas: %s",
   "reterraforged.gui.seedFinder.nothing": "Ninguna de %s semillas lo tiene. Inténtalo de nuevo o elige otra cosa.",
+  "reterraforged.gui.seedFinder.needsIslands": "Las islas necesitan «%s» activado y «%s: %s»",
   "reterraforged.gui.seedFinder.failed": "La búsqueda se detuvo con un error, mira el registro",
   "reterraforged.gui.seedFinder.use": "Usar esta semilla",
   "reterraforged.gui.seedFinder.bigContinent": "Continente grande",

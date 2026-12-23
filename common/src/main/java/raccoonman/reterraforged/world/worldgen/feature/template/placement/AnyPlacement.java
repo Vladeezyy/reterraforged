@@ -1,7 +1,5 @@
 package raccoonman.reterraforged.world.worldgen.feature.template.placement;
 
-import com.mojang.serialization.Codec;
-
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelAccessor;

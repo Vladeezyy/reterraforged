@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "停止",
   "reterraforged.gui.seedFinder.status": "已尝试种子：%s，找到：%s",
   "reterraforged.gui.seedFinder.nothing": "%s 个种子都不符合。请重试或选择其他条件。",
+  "reterraforged.gui.seedFinder.needsIslands": "岛屿需要开启“%s”，并设为“%s：%s”",
   "reterraforged.gui.seedFinder.failed": "搜索因错误而停止，请查看日志",
   "reterraforged.gui.seedFinder.use": "使用此种子",
   "reterraforged.gui.seedFinder.bigContinent": "大型大陆",

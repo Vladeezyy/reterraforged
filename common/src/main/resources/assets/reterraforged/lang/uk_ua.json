@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "Стоп",
   "reterraforged.gui.seedFinder.status": "Перевірено зерен: %s, знайдено: %s",
   "reterraforged.gui.seedFinder.nothing": "Жодне з %s зерен не підійшло. Спробуйте ще раз або виберіть інше.",
+  "reterraforged.gui.seedFinder.needsIslands": "Для островів потрібні увімкнені «%s» та «%s: %s»",
   "reterraforged.gui.seedFinder.failed": "Пошук зупинився з помилкою, вона в журналі",
   "reterraforged.gui.seedFinder.use": "Взяти це зерно",
   "reterraforged.gui.seedFinder.bigContinent": "Великий континент",

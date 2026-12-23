@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "Arrêter",
   "reterraforged.gui.seedFinder.status": "Graines essayées : %s, trouvées : %s",
   "reterraforged.gui.seedFinder.nothing": "Aucune des %s graines ne convient. Réessayez ou choisissez autre chose.",
+  "reterraforged.gui.seedFinder.needsIslands": "Les îles demandent « %s » activé et « %s : %s »",
   "reterraforged.gui.seedFinder.failed": "La recherche s’est arrêtée sur une erreur, voir le journal",
   "reterraforged.gui.seedFinder.use": "Utiliser cette graine",
   "reterraforged.gui.seedFinder.bigContinent": "Grand continent",

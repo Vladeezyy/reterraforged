@@ -1,7 +1,5 @@
 package raccoonman.reterraforged.world.worldgen.floatproviders;
 
-import com.mojang.serialization.Codec;
-
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.valueproviders.FloatProvider;

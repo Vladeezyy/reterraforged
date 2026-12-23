@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "停止",
   "reterraforged.gui.seedFinder.status": "試したシード値: %s、見つかった数: %s",
   "reterraforged.gui.seedFinder.nothing": "%s個のシード値に該当するものはありませんでした。もう一度試すか、別の条件を選んでください。",
+  "reterraforged.gui.seedFinder.needsIslands": "島には「%s」をオンにし、「%s：%s」にする必要があります",
   "reterraforged.gui.seedFinder.failed": "エラーで検索が止まりました。ログを確認してください",
   "reterraforged.gui.seedFinder.use": "このシード値を使う",
   "reterraforged.gui.seedFinder.bigContinent": "大きな大陸",

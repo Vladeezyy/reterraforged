@@ -1,7 +1,5 @@
 package raccoonman.reterraforged.registries;
 
-import com.mojang.serialization.Codec;
-
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import raccoonman.reterraforged.platform.RegistryUtil;

@@ -1,7 +1,5 @@
 package raccoonman.reterraforged.world.worldgen.heightproviders;
 
-import com.mojang.serialization.Codec;
-
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;

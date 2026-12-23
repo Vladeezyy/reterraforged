@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "Стоп",
   "reterraforged.gui.seedFinder.status": "Проверено сидов: %s, найдено: %s",
   "reterraforged.gui.seedFinder.nothing": "Ни один из %s сидов не подошёл. Попробуйте ещё раз или выберите другое.",
+  "reterraforged.gui.seedFinder.needsIslands": "Для островов нужны включённые «%s» и «%s: %s»",
   "reterraforged.gui.seedFinder.failed": "Поиск остановился с ошибкой, она в логе",
   "reterraforged.gui.seedFinder.use": "Взять этот сид",
   "reterraforged.gui.seedFinder.bigContinent": "Большой континент",

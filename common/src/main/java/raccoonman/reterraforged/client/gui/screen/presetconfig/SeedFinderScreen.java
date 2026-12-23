@@ -17,6 +17,9 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import raccoonman.reterraforged.RTFCommon;
+import raccoonman.reterraforged.client.data.RTFTranslationKeys;
+import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
+import raccoonman.reterraforged.data.worldgen.preset.settings.SpawnType;
 
 /**
  * Looks for seeds with a chosen kind of land around the spawn (SeedSearch) and shows their maps; a click on one takes
@@ -30,7 +33,9 @@ public final class SeedFinderScreen extends Screen {
 	private static final String STATUS = KEY + ".status";
 	private static final String NOTHING = KEY + ".nothing";
 	private static final String FAILED = KEY + ".failed";
+	private static final String NEEDS_ISLANDS = KEY + ".needsIslands";
 	private static final String USE = KEY + ".use";
+	private static final String SPAWN_ISLANDS = RTFCommon.MOD_ID + ".gui.enum.spawntype.islands";
 	private static final int COLUMNS = 3, ROWS = 2, GAP = 6, TOP = 62, LINE = 10;
 	// the choice of the last time, while the game runs
 	private static SeedGoal lastGoal = SeedGoal.BIG_CONTINENT;
@@ -82,13 +87,20 @@ public final class SeedFinderScreen extends Screen {
 
 	private void start() {
 		this.freeTextures();
-		this.search = new SeedSearch(this.page.getPreset().getPreset().copy(), this.parent.getSettings().worldgenLoadContext(), this.goal, new SplittableRandom());
+		this.search = new SeedSearch(this.preset().copy(), this.parent.getSettings().worldgenLoadContext(), this.goal, new SplittableRandom());
 		Util.backgroundExecutor().execute(this.search);
+	}
+
+	// this preset has no islands at its spawn, so no seed has them
+	private boolean missesIslands() {
+		Preset preset = this.preset();
+		return this.goal.needsIslands() && !(preset.island().enableArchipelago && preset.world().properties.spawnType == SpawnType.ISLANDS);
 	}
 
 	private void updateButtons() {
 		boolean searching = this.searching();
 		this.findButton.setMessage(Component.translatable(searching ? STOP : FIND));
+		this.findButton.active = searching || !this.missesIslands();
 		this.goalButton.active = !searching;
 	}
 
@@ -120,6 +132,12 @@ public final class SeedFinderScreen extends Screen {
 		super.render(graphics, mouseX, mouseY, partialTicks);
 		graphics.drawCenteredString(this.font, this.title, this.width / 2, 9, 0xFFFFFFFF);
 		SeedSearch search = this.search;
+		if(!this.searching() && this.missesIslands()) {
+			Component needed = Component.translatable(NEEDS_ISLANDS, Component.translatable(RTFTranslationKeys.GUI_BUTTON_ENABLE_ARCHIPELAGO),
+				Component.translatable(RTFTranslationKeys.GUI_BUTTON_SPAWN_TYPE), Component.translatable(SPAWN_ISLANDS));
+			graphics.drawCenteredString(this.font, needed, this.width / 2, 49, 0xFFFFAA55);
+			return;
+		}
 		if(search == null) {
 			return;
 		}
@@ -137,10 +155,10 @@ public final class SeedFinderScreen extends Screen {
 			graphics.blit(this.textures.get(i), x, y, 0, 0, size, size, size, size);
 			graphics.renderOutline(x - 1, y - 1, size + 2, size + 2, i == hovered ? 0xFFFFFF55 : 0xFF505050);
 			// the spawn
-			int middle = size / 2;
-			graphics.fill(x + middle - 3, y + middle, x + middle + 4, y + middle + 1, 0xFFFF3030);
-			graphics.fill(x + middle, y + middle - 3, x + middle + 1, y + middle + 4, 0xFFFF3030);
-			graphics.drawCenteredString(this.font, String.valueOf(found.get(i).seed()), x + middle, y + size + 2, i == hovered ? 0xFFFFFF55 : 0xFFA0A0A0);
+			int spawnX = x + found.get(i).spawnX() * size / SeedSearch.SIZE, spawnZ = y + found.get(i).spawnZ() * size / SeedSearch.SIZE;
+			graphics.fill(spawnX - 3, spawnZ, spawnX + 4, spawnZ + 1, 0xFFFF3030);
+			graphics.fill(spawnX, spawnZ - 3, spawnX + 1, spawnZ + 4, 0xFFFF3030);
+			graphics.drawCenteredString(this.font, String.valueOf(found.get(i).seed()), x + size / 2, y + size + 2, i == hovered ? 0xFFFFFF55 : 0xFFA0A0A0);
 		}
 		if(hovered >= 0) {
 			graphics.renderTooltip(this.font, Component.translatable(USE), mouseX, mouseY);
@@ -190,6 +208,16 @@ public final class SeedFinderScreen extends Screen {
 	public int results() {
 		int count = this.search == null ? 0 : this.search.found().size();
 		return count == 0 && this.searching() ? -1 : count;
+	}
+
+	/** The preset the seeds are looked for on */
+	public Preset preset() {
+		return this.page.getPreset().getPreset();
+	}
+
+	/** For the GUI test: this preset has no islands to look for */
+	public boolean needsIslands() {
+		return this.missesIslands();
 	}
 
 	public String goalName() {

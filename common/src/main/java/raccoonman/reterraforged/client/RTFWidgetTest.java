@@ -38,6 +38,7 @@ import raccoonman.reterraforged.client.gui.widget.Slider;
 import raccoonman.reterraforged.client.gui.widget.ValueButton;
 import raccoonman.reterraforged.client.gui.widget.WidgetList;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
+import raccoonman.reterraforged.data.worldgen.preset.settings.SpawnType;
 
 /**
  * Widget check for tools/clienttest.sh &lt;loader&gt; widgets (-Drtf.clienttest=widgets): every slider, switch and
@@ -231,6 +232,8 @@ public final class RTFWidgetTest {
 	private static int finderWait;
 
 	// the seed finder: each kind of land is looked for, the first seed found is taken
+	private static SpawnType spawnBefore;
+
 	private static void finder(Minecraft mc) {
 		wait = 4;
 		if (!(mc.screen instanceof SeedFinderScreen screen)) {
@@ -239,6 +242,14 @@ public final class RTFWidgetTest {
 			return;
 		}
 		if (finderWait == 0) {
+			if (screen.needsIslands()) {
+				// Default has no islands: the screen says so, and with them the search finds some
+				RTFGuiTest.shoot(mc, "widgets-seeds-needs-" + screen.goalName());
+				spawnBefore = screen.preset().world().properties.spawnType;
+				screen.preset().island().enableArchipelago = true;
+				screen.preset().world().properties.spawnType = SpawnType.ISLANDS;
+				return;
+			}
 			press(mc, SeedFinderScreen.FIND);
 			finderWait = 1;
 			return;
@@ -250,6 +261,11 @@ public final class RTFWidgetTest {
 		REPORT.add("seed finder, " + screen.goalName() + ": " + screen.progress());
 		if (screen.results() <= 0) RTFGuiTest.fail("the seed finder found no " + screen.goalName() + ": " + screen.progress());
 		RTFGuiTest.shoot(mc, "widgets-seeds-" + screen.goalName());
+		if (spawnBefore != null) {
+			screen.preset().island().enableArchipelago = false;
+			screen.preset().world().properties.spawnType = spawnBefore;
+			spawnBefore = null;
+		}
 		if (screen.nextGoal()) {
 			finderWait = 0;
 			return;

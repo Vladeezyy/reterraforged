@@ -13,7 +13,6 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.TerrainSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.TerrainSettings.General;
 import raccoonman.reterraforged.data.worldgen.preset.settings.TerrainSettings.Terrain;
-import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
 
 public class TerrainSettingsPage extends PresetEditorPage {
 	private ValueButton<Integer> terrainSeedOffset;

@@ -42,6 +42,7 @@ public final class RTFLanguageProvider {
 			this.add("reterraforged.gui.seedFinder.stop", "Stop");
 			this.add("reterraforged.gui.seedFinder.status", "Seeds tried: %s, found: %s");
 			this.add("reterraforged.gui.seedFinder.nothing", "None of %s seeds has it. Try again or choose something else.");
+			this.add("reterraforged.gui.seedFinder.needsIslands", "Islands need %s on, and %s: %s");
 			this.add("reterraforged.gui.seedFinder.failed", "The search stopped with an error, see the log");
 			this.add("reterraforged.gui.seedFinder.use", "Use this seed");
 			this.add("reterraforged.gui.seedFinder.bigContinent", "Big continent");

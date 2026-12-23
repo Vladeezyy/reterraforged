@@ -14,6 +14,7 @@ import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetMaps.Job;
 import raccoonman.reterraforged.config.PerformanceConfig;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
+import raccoonman.reterraforged.data.worldgen.preset.settings.SpawnType;
 import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
@@ -37,8 +38,8 @@ final class SeedSearch implements Runnable {
 	// ABGR
 	private static final int RIVER = 0xFFD2963C;
 
-	/** colors: the map around the spawn at centerX, centerZ, ABGR */
-	record Found(int seed, int[] colors, int centerX, int centerZ) {
+	/** colors: the map around centerX, centerZ, ABGR; spawnX, spawnZ: the spawn's point on it */
+	record Found(int seed, int[] colors, int centerX, int centerZ, int spawnX, int spawnZ) {
 	}
 
 	private final Preset edited;
@@ -108,15 +109,21 @@ final class SeedSearch implements Runnable {
 		Tile tile = this.job.join(context.generator.generateZoomed(spawn.getX(), spawn.getZ(), STEP, false));
 		Levels levels = new Levels(properties.terrainScaler(), properties.seaLevel);
 		SeedGoal.Land land = new SeedGoal.Land(SIZE, STEP);
+		float coast = preset.world().controlPoints.coast;
 		tile.iterate((cell, x, z) -> {
 			int i = z * SIZE + x;
-			boolean river = cell.terrain.isRiver() || cell.terrain.isLake() || cell.terrain.isWetland();
+			// the beds of the rivers go on under the sea: there they are neither rivers nor land
+			boolean inland = cell.height > levels.water || cell.continentEdge > coast;
+			boolean river = inland && (cell.terrain.isRiver() || cell.terrain.isLake() || cell.terrain.isWetland());
 			land.sea[i] = !river && cell.height <= levels.water;
 			land.mountain[i] = cell.terrain.isMountain() && cell.height > levels.water;
-			land.river[i] = isRiver(cell, levels);
+			land.river[i] = inland && isRiver(cell, levels);
 			land.desert[i] = !river && cell.biome == BiomeType.DESERT && cell.height > levels.water;
 			land.volcano[i] = cell.terrain.isVolcano() && cell.height > levels.water;
 		});
+		if (properties.spawnType == SpawnType.ISLANDS) {
+			land.spawnOnLand();
+		}
 		if (!this.goal.matches(land)) {
 			return;
 		}
@@ -124,7 +131,7 @@ final class SeedSearch implements Runnable {
 		int topY = properties.worldHeight - 1;
 		// the rivers too: narrower than a point, they would not show
 		tile.iterate((cell, x, z) -> colors[z * SIZE + x] = land.river[z * SIZE + x] ? RIVER : RenderMode.BIOME_TYPE.getColor(cell, levels, topY));
-		this.found.add(new Found(seed, colors, spawn.getX(), spawn.getZ()));
+		this.found.add(new Found(seed, colors, spawn.getX(), spawn.getZ(), land.spawnX, land.spawnZ));
 	}
 
 	// a river is narrower than the points are apart: the bottom of its valley counts too

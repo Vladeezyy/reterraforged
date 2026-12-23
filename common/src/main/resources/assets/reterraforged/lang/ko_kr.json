@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "중지",
   "reterraforged.gui.seedFinder.status": "확인한 시드: %s, 찾은 시드: %s",
   "reterraforged.gui.seedFinder.nothing": "시드 %s개 중 맞는 것이 없습니다. 다시 시도하거나 다른 조건을 고르세요.",
+  "reterraforged.gui.seedFinder.needsIslands": "섬을 찾으려면 '%s'을(를) 켜고 '%s: %s'(으)로 설정하세요",
   "reterraforged.gui.seedFinder.failed": "오류로 검색이 중단되었습니다. 로그를 확인하세요",
   "reterraforged.gui.seedFinder.use": "이 시드 사용",
   "reterraforged.gui.seedFinder.bigContinent": "큰 대륙",

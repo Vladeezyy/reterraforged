@@ -13,12 +13,17 @@ enum SeedGoal {
 			return map.share(map.sea) < 0.04F;
 		}
 	},
-	/** Several islands, none of them a continent, and the spawn on or next to one */
+	/** Many islands, none of them large, and the spawn on or next to one */
 	ARCHIPELAGO("archipelago") {
+		@Override
+		boolean needsIslands() {
+			return true;
+		}
+
 		@Override
 		boolean matches(Land map) {
 			float sea = map.share(map.sea);
-			if (sea < 0.45F || sea > 0.95F || map.distance(map.dry(), 400.0F) == Float.MAX_VALUE) {
+			if (sea < 0.45F || sea > 0.95F || map.distance(map.dry(), 200.0F) == Float.MAX_VALUE) {
 				return false;
 			}
 			int[] islands = map.islands();
@@ -30,7 +35,7 @@ enum SeedGoal {
 				}
 				largest = Math.max(largest, size);
 			}
-			return count >= 5 && largest < map.sea.length * 0.3F;
+			return count >= 6 && largest < map.sea.length * 0.2F;
 		}
 	},
 	/** Mountains that rise from the sea, not far from the spawn */
@@ -49,6 +54,11 @@ enum SeedGoal {
 	},
 	/** The spawn on an island with the sea all around */
 	LONE_ISLAND("loneIsland") {
+		@Override
+		boolean needsIslands() {
+			return true;
+		}
+
 		@Override
 		boolean matches(Land map) {
 			int size = map.islandAtSpawn();
@@ -77,20 +87,41 @@ enum SeedGoal {
 
 	abstract boolean matches(Land map);
 
-	/** n x n points of "step" blocks with the spawn in the middle, row by row */
+	/** Found only in a world with the archipelago and the spawn on its islands */
+	boolean needsIslands() {
+		return false;
+	}
+
+	/** n x n points of "step" blocks with the spawn in the middle or near it, row by row */
 	static final class Land {
 		final int n;
 		final float step;
 		final boolean[] sea, mountain, river, desert, volcano;
+		int spawnX, spawnZ;
 
 		Land(int n, float step) {
 			this.n = n;
 			this.step = step;
+			this.spawnX = this.spawnZ = n / 2;
 			this.sea = new boolean[n * n];
 			this.mountain = new boolean[n * n];
 			this.river = new boolean[n * n];
 			this.desert = new boolean[n * n];
 			this.volcano = new boolean[n * n];
+		}
+
+		// the spawn on the dry land nearest the middle, as with the spawn type Islands
+		void spawnOnLand() {
+			float nearest = Float.MAX_VALUE;
+			int spawn = this.spawnZ * this.n + this.spawnX;
+			for (int i = 0; i < this.sea.length; i++) {
+				if (!this.sea[i] && this.fromSpawn(i % this.n, i / this.n) < nearest) {
+					nearest = this.fromSpawn(i % this.n, i / this.n);
+					spawn = i;
+				}
+			}
+			this.spawnX = spawn % this.n;
+			this.spawnZ = spawn / this.n;
 		}
 
 		boolean[] dry() {
@@ -110,7 +141,7 @@ enum SeedGoal {
 		}
 
 		private float fromSpawn(int x, int z) {
-			float dx = (x - this.n / 2) * this.step, dz = (z - this.n / 2) * this.step;
+			float dx = (x - this.spawnX) * this.step, dz = (z - this.spawnZ) * this.step;
 			return (float) Math.sqrt(dx * dx + dz * dz);
 		}
 

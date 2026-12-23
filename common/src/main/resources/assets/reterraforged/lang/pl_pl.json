@@ -633,6 +633,7 @@
   "reterraforged.gui.seedFinder.stop": "Stop",
   "reterraforged.gui.seedFinder.status": "Sprawdzone ziarna: %s, znalezione: %s",
   "reterraforged.gui.seedFinder.nothing": "Żadne z %s ziaren nie pasuje. Spróbuj ponownie lub wybierz coś innego.",
+  "reterraforged.gui.seedFinder.needsIslands": "Wyspy wymagają włączonej opcji „%s” oraz „%s: %s”",
   "reterraforged.gui.seedFinder.failed": "Wyszukiwanie przerwał błąd, zobacz log",
   "reterraforged.gui.seedFinder.use": "Użyj tego ziarna",
   "reterraforged.gui.seedFinder.bigContinent": "Duży kontynent",
