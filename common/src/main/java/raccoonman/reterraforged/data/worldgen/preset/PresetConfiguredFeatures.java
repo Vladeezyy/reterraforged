@@ -39,6 +39,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.SurfaceSettings;
 import raccoonman.reterraforged.world.worldgen.feature.DecorateSnowFeature;
 import raccoonman.reterraforged.world.worldgen.feature.DiskFeature;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
+import raccoonman.reterraforged.world.worldgen.feature.BeachesFeature;
 import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
 import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature;
 import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
@@ -60,6 +61,7 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<Feature> OCEAN_FORMATIONS = createKey("ocean_formations");
 	public static final ResourceKey<Feature> WINDFALL = createKey("windfall");
 	public static final ResourceKey<Feature> BOULDERS = createKey("boulders");
+	public static final ResourceKey<Feature> BEACHES = createKey("beaches");
 
 	public static final ResourceKey<Feature> OAK_SMALL = createKey("oak/small");
 	public static final ResourceKey<Feature> OAK_FOREST = createKey("oak/forest");
@@ -127,6 +129,9 @@ public class PresetConfiguredFeatures {
 		}
 		if(miscellaneous.boulders > 0.0F) {
 			ctx.register(BOULDERS, new BouldersFeature(new BouldersFeature.Config(miscellaneous.boulders)));
+		}
+		if(miscellaneous.hasBeaches()) {
+			ctx.register(BEACHES, new BeachesFeature(new BeachesFeature.Config(miscellaneous.shingleBeaches, miscellaneous.blackBeaches)));
 		}
 		if(miscellaneous.hasOceanFormations()) {
 			ctx.register(OCEAN_FORMATIONS, new OceanFormationsFeature(new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, miscellaneous.iceSheets, miscellaneous.iceSheetSize)));

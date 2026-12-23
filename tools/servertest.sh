@@ -132,7 +132,12 @@ kill_servers() {
 # stop_server <dir> <log>: "stop", waits until the worlds are saved, cleans up
 stop_server() {
     echo "stop" >> "$1/console.in"
-    wait_for "$1/$2" 'All dimensions are saved' 90 && sleep 3
+    # 26.4 does not log "All dimensions are saved" any more: until the server is gone
+    for i in $(seq 1 90); do
+        grep -q 'All dimensions are saved' "$1/$2" && { sleep 3; break; }
+        [ -z "$WIN" ] && ! pgrep -f "rtf.run=$TAG " > /dev/null && break
+        sleep 1
+    done
     kill "$(cat "$1/tail.pid")" 2>/dev/null
     kill_servers
     wait $pid 2>/dev/null

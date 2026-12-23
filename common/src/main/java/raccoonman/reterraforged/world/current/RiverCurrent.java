@@ -152,7 +152,7 @@ public final class RiverCurrent {
 		hit.chain[hit.depth++] = network;
 		if (t > 0.0F && t < 1.0F) {
 			float d2 = Line.distSq(x, z, river.x1 + t * river.dx, river.z1 + t * river.dz);
-			if (d2 < hit.d2 && d2 * hit.mouth <= carver.bankWidth2(t)) {
+			if (d2 < hit.d2 && d2 * (carver.estuary ? hit.mouth : 1.0F) <= carver.bankWidth2(t)) {
 				hit.d2 = d2;
 				hit.t = t;
 				hit.best = Arrays.copyOf(hit.chain, hit.depth);
