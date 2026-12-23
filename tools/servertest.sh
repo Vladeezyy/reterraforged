@@ -40,6 +40,7 @@
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
 # SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # GROUNDCOVER=1|"forest plains"|villages fallen trees and boulders in new chunks of several biomes, or of these ("rtf groundcover").
+# ORES=1 with PRESET=set:world().properties.worldDepth=256;world().properties.oresFollowDepth=true: the ores below y -64 ("rtf ores", #72).
 # OCEANFORMS=1|<radius> sea stacks and ice floes against the blocks of built chunks ("rtf oceanforms", #51, run/oceanforms-<loader>-*.png).
 # SNOWGRID="<biome> ..." snow layers on chunk edges against inside where each biome is (run/snowgrid-<loader>/, #28).
 # VEGETATION=1|"<biome> ..." trees, empty ground and plants per biome ("rtf vegetation", #37, run/vegetation-<loader>.txt, maps in run/vegetation-<loader>/).
@@ -356,6 +357,13 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF groundcover\] \(PASS\|FAIL\)' 600
         grep -o 'RTF groundcover\] .*' "$dir/console.log" | sed 's/^/  /' | sort -u
         grep -q 'RTF groundcover\] PASS' "$dir/console.log" || FAILS=$((FAILS+1))
+    fi
+    # ORES=1: ores in the new depth of a deeper world, #72
+    if [ -n "$ORES" ]; then
+        echo "rtf ores" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF ores\] \(PASS\|FAIL\|OFF\)' 600
+        grep -o 'RTF ores\] .*' "$dir/console.log" | sed 's/^/  /' | sort -u
+        grep -q 'RTF ores\] PASS' "$dir/console.log" || FAILS=$((FAILS+1))
     fi
     # OCEANFORMS=1|<radius>: the sea stacks and ice floes of the preset (PRESET=set:miscellaneous().seaStacks=1;...), #51
     if [ -n "$OCEANFORMS" ]; then

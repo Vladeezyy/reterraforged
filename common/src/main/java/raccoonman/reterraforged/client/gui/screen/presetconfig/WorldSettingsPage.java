@@ -43,6 +43,7 @@ public class WorldSettingsPage extends PresetEditorPage {
 	private Slider oceanDepth;
 	private Slider lavaLevel;
 	private Slider deepslateLevel;
+	private CycleButton<Boolean> oresFollowDepth;
 	private CycleButton<Boolean> generationFixes;
 	
 	public WorldSettingsPage(PresetConfigScreen screen, PresetEntry preset) {
@@ -169,7 +170,8 @@ public class WorldSettingsPage extends PresetEditorPage {
 			properties.spawnType = value;
 			this.regenerate();
 		});
-		this.worldHeight = PresetWidgets.createIntSlider(properties.worldHeight, 0, 1024, RTFTranslationKeys.GUI_SLIDER_WORLD_HEIGHT, (slider, value) -> {
+		// 2032: Minecraft has no blocks above y 2031 (#71)
+		this.worldHeight = PresetWidgets.createIntSlider(properties.worldHeight, 0, 2032, RTFTranslationKeys.GUI_SLIDER_WORLD_HEIGHT, (slider, value) -> {
 			int nearestMultiple = Math.max(getNearestMultiple(slider, (float) value, 16), 16);
 			properties.worldHeight = nearestMultiple;
 			this.regenerate();
@@ -208,6 +210,9 @@ public class WorldSettingsPage extends PresetEditorPage {
 		this.deepslateLevel = PresetWidgets.createIntSlider(properties.deepslateLevel, -1024, 256, RTFTranslationKeys.GUI_SLIDER_DEEPSLATE_LEVEL, (slider, value) -> {
 			properties.deepslateLevel = (int) slider.scaleValue(value);
 			return value;
+		});
+		this.oresFollowDepth = PresetWidgets.createToggle(properties.oresFollowDepth, RTFTranslationKeys.GUI_BUTTON_ORES_FOLLOW_DEPTH, (button, value) -> {
+			properties.oresFollowDepth = value;
 		});
 		
 		this.generationFixes = PresetWidgets.createToggle(properties.generationFixes, RTFTranslationKeys.GUI_BUTTON_GENERATION_FIXES, (button, value) -> {
@@ -250,6 +255,7 @@ public class WorldSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.oceanDepth);
 		this.left.addWidget(this.lavaLevel);
 		this.left.addWidget(this.deepslateLevel);
+		this.left.addWidget(this.oresFollowDepth);
 		this.left.addWidget(this.generationFixes);
 	}
 

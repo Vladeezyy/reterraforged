@@ -203,7 +203,11 @@ public final class RTFSelfTest {
 			String result = RTFFingerprint.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "name"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}))).then(Commands.literal("weather").executes(ctx -> {
+		}))).then(Commands.literal("ores").executes(ctx -> {
+			String result = RTFOreTest.run(ctx.getSource().getServer());
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		})).then(Commands.literal("weather").executes(ctx -> {
 			String result = RTFWorldChecks.weather(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
