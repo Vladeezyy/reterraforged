@@ -30,12 +30,15 @@ import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetEditorPage;
+import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage;
+import raccoonman.reterraforged.client.gui.screen.presetconfig.SeedFinderScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage.PresetEntry;
 import raccoonman.reterraforged.client.gui.widget.Label;
 import raccoonman.reterraforged.client.gui.widget.Slider;
 import raccoonman.reterraforged.client.gui.widget.ValueButton;
 import raccoonman.reterraforged.client.gui.widget.WidgetList;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
+import raccoonman.reterraforged.data.worldgen.preset.settings.SpawnType;
 
 /**
  * Widget check for tools/clienttest.sh &lt;loader&gt; widgets (-Drtf.clienttest=widgets): every slider, switch and
@@ -98,6 +101,10 @@ public final class RTFWidgetTest {
 				next(40);
 			}
 			case 3 -> {
+				if (!shareChecked) {
+					share(mc);
+					return;
+				}
 				if (!RTFGuiTest.click(mc, (w) -> w instanceof PresetEntry && RTFGuiTest.hasKey(w, RTFTranslationKeys.GUI_DEFAULT_PRESET_NAME), 0.3)) {
 					RTFGuiTest.fail("no Default preset in the list on " + RTFGuiTest.name(mc.gui.screen()));
 					finish(mc);
@@ -110,6 +117,10 @@ public final class RTFWidgetTest {
 				next(100);
 			}
 			case 5 -> {
+				if (!finderChecked) {
+					finder(mc);
+					return;
+				}
 				// a settings page: every widget of its left column, in order
 				queue = new ArrayList<>();
 				for (WidgetList.Entry<AbstractWidget> entry : left(mc).children()) {
@@ -124,7 +135,11 @@ public final class RTFWidgetTest {
 			}
 			case 6 -> widget(mc);
 			case 7 -> {
-				edited = flatten(RTFGuiTest.preset(mc));
+				if (edited == null) edited = flatten(RTFGuiTest.preset(mc));
+				if (!historyChecked) {
+					history(mc);
+					return;
+				}
 				RTFGuiTest.click(mc, ((LinkedPageScreen) mc.gui.screen()).doneButton, 0.5);
 				// the datapacks reload now: nothing to click in the create world screen until the new preset is in it
 				// unless the edits came back to the preset the screen already has: then its pack is kept, without an export
@@ -157,6 +172,137 @@ public final class RTFWidgetTest {
 				finish(mc);
 			}
 			default -> {
+			}
+		}
+	}
+
+	private static boolean shareChecked;
+	private static int shareStep;
+	private static String shared;
+	private static String clipboard;
+
+	// the list's buttons: a random preset, that one copied as text and pasted again is the same
+	private static void share(Minecraft mc) {
+		wait = 10;
+		switch (shareStep++) {
+			case 0 -> {
+				clipboard = mc.keyboardHandler.getClipboard();
+				press(mc, PresetListPage.GUI_BUTTON_RANDOM);
+			}
+			case 1 -> {
+				// the picture of its map takes a moment
+				wait = 60;
+			}
+			case 2 -> {
+				RTFGuiTest.shoot(mc, "widgets-random-preset");
+				press(mc, PresetListPage.GUI_BUTTON_COPY_TEXT);
+			}
+			case 3 -> {
+				shared = mc.keyboardHandler.getClipboard();
+				if (!shared.contains("RTF1:")) RTFGuiTest.fail("Copy as text put no preset in the clipboard: " + shared);
+				RTFGuiTest.log("a random preset as text: {} characters", shared.length());
+				press(mc, PresetListPage.GUI_BUTTON_PASTE_TEXT);
+			}
+			case 4 -> press(mc, PresetListPage.GUI_BUTTON_COPY_TEXT);
+			case 5 -> {
+				String again = mc.keyboardHandler.getClipboard();
+				mc.keyboardHandler.setClipboard(clipboard);
+				String pasted = PresetListPage.presetOfText(again), first = PresetListPage.presetOfText(shared);
+				if (again.equals(shared) || pasted.isEmpty() || !pasted.equals(first)) RTFGuiTest.fail("the pasted preset is not the copied one: " + again + " / " + shared);
+				else RTFGuiTest.log("the pasted preset is the copied one, {} characters of settings", pasted.length());
+				REPORT.add("random preset copied as text and pasted: " + shared.length() + " characters");
+				shareChecked = true;
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void press(Minecraft mc, String key) {
+		AbstractWidget button = RTFGuiTest.find(mc.gui.screen(), (w) -> RTFGuiTest.hasKey(w, key));
+		if (button == null || !button.active) {
+			RTFGuiTest.fail("no active button " + key);
+			return;
+		}
+		// the column may be scrolled: the button itself, not a click on its place
+		if (button instanceof net.minecraft.client.gui.components.Button b) b.onPress(RTFClientTest.PRESS);
+	}
+
+	private static boolean finderChecked;
+	private static int finderWait;
+
+	// the seed finder: each kind of land is looked for, the first seed found is taken
+	private static SpawnType spawnBefore;
+
+	private static void finder(Minecraft mc) {
+		wait = 4;
+		if (!(mc.gui.screen() instanceof SeedFinderScreen screen)) {
+			press(mc, SeedFinderScreen.TITLE);
+			finderWait = 0;
+			return;
+		}
+		if (finderWait == 0) {
+			if (screen.needsIslands()) {
+				// Default has no islands: the screen says so, and with them the search finds some
+				RTFGuiTest.shoot(mc, "widgets-seeds-needs-" + screen.goalName());
+				spawnBefore = screen.preset().world().properties.spawnType;
+				screen.preset().island().enableArchipelago = true;
+				screen.preset().world().properties.spawnType = SpawnType.ISLANDS;
+				return;
+			}
+			press(mc, SeedFinderScreen.FIND);
+			finderWait = 1;
+			return;
+		}
+		finderWait++;
+		// all of them, or some after 15 seconds
+		if (screen.results() < 6 && screen.searching() && finderWait < 75) return;
+		RTFGuiTest.log("seed finder, {}: {}", screen.goalName(), screen.progress());
+		REPORT.add("seed finder, " + screen.goalName() + ": " + screen.progress());
+		if (screen.results() <= 0) RTFGuiTest.fail("the seed finder found no " + screen.goalName() + ": " + screen.progress());
+		RTFGuiTest.shoot(mc, "widgets-seeds-" + screen.goalName());
+		if (spawnBefore != null) {
+			screen.preset().island().enableArchipelago = false;
+			screen.preset().world().properties.spawnType = spawnBefore;
+			spawnBefore = null;
+		}
+		if (screen.nextGoal()) {
+			finderWait = 0;
+			return;
+		}
+		if (!screen.use(0)) RTFGuiTest.fail("the seed found was not taken");
+		else if (!(mc.gui.screen() instanceof PresetConfigScreen)) RTFGuiTest.fail("the seed finder did not go back to the settings");
+		finderChecked = true;
+		wait = 60;
+	}
+
+	private static boolean historyChecked;
+	private static int undone;
+	private static int redone;
+	private static boolean mapSaved;
+
+	// everything the test changed taken back and made again: the same preset
+	private static void history(Minecraft mc) {
+		PresetConfigScreen screen = (PresetConfigScreen) mc.gui.screen();
+		if (!mapSaved) {
+			press(mc, PresetEditorPage.GUI_BUTTON_SAVE_MAP);
+			mapSaved = true;
+			wait = 100;
+			return;
+		}
+		for (int i = 0; i < 4; i++) {
+			if (redone == 0 && screen.undo(false)) {
+				undone++;
+			} else if (undone > 0 && screen.undo(true)) {
+				redone++;
+			} else {
+				Map<String, String> again = flatten(RTFGuiTest.preset(mc));
+				if (undone < 50 || undone != redone) RTFGuiTest.fail("undone " + undone + " changes, made again " + redone);
+				if (!again.equals(edited)) RTFGuiTest.fail("undo and redo of every change is another preset");
+				RTFGuiTest.log("undone {} changes and made them again: {}", undone, again.equals(edited) ? "the same preset" : "another preset");
+				REPORT.add("undone " + undone + ", made again " + redone);
+				historyChecked = true;
+				return;
 			}
 		}
 	}

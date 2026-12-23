@@ -32,12 +32,12 @@ import raccoonman.reterraforged.world.worldgen.RTFRandomState;
  * the overworld loads, before its spawn chunks: into the log, a crash report (MixinSystemReport) and the chat
  * (/reterraforged info). An immutable snapshot: a crash report is made on any thread and must not touch the world.
  */
-public record WorldInfo(List<String> head, long seed, boolean showSeedInLog, List<String> tail, @Nullable String notAppliedFolder) {
+public record WorldInfo(List<String> head, long seed, boolean showSeedInLog, List<String> tail, List<String> more, @Nullable String notAppliedFolder) {
 	public static final String LOG_PREFIX = "[RTF world] ";
 	/** Chat to an operator: the preset datapack's biome modifiers are only for the other loader */
 	public static final String BIOME_MODIFIERS_NOT_APPLIED = RTFCommon.MOD_ID + ".chat.biomeModifiersNotApplied";
 	private static final String BIOME_MODIFIERS_NOT_APPLIED_FALLBACK = "[ReTerraForged] This world's preset datapack has its biome modifiers only in %s, for the other mod loader: the world generates without the preset's trees, erosion and swamp surface. Export the preset again with this version and replace the datapack.";
-	// more would bury the rest of the log; the GUI's button has all of them
+	// more would bury the rest of the log; report() and the GUI's button have all of them
 	private static final int MAX_DIFF_LINES = 40;
 	private static final String NOT_RTF = "not a ReTerraForged world";
 	// mods that change how chunks are generated or which biomes they get: [name shown, mod ids on Fabric and NeoForge]
@@ -130,7 +130,7 @@ public record WorldInfo(List<String> head, long seed, boolean showSeedInLog, Lis
 
 		Preset preset = (Object) overworld.getChunkSource().randomState() instanceof RTFRandomState rtf && rtf.generatorContext() != null ? rtf.preset() : null;
 		if (preset == null) {
-			return new WorldInfo(List.of(NOT_RTF), seed, showSeed, List.of(), null);
+			return new WorldInfo(List.of(NOT_RTF), seed, showSeed, List.of(), List.of(), null);
 		}
 		List<String> tail = new ArrayList<>();
 		WorldSettings.Properties properties = preset.world().properties;
@@ -145,11 +145,11 @@ public record WorldInfo(List<String> head, long seed, boolean showSeedInLog, Lis
 		List<String> diff = PresetDiff.lines(changed);
 		String name = PresetDiff.builtInName(changed).orElse("custom");
 		tail.add("preset: " + name + (diff.isEmpty() ? ", no changes from Default" : ", " + diff.size() + " change" + (diff.size() == 1 ? "" : "s") + " from Default:"));
-		for (int i = 0; i < Math.min(diff.size(), MAX_DIFF_LINES); i++) {
-			tail.add("  " + diff.get(i));
-		}
-		if (diff.size() > MAX_DIFF_LINES) {
-			tail.add("  and " + (diff.size() - MAX_DIFF_LINES) + " more");
+		int first = Math.min(diff.size(), MAX_DIFF_LINES);
+		diff.subList(0, first).forEach((line) -> tail.add("  " + line));
+		List<String> more = diff.subList(first, diff.size()).stream().map((line) -> "  " + line).toList();
+		if (!more.isEmpty()) {
+			tail.add(andMore(more.size()));
 		}
 
 		List<String> mods = new ArrayList<>();
@@ -176,7 +176,7 @@ public record WorldInfo(List<String> head, long seed, boolean showSeedInLog, Lis
 			modifiers = "none in the datapacks";
 		}
 		tail.add("biome modifiers: " + modifiers);
-		return new WorldInfo(List.of(versions), seed, showSeed, List.copyOf(tail), notApplied);
+		return new WorldInfo(List.of(versions), seed, showSeed, List.copyOf(tail), more, notApplied);
 	}
 
 	// the preset datapack's, as BiomeModifiersImpl (NeoForge) checks them
@@ -227,5 +227,20 @@ public record WorldInfo(List<String> head, long seed, boolean showSeedInLog, Lis
 	/** The lines with the prefix of the log, the seed shown (the command: an operator has /seed anyway) */
 	public List<String> chatLines() {
 		return this.lines(true).stream().map((line) -> LOG_PREFIX + line).toList();
+	}
+
+	/** Everything, the seed too, without the limit of the log's lines: for a bug report */
+	public List<String> report() {
+		List<String> lines = this.lines(true);
+		int at = this.more.isEmpty() ? -1 : lines.indexOf(andMore(this.more.size()));
+		if (at >= 0) {
+			lines.remove(at);
+			lines.addAll(at, this.more);
+		}
+		return lines;
+	}
+
+	private static String andMore(int count) {
+		return "  and " + count + " more";
 	}
 }

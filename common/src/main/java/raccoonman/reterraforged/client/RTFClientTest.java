@@ -51,7 +51,7 @@ public final class RTFClientTest {
 	// tools/showcase.sh (pictures for the README, with shaders): evening sun and lower cameras
 	private static final boolean SHOWCASE = Boolean.getBoolean("rtf.showcase");
 	// a button press as if made with the keyboard (Enter)
-	private static final KeyEvent PRESS = new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false);
+	static final KeyEvent PRESS = new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false);
 	// tools/clienttest.sh with BIOMES="biomesoplenty:lavender_field,...": one more screenshot in each of these biomes
 	private static final String BIOMES = System.getProperty("rtf.clientbiomes", "");
 	// SPOTS="3260,1160;3608,922": a screenshot looking down at each of these places (pits found by "rtf holes");
