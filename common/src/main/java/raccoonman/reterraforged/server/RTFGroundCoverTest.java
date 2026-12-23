@@ -1,8 +1,10 @@
 package raccoonman.reterraforged.server;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import com.mojang.datafixers.util.Pair;
 
@@ -14,15 +16,18 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.core.Direction;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
+import raccoonman.reterraforged.world.worldgen.feature.GroundUtils;
 import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
 
 /**
@@ -37,8 +42,55 @@ public final class RTFGroundCoverTest {
 	private RTFGroundCoverTest() {
 	}
 
+	/**
+	 * "rtf groundcover villages": the villages nearest to places around the spawn are generated; no block of a boulder or
+	 * a fallen tree may be inside a house (the pieces but the streets, whose boxes are mostly open ground).
+	 */
+	private static String villages(ServerLevel level) {
+		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		var tag = structures.getOrThrow(StructureTags.VILLAGE);
+		Set<BlockPos> seen = new HashSet<>();
+		int houses = 0, hit = 0, inHouses = 0, onStreets = 0, near = 0;
+		for (int i = 0; i < 9; i++) {
+			BlockPos from = new BlockPos((i % 3 - 1) * 3000, 80, (i / 3 - 1) * 3000);
+			var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, tag, from, 3, false);
+			if (found == null || !seen.add(found.getFirst())) {
+				continue;
+			}
+			var start = level.getChunk(found.getFirst().getX() >> 4, found.getFirst().getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(found.getSecond().value());
+			if (start == null || start.getPieces().isEmpty()) {
+				continue;
+			}
+			GroundUtils.takeWritten();
+			var box = start.getBoundingBox();
+			for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) level.getChunk(x, z, ChunkStatus.FULL, true);
+			List<BlockPos> written = GroundUtils.takeWritten();
+			near += (int) written.stream().filter(p -> box.isInside(p)).count();
+			for (var piece : start.getPieces()) {
+				boolean street = piece.toString().contains("street") || piece instanceof PoolElementStructurePiece pool && pool.getElement().toString().contains("streets/");
+				List<BlockPos> inside = written.stream().filter(p -> piece.getBoundingBox().isInside(p)).toList();
+				if (street) {
+					onStreets += inside.size();
+					continue;
+				}
+				houses++;
+				if (!inside.isEmpty()) {
+					hit++;
+					inHouses += inside.size();
+					RTFCommon.LOGGER.info("[RTF groundcover] {} blocks in {} at {}, first {} {}", inside.size(), piece instanceof PoolElementStructurePiece pool ? pool.getElement() : piece, piece.getBoundingBox().getCenter().toShortString(), inside.get(0).toShortString(), level.getBlockState(inside.get(0)));
+				}
+			}
+		}
+		String result = String.format(Locale.ROOT, "[RTF groundcover] %s villages: %d villages, %d houses and decorations, %d of them with %d blocks of boulders or trees inside, %d blocks in the streets' boxes, %d in the villages' boxes", hit == 0 ? "PASS" : "FAIL", seen.size(), houses, hit, inHouses, onStreets, near);
+		RTFCommon.LOGGER.info(result);
+		return result;
+	}
+
 	public static String run(MinecraftServer server, String only) {
 		ServerLevel level = server.overworld();
+		if ("villages".equals(only)) {
+			return villages(level);
+		}
 		int trees = 0, hanging = 0;
 		for (String name : BIOMES) {
 			if (only != null && !List.of(only.split(" ")).contains(name)) {

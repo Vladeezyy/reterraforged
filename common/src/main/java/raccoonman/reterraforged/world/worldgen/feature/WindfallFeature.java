@@ -79,6 +79,9 @@ public record WindfallFeature(Config config) implements Feature {
 		RandomSource random = ctx.random();
 		float expected = Math.min(1.2F, count * CHANCE) * ctx.config().amount();
 		int amount = (int) expected + (random.nextFloat() < expected - (int) expected ? 1 : 0);
+		if (amount == 0 || GroundUtils.hasBuildings(level, minX >> 4, minZ >> 4)) {
+			return false;
+		}
 		boolean placed = false;
 		for (int i = 0; i < amount; i++) {
 			int trunk = trunks[random.nextInt(count)];
