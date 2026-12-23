@@ -65,6 +65,7 @@ public final class RTFClientTest {
 	private static int step;
 	// the Climate page with the Biomes preview is open for its screenshot
 	private static boolean climateShot;
+	private static int modeShots;
 	private static int wait;
 	private static int shot;
 	private static float[][] spots;
@@ -131,7 +132,11 @@ public final class RTFClientTest {
 			}
 			case 4 -> {
 				if (climateShot) {
-					shoot(mc, "preset-climate-biomes");
+					shoot(mc, modeShots == 0 ? "preset-climate-biomes" : modeShots == 1 ? "preset-slope" : "preset-rivers");
+					if (++modeShots < 3 && mc.screen instanceof PresetConfigScreen screen && PresetTestHooks.showClimate(screen, modeShots == 1)) {
+						wait = 100;
+						return;
+					}
 				}
 				mc.setScreen(new TitleScreen());
 				next(20);
