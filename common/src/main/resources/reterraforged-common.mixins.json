@@ -19,6 +19,7 @@
 		"MixinBlockableEventLoop",
 		"MixinBiomeGenerationSettings",
 		"MixinMaterialSystem",
+		"MixinFeaturePlacer",
 		"MaterialRuleContextAccessor",
 		"MixinStructure",
 		"StructurePlacementAccessor",
