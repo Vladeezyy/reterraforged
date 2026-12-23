@@ -67,7 +67,10 @@ public final class Delta {
 		// land near the tip, more and more pools and mud at the level of the water towards the sea
 		float t = Math.min(1.0F, r / shore);
 		float height = 1.9F - 1.5F * t * t + (this.broad.compute(px, pz, 0) - 0.5F) * 2.6F + (this.fine.compute(px, pz, 0) - 0.5F) * 2.4F;
-		height = this.water + NoiseUtil.clamp(height, -1.6F, 3.0F) * this.unit;
+		// little of it right at the level of the water: SwampSurfaceFeature lays bare mud and gravel there
+		float off = Math.abs(height);
+		off = Math.min(off * 4.0F, 1.0F + (off - 0.25F) * 0.7F);
+		height = this.water + NoiseUtil.clamp(height < 0.0F ? -off : off, -2.0F, 3.0F) * this.unit;
 		cell.height = NoiseUtil.lerp(cell.height, height, mask);
 		if (mask > 0.4F) {
 			cell.terrain = TerrainType.DELTA;

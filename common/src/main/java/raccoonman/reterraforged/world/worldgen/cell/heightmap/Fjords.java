@@ -50,9 +50,9 @@ public final class Fjords {
 		this.shore = shore;
 		this.water = levels.water;
 		this.unit = levels.unit;
-		this.ridges = Noises.perlin(seed + 1, 170, 2);
-		this.crags = Noises.perlinRidge(seed + 2, 90, 3);
-		this.ragged = Noises.perlin(seed + 3, 34, 2);
+		this.ridges = Noises.simplex(seed + 1, 220, 2);
+		this.crags = Noises.simplex(seed + 2, 130, 3);
+		this.ragged = Noises.simplex(seed + 3, 48, 2);
 	}
 
 	@Nullable
@@ -67,7 +67,7 @@ public final class Fjords {
 		}
 		// the mountains of all of them first: an arm is not filled up by the sides of the next one
 		float before = cell.height, land = 0.0F, weights = 0.0F, floor = Float.MAX_VALUE;
-		float sides = 0.0F;
+		float sides = 0.0F, mouth = Float.MAX_VALUE, open = 0.0F;
 		float width = 0.85F + this.ragged.compute(x, z, 0) * 0.3F;
 		float top = -1.0F;
 		for (Fjord fjord : fjords) {
@@ -80,8 +80,8 @@ public final class Fjords {
 			if (across > WIDEST * 2.5F + SIDE + BACK) {
 				continue;
 			}
-			// round at its head; wider and shallower out in the sea
-			float half = fjord.half * width * (1.0F - 0.35F * NoiseUtil.clamp(along / fjord.length, 0.0F, 1.0F)) * NoiseUtil.sqrt(NoiseUtil.clamp((fjord.length - along) / 70.0F, 0.0F, 1.0F));
+			// narrower and narrower to its head; wider and shallower out in the sea
+			float half = fjord.half * width * (1.0F - 0.35F * NoiseUtil.clamp(along / fjord.length, 0.0F, 1.0F)) * fade((fjord.length - along) / 110.0F);
 			if (along < 0.0F) {
 				half *= 1.0F - along / fjord.out;
 			}
@@ -94,7 +94,13 @@ public final class Fjords {
 				if (along < 0.0F) {
 					depth *= 1.0F - fade(-along / fjord.out);
 				}
-				floor = Math.min(floor, this.water - (2.0F + depth * (1.0F - u * u)) * this.unit);
+				float bottom = this.water - (2.0F + depth * (1.0F - u * u)) * this.unit;
+				if (along >= 0.0F) {
+					floor = Math.min(floor, bottom);
+				} else if (bottom < mouth) {
+					mouth = bottom;
+					open = fade(-along / fjord.out);
+				}
 				// the land it is cut into, for the ground around the other fjords
 				beside = 0.0F;
 			}
@@ -103,7 +109,7 @@ public final class Fjords {
 				continue;
 			}
 			if (top < 0.0F) {
-				top = (0.55F + this.ridges.compute(x, z, 0) * 0.55F + this.crags.compute(x, z, 0) * 0.45F) * this.unit;
+				top = (0.55F + this.ridges.compute(x, z, 0) * 0.55F + (1.0F - Math.abs(this.crags.compute(x, z, 0) * 2.0F - 1.0F)) * 0.45F) * this.unit;
 			}
 			// a cliff at the water, then less and less steep up to the ridge
 			float t = Math.min(1.0F, beside / SIDE);
@@ -118,22 +124,27 @@ public final class Fjords {
 			weights += weight;
 			sides = Math.max(sides, mask);
 		}
-		if (floor < Float.MAX_VALUE) {
-			if (floor < before) {
-				cell.height = floor;
-				if (!cell.terrain.isShallowOcean() && !cell.terrain.isDeepOcean()) {
-					// the biomes of the sea (CellSampler.CONTINENT)
-					cell.terrain = TerrainType.SHALLOW_OCEAN;
-				}
+		float ground = weights > 0.0F ? land / weights : before;
+		if (mouth < Float.MAX_VALUE) {
+			// out of the mouth the sea floor, or the land where the shore is not there after all, comes up slowly
+			floor = Math.min(floor, ground > mouth ? NoiseUtil.lerp(mouth, ground, open) : ground);
+		}
+		if (floor < ground) {
+			cell.height = floor;
+			if (floor < this.water && !cell.terrain.isShallowOcean() && !cell.terrain.isDeepOcean()) {
+				// the biomes of the sea (CellSampler.CONTINENT)
+				cell.terrain = TerrainType.SHALLOW_OCEAN;
 			}
-			return;
+			if (floor < this.water) {
+				return;
+			}
+			ground = floor;
 		}
 		if (weights <= 0.0F) {
 			return;
 		}
-		land /= weights;
-		cell.height = land;
-		if (sides > 0.35F && land > this.water + 4.0F * this.unit && !cell.terrain.isVolcano()) {
+		cell.height = ground;
+		if (sides > 0.35F && ground > this.water + 4.0F * this.unit && !cell.terrain.isVolcano()) {
 			cell.terrain = TerrainType.MOUNTAINS_1;
 			cell.erosion = Erosion.LEVEL_1.mid();
 		}
@@ -291,8 +302,7 @@ public final class Fjords {
 
 		// the distance to its middle, about: across the way it runs there
 		private float across(float along, float beside) {
-			float at = Math.min(along, this.length);
-			float offset = this.offset(at), slope = (this.offset(at + 4.0F) - offset) / 4.0F;
+			float offset = this.offset(along), slope = (this.offset(along + 4.0F) - offset) / 4.0F;
 			return Math.abs(beside - offset) / NoiseUtil.sqrt(1.0F + slope * slope);
 		}
 

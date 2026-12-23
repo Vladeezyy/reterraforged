@@ -883,6 +883,23 @@ the biome up at the surface already.
 
 ## Compatibility
 
+Performance and biome mods tested with ReTerraForged ([#64](https://github.com/Vladeezyy/reterraforged/issues/64)). Tested means: a
+new world is made and the mod's self test passes in it (51 checks) with no errors in the log.
+
+| Mod | Tested | Result |
+| --- | --- | --- |
+| **Lithium** | 0.15.4 on 1.21.1, 0.27.1 on 26.4 (NeoForge and Fabric) | works |
+| **Noisium** | 2.3.0 on 1.21.1 (NeoForge and Fabric), together with Lithium | works |
+| **C2ME** | 0.4.0-alpha on 1.21.1 to 26.3, 0.4.2-alpha.0.159 on 26.4 Fabric | works, see below |
+| **ModernFix** | ModernFix-mVUS 5.27.19 on 26.1.2 Fabric | works |
+| **Biomes O' Plenty**, **Terralith** | together on 1.21.1 to 26.3 (NeoForge and Fabric) | works, their biomes generate |
+| **William Wythers' Overhauled Overworld** | 2.6.7 on 1.21.1 (NeoForge and Fabric) | works, its biomes generate |
+| **Dynamic Trees** | 1.7.2 on 1.21.1 and 26.1.2 (NeoForge and Fabric) | works, only its own trees grow |
+| **Climatic Biomes** | not tested | it has world types of its own, so a world is either its or ReTerraForged's |
+
+C2ME changes some blocks of a world by itself, without ReTerraForged too: kelp, seagrass, ores and now and then the water in
+caves differ from a world of the same seed without C2ME. The terrain and the biomes stay the same.
+
 - Works with **Distant Horizons**, **Iris** and **Sodium**.
 - **Ecliptic Seasons**: rain, snow and their sound work since 0.0.25 (tested with 0.15.5 on 1.21.1 NeoForge).
 - **TerraBlender** and biome mods using it are supported: biome regions follow the ReTerraForged map. Tested with
@@ -1931,6 +1948,23 @@ y 0, так что рельеф не меняется. Чанки, создан�
 </details>
 
 ## Совместимость
+
+Моды на производительность и биомы, проверенные с ReTerraForged ([#64](https://github.com/Vladeezyy/reterraforged/issues/64)). «Проверено» значит:
+создан новый мир, и самотест мода (51 проверка) проходит в нём без ошибок в логе.
+
+| Мод | Проверено | Результат |
+| --- | --- | --- |
+| **Lithium** | 0.15.4 на 1.21.1, 0.27.1 на 26.4 (NeoForge и Fabric) | работает |
+| **Noisium** | 2.3.0 на 1.21.1 (NeoForge и Fabric), вместе с Lithium | работает |
+| **C2ME** | 0.4.0-alpha на 1.21.1–26.3, 0.4.2-alpha.0.159 на 26.4 Fabric | работает, см. ниже |
+| **ModernFix** | ModernFix-mVUS 5.27.19 на 26.1.2 Fabric | работает |
+| **Biomes O' Plenty**, **Terralith** | вместе на 1.21.1–26.3 (NeoForge и Fabric) | работают, их биомы появляются |
+| **William Wythers' Overhauled Overworld** | 2.6.7 на 1.21.1 (NeoForge и Fabric) | работает, его биомы появляются |
+| **Dynamic Trees** | 1.7.2 на 1.21.1 и 26.1.2 (NeoForge и Fabric) | работает, растут только его деревья |
+| **Climatic Biomes** | не проверялся | у него свои типы мира: мир либо его, либо ReTerraForged |
+
+C2ME сам меняет часть блоков мира, и без ReTerraForged тоже: ламинария, морская трава, руды и изредка вода в пещерах
+отличаются от мира с тем же сидом без C2ME. Рельеф и биомы остаются прежними.
 
 - Работает вместе с **Distant Horizons**, **Iris** и **Sodium**.
 - **Ecliptic Seasons**: дождь, снег и их звук работают с 0.0.25 (проверено с 0.15.5 на 1.21.1 NeoForge).
