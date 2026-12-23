@@ -258,6 +258,13 @@ public final class RTFClientTest {
 		ServerLevel level = server.overworld();
 		var gen = level.getChunkSource().getGenerator();
 		var rs = level.getChunkSource().randomState();
+		if (!SPOTS.isEmpty() && Boolean.getBoolean("rtf.clientspotsonly")) {
+			List<float[]> list = new ArrayList<>();
+			List<String> named = new ArrayList<>();
+			addSpots(level, list, named);
+			names = named.toArray(String[]::new);
+			return list.toArray(float[][]::new);
+		}
 		BlockPos spawn = level.getRespawnData().pos();
 
 		int bestX = spawn.getX(), bestZ = spawn.getZ(), bestY = Integer.MIN_VALUE;
@@ -294,17 +301,30 @@ public final class RTFClientTest {
 			list.add(spot);
 			named.add(id.trim().replace(':', '-'));
 		}
+		addSpots(level, list, named);
+		names = named.toArray(String[]::new);
+		return list.toArray(float[][]::new);
+	}
+
+	private static void addSpots(ServerLevel level, List<float[]> list, List<String> named) {
+		var gen = level.getChunkSource().getGenerator();
+		var rs = level.getChunkSource().randomState();
 		for (String spot : SPOTS.split(";")) {
-			// "x,z" or "x,z,distance,pitch"
+			// "x,z", "x,z,distance,pitch" or the camera itself, "x,y,z,yaw,pitch"
 			String[] xz = spot.trim().split(",");
+			if (xz.length == 5) {
+				float[] camera = new float[5];
+				for (int i = 0; i < 5; i++) camera[i] = Float.parseFloat(xz[i]);
+				list.add(camera);
+				named.add("spot_" + xz[0] + "_" + xz[2]);
+				continue;
+			}
 			if (xz.length != 2 && xz.length != 4) continue;
 			int x = Integer.parseInt(xz[0]), z = Integer.parseInt(xz[1]);
 			int y = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
 			list.add(xz.length == 4 ? lookAt(x, y, z, Integer.parseInt(xz[2]), Float.parseFloat(xz[3])) : lookAt(x, y, z, 40, 50));
 			named.add("spot_" + x + "_" + z);
 		}
-		names = named.toArray(String[]::new);
-		return list.toArray(float[][]::new);
 	}
 
 	private static float[] biomeSpot(ServerLevel level, BlockPos origin, ResourceKey<Biome> biome) {
