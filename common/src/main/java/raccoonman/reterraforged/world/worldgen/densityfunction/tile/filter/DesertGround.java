@@ -144,7 +144,7 @@ public final class DesertGround {
 	}
 
 	// land that gets the desert biome: its badlands have less erosion (Heightmap, ClimateSettings.badlands)
-	private static boolean isDuneLand(Cell cell) {
+	public static boolean isDuneLand(Cell cell) {
 		ITerrain category = cell.terrain.getCategory();
 		return (category == TerrainCategory.FLATLAND || category == TerrainCategory.LOWLAND) && !cell.terrain.isMountain() && !cell.terrain.isVolcano()
 			&& cell.erosion >= Erosion.LEVEL_4.min() && cell.riverMask > 0.35F;

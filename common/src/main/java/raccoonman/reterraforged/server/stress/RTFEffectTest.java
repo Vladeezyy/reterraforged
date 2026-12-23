@@ -35,9 +35,11 @@ import raccoonman.reterraforged.platform.RegistryUtil;
 import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
+import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.DesertGround;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 
 /**
@@ -275,7 +277,8 @@ public final class RTFEffectTest {
 		{
 			Tile tile = preview.generator.generateZoomed(0, 0, 50, false).join();
 			int size = tile.getBlockSize().size();
-			int[] found = { -1, -1, -1 };
+			int[] found = { -1, -1, -1, -1 };
+			int[] desert = { 0 };
 			float[] highest = { Float.NEGATIVE_INFINITY };
 			tile.iterate((cell, x, z) -> {
 				int index = z * size + x;
@@ -285,6 +288,9 @@ public final class RTFEffectTest {
 				}
 				if (found[1] < 0 && cell.riverMask < 0.5F && cell.height > levels.water) found[1] = index;
 				if (found[2] < 0 && cell.terrain == TerrainType.COAST) found[2] = index;
+				// the middle of a flat desert, for the dunes
+				desert[0] = cell.biome == BiomeType.DESERT && cell.height > levels.water && DesertGround.isDuneLand(cell) ? desert[0] + 1 : 0;
+				if (found[3] < 0 && desert[0] == 7) found[3] = index - 3;
 			});
 			List<int[]> result = new ArrayList<>();
 			result.add(new int[] { 0, 0 });
