@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
@@ -57,6 +58,9 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 	// the strings of this page; the texts are in the language files
 	public static final String GUI_BUTTON_COPY_WORLD_INFO = RTFCommon.MOD_ID + ".gui.button.copyWorldInfo";
 	public static final String GUI_BUTTON_COPY_WORLD_INFO_SUCCESS = GUI_BUTTON_COPY_WORLD_INFO + ".success";
+	public static final String GUI_BUTTON_RANDOM = RTFCommon.MOD_ID + ".gui.button.randomPreset";
+	public static final String GUI_BUTTON_COPY_TEXT = RTFCommon.MOD_ID + ".gui.button.copyPresetText";
+	public static final String GUI_BUTTON_PASTE_TEXT = RTFCommon.MOD_ID + ".gui.button.pastePresetText";
 	public static final String GUI_PRESET_INFO_DIFFERS = RTFCommon.MOD_ID + ".gui.presetInfo.differs";
 	public static final String GUI_PRESET_INFO_SAME = RTFCommon.MOD_ID + ".gui.presetInfo.same";
 
@@ -71,6 +75,7 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 	private Button openPresetFolder;
 	private Button openExportFolder;
 	private Button copyWorldInfo;
+	private Button copyText;
 	// selected when the list is shown: the preset whose settings pages "<<" came back from, by its working key (two
 	// presets may be shown with the same name), or by name when only that is known
 	@Nullable
@@ -130,16 +135,32 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		this.createPreset.active = this.isValidPresetName(this.input.getValue());
 		this.copyPreset = PresetWidgets.createThrowingButton(RTFTranslationKeys.GUI_BUTTON_COPY, () -> {
 			PresetEntry preset = this.screen.editable(this.left.getSelected().getWidget());
-			String name = fileName(preset.getName().getString());
-			int counter = 1;
-			String uniqueName;
-			// nor the name of another preset in the list (one in TerraForged's folder): two would be shown alike
-			while(Files.exists(inside(PRESET_PATH, (uniqueName = name + " (" + counter + ")") + ".json")) || this.hasPresetWithName(uniqueName)) {
-				counter++;
-			}
-			new PresetEntry(Component.literal(uniqueName), preset.getPreset().copy(), false, this).save();
-			this.rebuildPresets();
+			this.add(this.numbered(fileName(preset.getName().getString())), preset.getPreset().copy());
 		});
+		Button random = PresetWidgets.createThrowingButton(GUI_BUTTON_RANDOM, () -> {
+			this.add(this.numbered(Component.translatable(GUI_BUTTON_RANDOM + ".name").getString()), RandomPreset.make(ThreadLocalRandom.current()));
+		});
+		random.setTooltip(Tooltips.create(Tooltips.translationKey(GUI_BUTTON_RANDOM)));
+		this.copyText = PresetWidgets.createThrowingButton(GUI_BUTTON_COPY_TEXT, () -> {
+			PresetEntry entry = this.left.getSelected().getWidget();
+			JsonElement json = Preset.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, this.screen.current(entry)).getOrThrow(IOException::new);
+			String text = PresetText.write(entry.getName().getString(), json);
+			this.screen.minecraft.keyboardHandler.setClipboard(text);
+			Toasts.notify(GUI_BUTTON_COPY_TEXT + ".success", entry.getName(), SystemToastId.WORLD_BACKUP);
+		});
+		this.copyText.setTooltip(Tooltips.create(Tooltips.translationKey(GUI_BUTTON_COPY_TEXT)));
+		Button pasteText = PresetWidgets.createThrowingButton(GUI_BUTTON_PASTE_TEXT, () -> {
+			PresetText.Named pasted = PresetText.read(this.screen.minecraft.keyboardHandler.getClipboard());
+			if(pasted == null) {
+				throw new IOException(Component.translatable(GUI_BUTTON_PASTE_TEXT + ".none").getString());
+			}
+			Preset preset = Preset.DIRECT_CODEC.parse(JsonOps.INSTANCE, pasted.preset()).getOrThrow(IOException::new);
+			// for a new world, as the files of the presets folder
+			preset.world().properties.upgradeGeneration();
+			String name = fileName(pasted.name());
+			this.add(PresetNames.isValid(name) && this.isFree(name) ? name : this.numbered(name), preset);
+		});
+		pasteText.setTooltip(Tooltips.create(Tooltips.translationKey(GUI_BUTTON_PASTE_TEXT)));
 		this.deletePreset = PresetWidgets.createThrowingButton(RTFTranslationKeys.GUI_BUTTON_DELETE, () -> {
 			PresetEntry preset = this.left.getSelected().getWidget();
 			this.screen.minecraft.gui.setScreen(new ConfirmScreen((confirmed) -> {
@@ -188,8 +209,11 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 
 		this.right.addWidget(this.input);
 		this.right.addWidget(this.createPreset);
+		this.right.addWidget(random);
 		this.right.addWidget(this.copyPreset);
 		this.right.addWidget(this.deletePreset);
+		this.right.addWidget(this.copyText);
+		this.right.addWidget(pasteText);
 		this.right.addWidget(this.openPresetFolder);
 		this.right.addWidget(this.openExportFolder);
 		this.right.addWidget(this.exportAsDatapack);
@@ -241,6 +265,7 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 
 		this.screen.doneButton.active = active;
 		this.copyWorldInfo.active = active;
+		this.copyText.active = active;
 		this.copyPreset.active = active;
 		this.deletePreset.active = active && !entry.isBuiltin();
 		this.exportAsDatapack.active = active && !this.screen.isExporting();
@@ -372,6 +397,16 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		this.screen.infoPanel.extractRenderState(graphics, x + 4, top, this.layout.infoWidth() - 8, bottom - top);
 	}
 
+	// for the GUI test: the settings in a text of "Copy as text", empty if there are none
+	public static String presetOfText(String text) {
+		try {
+			PresetText.Named named = PresetText.read(text);
+			return named != null ? named.preset().toString() : "";
+		} catch(IOException e) {
+			return "";
+		}
+	}
+
 	// for the GUI test: the selected preset's map is drawn, or could not be, and why not
 	public boolean infoMapShown() {
 		return this.screen.infoPanel.mapShown();
@@ -387,7 +422,7 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 
 	// a file name from a preset's shown name (a built-in preset's is its translation, any text): what a typed name
 	// may have (PresetNames) and the brackets of a copy's number, the rest '_'
-	private static String fileName(String name) {
+	static String fileName(String name) {
 		String safe = name.replaceAll("[^\\p{L}\\p{M}\\p{N}\\-_ ()]", "_").strip();
 		return safe.isEmpty() ? "preset" : safe;
 	}
@@ -400,6 +435,35 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 			throw new IOException("Not a file name in " + base + ": " + fileName);
 		}
 		return file;
+	}
+
+	private boolean isFree(String name) throws IOException {
+		// nor the name of another preset in the list (one in TerraForged's folder): two would be shown alike
+		return !Files.exists(inside(PRESET_PATH, name + ".json")) && !this.hasPresetWithName(name);
+	}
+
+	private String numbered(String name) throws IOException {
+		// a pasted name may be any length
+		String base = name.length() > 48 ? name.substring(0, name.offsetByCodePoints(0, Math.min(40, name.codePointCount(0, name.length())))).strip() : name;
+		int counter = 1;
+		while(!this.isFree(base + " (" + counter + ")")) {
+			counter++;
+		}
+		return base + " (" + counter + ")";
+	}
+
+	// a new preset in the presets folder, selected in the list
+	private void add(String name, Preset preset) throws IOException {
+		PresetEntry added = new PresetEntry(Component.literal(name), preset, false, this);
+		added.save();
+		this.rebuildPresets();
+		for(Entry<PresetEntry> entry : this.left.children()) {
+			if(entry.getWidget().workingKey().equals(added.workingKey())) {
+				this.left.setSelected(entry);
+				this.left.reveal(entry.getWidget());
+				break;
+			}
+		}
 	}
 
 	private boolean isValidPresetName(String text) {

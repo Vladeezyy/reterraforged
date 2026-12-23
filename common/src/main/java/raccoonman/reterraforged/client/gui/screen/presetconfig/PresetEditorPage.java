@@ -1,19 +1,22 @@
 package raccoonman.reterraforged.client.gui.screen.presetconfig;
 
 import java.awt.Color;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +35,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -39,8 +43,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.core.HolderGetter;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -50,29 +52,28 @@ import net.minecraft.sounds.SoundEvents;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.client.data.RTFTranslationKeys;
 import raccoonman.reterraforged.client.gui.Toasts;
+import raccoonman.reterraforged.client.gui.Tooltips;
 import raccoonman.reterraforged.client.gui.screen.page.BisectedPage;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen.Page;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage.PresetEntry;
+import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetMaps.Job;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.SettingControl.DefaultValue;
 import raccoonman.reterraforged.client.gui.widget.ChangeMarker;
 import raccoonman.reterraforged.client.gui.widget.Label;
 import raccoonman.reterraforged.client.gui.widget.ValueButton;
 import raccoonman.reterraforged.concurrent.cache.CacheManager;
-import raccoonman.reterraforged.config.PerformanceConfig;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
-import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.mixin.ScreenInvoker;
-import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
-import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 
 public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, AbstractWidget, AbstractWidget> {
 	static final String SEARCH_HINT = "reterraforged.gui.search.hint";
+	public static final String GUI_BUTTON_SAVE_MAP = RTFCommon.MOD_ID + ".gui.button.saveMap";
 	static final String SEARCH_NONE = "reterraforged.gui.search.none";
 	private static final int SEARCH_WIDTH = 160;
 	private static final int SEARCH_MIN_WIDTH = 80;
@@ -98,6 +99,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	private final Map<AbstractWidget, Row> rowsByWidget = new IdentityHashMap<>();
 	private Map<String, DefaultValue> defaults = Map.of();
 	private final Set<AbstractWidget> changed = Collections.newSetFromMap(new IdentityHashMap<>());
+	// the preset as it was after the last change, and the value each setting had then: what undo goes back to
+	private Preset before;
+	private final Map<Row, Object> states = new IdentityHashMap<>();
 	// all the pages in order, the others as they were when this one was opened (they do not change meanwhile)
 	private List<PageInfo> pages = List.of();
 	private final List<Tab> tabs = new ArrayList<>();
@@ -249,15 +253,21 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 		this.rows = rows(this);
 		this.pageWidgets = this.left.widgets();
 		this.rowsByWidget.clear();
+		this.states.clear();
 		this.changed.clear();
 		Map<Class<?>, Map<String, DefaultValue>> defaults = this.defaultsOfScreen();
 		this.defaults = defaults.getOrDefault(this.getClass(), Map.of());
 		for(Row row : this.rows) {
 			this.rowsByWidget.put(row.widget(), row);
 			// a widget's change can only change its own value (the others' greying and tooltips go through setUsable)
-			row.control().setListener(() -> this.refresh(row));
+			row.control().setListener(() -> {
+				this.refresh(row);
+				this.remember(row);
+			});
 			this.refresh(row);
+			this.states.put(row, row.control().state());
 		}
+		this.before = this.preset.getPreset().copy();
 		this.pages = this.pageInfos(defaults);
 		this.left.setMarked(this.changed::contains);
 		this.left.onRightClick(this::reset);
@@ -268,6 +278,35 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 			this.reveal(this.reveal);
 			this.reveal = null;
 		}
+	}
+
+	// for undo: a change that left the value as it was (a drag past the slider's end) is none
+	private void remember(Row row) {
+		Object state = row.control().state();
+		if(Objects.equals(this.states.put(row, state), state)) {
+			return;
+		}
+		this.screen.remember(this.preset, this.before, new Place(this.getClass(), row.id()));
+		this.before = this.preset.getPreset().copy();
+	}
+
+	/** A setting's place: its page and its id there */
+	record Place(Class<?> page, String id) {
+	}
+
+	/** The page of a setting that undo or redo changed, on the preset as it is now, with the setting in sight */
+	@Nullable
+	static PresetEditorPage pageOf(PresetConfigScreen screen, PresetEntry preset, Place place, PresetEditorPage from) {
+		for(PresetEditorPage page : pages(screen, preset)) {
+			if(page.getClass() == place.page()) {
+				page.reveal = place.id();
+				if(from.renderMode != null) {
+					page.initialRenderMode = from.renderMode.getValue();
+				}
+				return page;
+			}
+		}
+		return null;
 	}
 
 	private void refresh(Row row) {
@@ -490,6 +529,16 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 
 		this.right.addWidget(this.renderMode);
 		this.right.addWidget(this.seed);
+		Button findSeed = Button.builder(Component.translatable(SeedFinderScreen.TITLE), (b) -> {
+			this.screen.minecraft.gui.setScreen(new SeedFinderScreen(this.screen, this));
+		}).build();
+		findSeed.setTooltip(Tooltips.create(Tooltips.translationKey(SeedFinderScreen.TITLE)));
+		this.right.addWidget(findSeed);
+		Preview preview = this.preview;
+		Button saveMap = Button.builder(Component.translatable(GUI_BUTTON_SAVE_MAP), preview::save).build();
+		saveMap.setTooltip(Tooltips.create(Tooltips.translationKey(GUI_BUTTON_SAVE_MAP)));
+		this.right.addWidget(saveMap);
+		// last: the map is higher than a row and would lie under what comes after it
 		this.right.addWidget(this.preview);
 		this.searchBox = this.createSearchBox();
 	}
@@ -521,39 +570,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	}
 	
 	// a picture of the preview, made off the render thread
-	private record Drawn(Tile tile, Levels levels, int topY, int[] colors, int hash, int centerX, int centerZ, int zoom, PreviewBiomes biomes, RenderMode mode) {
+	private record Drawn(Tile tile, Levels levels, int topY, int[] colors, int hash, int centerX, int centerZ, int zoom, PreviewBiomes biomes, @Nullable PreviewSlope slope, RenderMode mode) {
 	}
 
-	// a picture being made: a closed preview (another page, a resize, the screen left) stops it between its steps and
-	// stops waiting for its tile, whose filters then do not run. Each page made a new preview, and the old one's picture
-	// was still drawn to the end on the background threads
-	private static final class Job {
-		private volatile boolean cancelled;
-		@Nullable
-		private volatile CompletableFuture<Tile> tile;
-
-		private void check() {
-			if(this.cancelled) {
-				throw new CancellationException("preset preview closed");
-			}
-		}
-
-		private Tile join(CompletableFuture<Tile> tile) {
-			this.tile = tile;
-			// after publishing it: a cancel in between either sees the tile or is seen here
-			this.check();
-			return tile.join();
-		}
-
-		private void cancel() {
-			this.cancelled = true;
-			CompletableFuture<Tile> tile = this.tile;
-			if(tile != null) {
-				tile.cancel(false);
-			}
-		}
-	}
-	
 	public class Preview extends AbstractWidget {
 	    private static final int FACTOR = 4;
 	    public static final int SIZE = (1 << 4) << FACTOR;
@@ -578,6 +597,8 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    private Levels levels;
 	    // of the picture on the screen: the Biomes mode's legend names the vanilla biome there (PreviewBiomes)
 	    private PreviewBiomes biomes;
+	    @Nullable
+	    private PreviewSlope slope;
 	    private RenderMode drawnMode;
 	    // a change asked for a new picture; only one is made at a time: a dragged slider asks far more often than it can
 	    // be drawn, and everything between the last two pictures is skipped
@@ -622,36 +643,55 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    }
 	    
 	    private static Drawn draw(Job job, Preset edited, RegistryAccess.Frozen registries, int seed, int centerX, int centerZ, int zoom, RenderMode renderMode) {
-	        job.check();
-	        HolderLookup.Provider provider = edited.buildPatch(registries);
-	        HolderGetter<Preset> presets = provider.lookupOrThrow(RTFRegistries.PRESET);
-	        HolderGetter<Noise> noises = provider.lookupOrThrow(RTFRegistries.NOISE);
-	        Preset preset = presets.getOrThrow(Preset.KEY).value();
-	        WorldSettings.Properties properties = preset.world().properties;
-	        
-	        job.check();
-	        GeneratorContext generatorContext = GeneratorContext.makeUncached(preset, noises, seed, FACTOR, 0, PerformanceConfig.makeDefault().batchCount());
-	        job.check();
-	        Tile tile = job.join(generatorContext.generator.generateZoomed(centerX, centerZ, zoom, false));
-	        job.check();
-	        Levels levels = new Levels(properties.terrainScaler(), properties.seaLevel);
-	        int topY = properties.worldHeight - 1;
-	        PreviewBiomes biomes = renderMode == RenderMode.BIOMES ? PreviewBiomes.of(generatorContext.generator.getHeightmap(), registries) : null;
-
+	        PreviewScene scene = PreviewScene.of(job, edited, registries, seed, FACTOR, renderMode);
+	        PreviewScene.Picture picture = scene.draw(job, centerX, centerZ, zoom);
 	        int stroke = 2;
-	        int width = tile.getBlockSize().size();
-	        int[] colors = new int[width * width];
-	        int[] hash = { 1 };
-	        tile.iterate((cell, x, z) -> {
-	            if (x < stroke || z < stroke || x >= width - stroke || z >= width - stroke) {
-	                colors[z * width + x] = Color.BLACK.getRGB();
-	            } else {
-	                int color = ARGB.fromABGR(renderMode.getColor(cell, levels, topY, biomes));
-	                colors[z * width + x] = color;
-	                hash[0] = hash[0] * 31 + color;
-	            }
-	        });
-	        return new Drawn(tile, levels, topY, colors, hash[0], centerX, centerZ, zoom, biomes, renderMode);
+	        int width = picture.tile().getBlockSize().size();
+	        int[] colors = picture.colors();
+	        int hash = 1;
+	        for(int z = 0; z < width; z++) {
+	        	for(int x = 0; x < width; x++) {
+	        		if (x < stroke || z < stroke || x >= width - stroke || z >= width - stroke) {
+	        			colors[z * width + x] = Color.BLACK.getRGB();
+	        		} else {
+	        			int color = ARGB.fromABGR(colors[z * width + x]);
+	        			colors[z * width + x] = color;
+	        			hash = hash * 31 + color;
+	        		}
+	        	}
+	        }
+	        return new Drawn(picture.tile(), scene.levels(), scene.topY(), colors, hash, centerX, centerZ, zoom, scene.biomes(), picture.slope(), renderMode);
+	    }
+	    
+	    // the map on the screen as a picture of four times its width, in the background; the button waits for it
+	    private void save(Button button) {
+	    	button.active = false;
+	    	PresetEntry entry = PresetEditorPage.this.preset;
+	    	Preset edited = entry.getPreset().copy();
+	    	WorldCreationContext settings = PresetEditorPage.this.screen.getSettings();
+	    	RegistryAccess.Frozen registries = settings.worldgenLoadContext();
+	    	long worldSeed = settings.options().seed();
+	    	int seed = GeneratorContext.terrainSeed(worldSeed, edited);
+	    	RenderMode mode = PresetEditorPage.this.renderMode.getValue();
+	    	int x = this.offsetX, z = this.offsetZ, zoom = this.getZoom();
+	    	Minecraft mc = Minecraft.getInstance();
+	    	Path folder = mc.gameDirectory.toPath().resolve("screenshots");
+	    	String name = "rtf-" + PresetListPage.fileName(entry.getName().getString()) + "-" + worldSeed + "-" + mode.name().toLowerCase(Locale.ROOT);
+	    	CompletableFuture.supplyAsync(() -> {
+	    		try {
+	    			return PreviewScene.of(new Job(), edited, registries, seed, FACTOR, mode).save(folder, name, x, z, zoom);
+	    		} catch(IOException e) {
+	    			throw new CompletionException(e);
+	    		}
+	    	}, Util.backgroundExecutor()).whenCompleteAsync((path, error) -> {
+	    		button.active = true;
+	    		Toasts.tryOrToast(Tooltips.failTranslationKey(GUI_BUTTON_SAVE_MAP), () -> {
+	    			if(error != null) {
+	    				throw error.getCause() instanceof Exception cause ? cause : new IOException(error);
+	    			}
+	    			Toasts.notify(GUI_BUTTON_SAVE_MAP + ".success", Component.literal("screenshots/" + path.getFileName()), SystemToastId.WORLD_BACKUP);
+	    		});
+	    	}, mc);
 	    }
 	    
 	    private void show(Drawn drawn) {
@@ -665,6 +705,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    	this.centerZ = drawn.centerZ();
 	    	this.drawnZoom = drawn.zoom();
 	    	this.biomes = drawn.biomes();
+	    	this.slope = drawn.slope();
 	    	this.drawnMode = drawn.mode();
 	    	int width = this.tile.getBlockSize().size();
 	    	NativeImage pixels = previewTexture.getPixels();
@@ -811,6 +852,8 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	                int y = this.levels != null ? this.levels.scale(cell.height) : 0;
 	                if (y > this.topY) {
 	                    this.legendValues[1] += " (y " + y + " > " + this.topY + ")";
+	                } else if (this.slope != null && cell.height >= this.levels.water) {
+	                    this.legendValues[1] += " (" + Math.round(this.slope.degrees(cell, ix, iz)) + "\u00B0)";
 	                }
 	                this.legendValues[2] = this.drawnMode == RenderMode.BIOMES && this.biomes != null && cell.height >= this.levels.water
 	                	? Component.translatable(this.biomes.biome(cell).identifier().toLanguageKey("biome")).getString()
