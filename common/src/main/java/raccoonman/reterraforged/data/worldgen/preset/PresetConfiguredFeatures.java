@@ -39,6 +39,9 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.SurfaceSettings;
 import raccoonman.reterraforged.world.worldgen.feature.DecorateSnowFeature;
 import raccoonman.reterraforged.world.worldgen.feature.DiskFeature;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
+import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
+import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature;
+import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
 import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceModifier;
@@ -54,6 +57,9 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<Feature> ERODE = createKey("erode");
 	public static final ResourceKey<Feature> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<Feature> SWAMP_SURFACE = createKey("swamp_surface");
+	public static final ResourceKey<Feature> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<Feature> WINDFALL = createKey("windfall");
+	public static final ResourceKey<Feature> BOULDERS = createKey("boulders");
 
 	public static final ResourceKey<Feature> OAK_SMALL = createKey("oak/small");
 	public static final ResourceKey<Feature> OAK_FOREST = createKey("oak/forest");
@@ -116,6 +122,16 @@ public class PresetConfiguredFeatures {
 			ctx.register(DECORATE_SNOW, new DecorateSnowFeature(new DecorateSnowFeature.Config(miscellaneous.naturalSnowDecorator, miscellaneous.smoothLayerDecorator, erodeConfig, miscellaneous.snowLine.enabled ? miscellaneous.snowLine.height : -1, miscellaneous.snowLine.variation, miscellaneous.snowLine.depth, miscellaneous.snowLine.peakDepth, miscellaneous.snowLine.depthRange)));
 		}
 		
+		if(miscellaneous.fallenTrees > 0.0F) {
+			ctx.register(WINDFALL, new WindfallFeature(new WindfallFeature.Config(miscellaneous.fallenTrees)));
+		}
+		if(miscellaneous.boulders > 0.0F) {
+			ctx.register(BOULDERS, new BouldersFeature(new BouldersFeature.Config(miscellaneous.boulders)));
+		}
+		if(miscellaneous.hasOceanFormations()) {
+			ctx.register(OCEAN_FORMATIONS, new OceanFormationsFeature(new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, miscellaneous.iceSheets, miscellaneous.iceSheetSize)));
+		}
+
 		ctx.register(SWAMP_SURFACE, new SwampSurfaceFeature(new SwampSurfaceFeature.Config(Blocks.CLAY.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.DIRT.defaultBlockState(), preset.world().properties.generationFixes)));
 		
 		if(miscellaneous.customBiomeFeatures) {

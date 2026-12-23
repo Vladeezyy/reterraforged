@@ -246,6 +246,22 @@ public final class RTFSelfTest {
 			String result = RTFHighGround.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "spots"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
+		}))).then(Commands.literal("groundcover").executes(ctx -> {
+			String result = RTFGroundCoverTest.run(ctx.getSource().getServer(), null);
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}).then(Commands.argument("biomes", StringArgumentType.greedyString()).executes(ctx -> {
+			String result = RTFGroundCoverTest.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "biomes"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}))).then(Commands.literal("oceanforms").executes(ctx -> {
+			String result = RTFOceanFormationsTest.run(ctx.getSource().getServer(), 6000);
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}).then(Commands.argument("radius", IntegerArgumentType.integer(500, 30000)).executes(ctx -> {
+			String result = RTFOceanFormationsTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "radius"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
 		}))).then(Commands.literal("snowslope").executes(ctx -> {
 			String result = RTFSnowSlope.run(ctx.getSource().getServer(), 6);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);

@@ -18,6 +18,9 @@ public class RTFFeatures {
 		register("erode", ErodeFeature.CODEC);
 		register("decorate_snow", DecorateSnowFeature.CODEC);
 		register("swamp_surface", SwampSurfaceFeature.CODEC);
+		register("ocean_formations", OceanFormationsFeature.CODEC);
+		register("windfall", WindfallFeature.CODEC);
+		register("boulders", BouldersFeature.CODEC);
 	}
 	
 	private static void register(String name, MapCodec<? extends Feature> type) {

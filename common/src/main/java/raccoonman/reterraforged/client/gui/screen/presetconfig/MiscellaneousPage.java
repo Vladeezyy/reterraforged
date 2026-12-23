@@ -35,6 +35,12 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider treeVariety;
 	private Slider plantDensity;
 	private Slider desertPlantDensity;
+	private Slider seaStacks;
+	private Slider seaStackHeight;
+	private Slider iceSheets;
+	private Slider iceSheetSize;
+	private Slider fallenTrees;
+	private Slider boulders;
 	private CycleButton<Boolean> vanillaSprings;
 	private CycleButton<Boolean> vanillaLavaLakes;
 	private CycleButton<Boolean> vanillaLavaSprings;
@@ -144,6 +150,30 @@ public class MiscellaneousPage extends PresetEditorPage {
 			miscellaneous.desertPlantDensity = (float) slider.scaleValue(value);
 			return value;
 		});
+		this.fallenTrees = PresetWidgets.createFloatSlider(miscellaneous.fallenTrees, 0.0F, MiscellaneousSettings.MAX_FALLEN_TREES, RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES, (slider, value) -> {
+			miscellaneous.fallenTrees = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.boulders = PresetWidgets.createFloatSlider(miscellaneous.boulders, 0.0F, MiscellaneousSettings.MAX_BOULDERS, RTFTranslationKeys.GUI_SLIDER_BOULDERS, (slider, value) -> {
+			miscellaneous.boulders = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.seaStacks = PresetWidgets.createFloatSlider(miscellaneous.seaStacks, 0.0F, MiscellaneousSettings.MAX_SEA_STACKS, RTFTranslationKeys.GUI_SLIDER_SEA_STACKS, (slider, value) -> {
+			miscellaneous.seaStacks = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.seaStackHeight = PresetWidgets.createIntSlider(miscellaneous.seaStackHeight, MiscellaneousSettings.MIN_SEA_STACK_HEIGHT, MiscellaneousSettings.MAX_SEA_STACK_HEIGHT, RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT, (slider, value) -> {
+			miscellaneous.seaStackHeight = (int) slider.scaleValue(value);
+			return value;
+		});
+		this.iceSheets = PresetWidgets.createFloatSlider(miscellaneous.iceSheets, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS, (slider, value) -> {
+			miscellaneous.iceSheets = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.iceSheetSize = PresetWidgets.createIntSlider(miscellaneous.iceSheetSize, MiscellaneousSettings.MIN_ICE_SHEET_SIZE, MiscellaneousSettings.MAX_ICE_SHEET_SIZE, RTFTranslationKeys.GUI_SLIDER_ICE_SHEET_SIZE, (slider, value) -> {
+			miscellaneous.iceSheetSize = (int) slider.scaleValue(value);
+			return value;
+		});
 		this.vanillaSprings = PresetWidgets.createToggle(miscellaneous.vanillaSprings, RTFTranslationKeys.GUI_BUTTON_VANILLA_SPRINGS, (button, value) -> {
 			miscellaneous.vanillaSprings = value;
 		});
@@ -185,6 +215,12 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.treeVariety);
 		this.left.addWidget(this.plantDensity);
 		this.left.addWidget(this.desertPlantDensity);
+		this.left.addWidget(this.fallenTrees);
+		this.left.addWidget(this.boulders);
+		this.left.addWidget(this.seaStacks);
+		this.left.addWidget(this.seaStackHeight);
+		this.left.addWidget(this.iceSheets);
+		this.left.addWidget(this.iceSheetSize);
 		this.left.addWidget(this.vanillaSprings);
 		this.left.addWidget(this.vanillaLavaLakes);
 		this.left.addWidget(this.vanillaLavaSprings);
