@@ -19,6 +19,7 @@ public class RTFFeatures {
 	public static final Feature<OceanFormationsFeature.Config> OCEAN_FORMATIONS = register("ocean_formations", new OceanFormationsFeature(OceanFormationsFeature.Config.CODEC));
 	public static final Feature<WindfallFeature.Config> WINDFALL = register("windfall", new WindfallFeature(WindfallFeature.Config.CODEC));
 	public static final Feature<BouldersFeature.Config> BOULDERS = register("boulders", new BouldersFeature(BouldersFeature.Config.CODEC));
+	public static final Feature<BeachesFeature.Config> BEACHES = register("beaches", new BeachesFeature(BeachesFeature.Config.CODEC));
 	
 	public static void bootstrap() {
 	}

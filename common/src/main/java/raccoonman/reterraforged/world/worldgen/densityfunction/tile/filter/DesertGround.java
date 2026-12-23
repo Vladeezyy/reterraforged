@@ -205,7 +205,7 @@ public final class DesertGround {
 	}
 
 	// 1 on this share of the world, 0 on the rest: the noise's values lie around 0.5
-	static float part(float noise, float share) {
+	public static float part(float noise, float share) {
 		if (share >= 1.0F) {
 			return 1.0F;
 		}

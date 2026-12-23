@@ -42,6 +42,9 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
     protected final float sizeVariance;
     protected final float separateLakeChance;
     protected final int connectedRivers;
+    // #68: the arms of the rivers at the sea; where the shore is
+    protected final RiverSettings.Delta deltas;
+    private final float shore;
     protected final T continent;
     protected final Levels levels;
     
@@ -65,6 +68,8 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         this.branchAmount = Math.max(0.0F, rivers.branchAmount);
         this.sizeVariance = NoiseUtil.clamp(rivers.sizeVariance, 0.0F, 1.0F);
         this.separateLakeChance = NoiseUtil.clamp(rivers.lakes.separateChance, 0.0F, 1.0F);
+        this.deltas = rivers.deltas;
+        this.shore = context.preset.world().controlPoints.beach;
         this.connectedRivers = Math.max(0, Math.min(RiverSettings.MAX_CONNECTED_RIVERS, rivers.connectedRivers));
     }
     
@@ -80,6 +85,11 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         this.placeSeparateLakes(rivers);
         for (Network.Builder river : rivers) {
             this.generateWetlands(river, random);
+        }
+        if (this.deltas.chance > 0.0F) {
+            for (Network.Builder river : rivers) {
+                this.addDelta(river, rivers);
+            }
         }
         Network[] networks = rivers.stream().map(Network.Builder::build).toArray(Network[]::new);
         return new Rivermap(x, z, networks, warp);
@@ -253,6 +263,88 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         for (Network.Builder child : builder.children) {
             collect(child, all);
         }
+    }
+    
+    // #68: some main rivers split into arms before the sea, over a fan of low land (Delta). Random numbers of its own, so
+    // the rest of the map stays as it was. Not where another river is near, or the sea is not found
+    private void addDelta(Network.Builder builder, List<Network.Builder> rivers) {
+        River river = builder.carver.river;
+        float size = this.deltas.size;
+        if (river.length < size * 2.0F || hash(Float.floatToIntBits(river.x2) ^ (this.seed * 17), Float.floatToIntBits(river.z2)) >= this.deltas.chance) {
+            return;
+        }
+        float end = river.length + SHORE_STEP;
+        while (end > size && this.isSea(river.x1 + river.ndx * end, river.z1 + river.ndz * end)) {
+            end -= SHORE_STEP;
+        }
+        // on land to its last block: a river to a lake or into another river
+        if (end > river.length || end <= size * 1.5F) {
+            return;
+        }
+        Random random = new Random(Float.floatToIntBits(river.x2) * 341873128712L + Float.floatToIntBits(river.z2) * 132897987541L + this.seed);
+        size *= 0.8F + random.nextFloat() * 0.4F;
+        float tip = end - size;
+        float x = river.x1 + river.ndx * tip, z = river.z1 + river.ndz * tip;
+        for (Network.Builder other : rivers) {
+            float gap = size * 1.3F + other.carver.bankRadius();
+            if (other != builder && distanceToRiver2(x + river.ndx * size * 0.6F, z + river.ndz * size * 0.6F, other.carver.river) < gap * gap) {
+                return;
+            }
+        }
+        int arms = Math.max(1, this.deltas.arms - 1);
+        float step = Math.min(0.42F, 2.3F / (arms + 1));
+        List<float[]> shores = new ArrayList<>();
+        shores.add(new float[] { 0.0F, size });
+        List<River> lines = new ArrayList<>();
+        for (int i = 0; i < arms; i++) {
+            // left and right in turn, the outer ones leave the river first
+            int from = i / 2 + 1, outermost = (arms - 1) / 2 + 1;
+            float angle = ((i & 1) == 0 ? 1 : -1) * step * (from + (random.nextFloat() - 0.5F) * 0.45F);
+            float start = tip + size * 0.4F * (outermost - from) / outermost + size * 0.08F * random.nextFloat();
+            float cos = NoiseUtil.cos(angle), sin = NoiseUtil.sin(angle);
+            float dirX = river.ndx * cos - river.ndz * sin, dirZ = river.ndz * cos + river.ndx * sin;
+            float startX = river.x1 + river.ndx * start, startZ = river.z1 + river.ndz * start;
+            float length = size * 0.4F;
+            while (length < size * 2.0F && !this.isSea(startX + dirX * length, startZ + dirZ * length)) {
+                length += SHORE_STEP;
+            }
+            if (length >= size * 2.0F) {
+                continue;
+            }
+            float toX = startX + dirX * length - x, toZ = startZ + dirZ * length - z;
+            shores.add(new float[] { (float) Math.atan2(toX * -river.ndz + toZ * river.ndx, toX * river.ndx + toZ * river.ndz), NoiseUtil.sqrt(toX * toX + toZ * toZ) });
+            // on through the mud flats in front of the land
+            length += size * 0.4F;
+            lines.add(new River(startX, startZ, startX + dirX * length, startZ + dirZ * length));
+        }
+        if (lines.isEmpty()) {
+            return;
+        }
+        shores.sort((a, b) -> Float.compare(a[0], b[0]));
+        float[] angles = new float[shores.size()], distances = new float[shores.size()];
+        for (int i = 0; i < angles.length; i++) {
+            angles[i] = shores.get(i)[0];
+            distances[i] = shores.get(i)[1];
+        }
+        builder.delta = new Delta(random.nextInt(), x, z, river.ndx, river.ndz, angles, distances, size * 0.25F, this.levels);
+        builder.carver = builder.carver.withoutEstuary(this.levels);
+        for (River line : lines) {
+            RiverCarver.Settings settings = new RiverCarver.Settings();
+            settings.fadeIn = 0.0F;
+            settings.valleySize = 60.0F;
+            settings.estuary = false;
+            RiverWarp warp = new RiverWarp(random.nextInt(), 0.2F, 0.8F, 0.006F, 14.0F + random.nextFloat() * 14.0F);
+            RiverConfig config = this.main.scaled(builder.sizeScale * (0.45F + random.nextFloat() * 0.3F));
+            Network.Builder arm = Network.builder(new RiverCarver(line, warp, config, settings, this.levels));
+            arm.sizeScale = builder.sizeScale;
+            builder.children.add(arm);
+        }
+    }
+
+    private static final float SHORE_STEP = 8.0F;
+
+    private boolean isSea(float x, float z) {
+        return this.continent.getEdgeValue(x, z) < this.shore;
     }
     
     // #55 (river size variance): how much wider a main river system is, from 2^-variance to 2^variance, by a hash of

@@ -81,6 +81,8 @@ public final class RTFEffectTest {
 		CONTEXTS.put("miscellaneous().desertPlantDensity", (p) -> p.miscellaneous().customBiomeFeatures = true);
 		CONTEXTS.put("miscellaneous().seaStackHeight", (p) -> p.miscellaneous().seaStacks = 1.0F);
 		CONTEXTS.put("miscellaneous().duneHeight", (p) -> p.miscellaneous().dunes = 1.0F);
+		CONTEXTS.put("rivers().deltas.size", (p) -> p.rivers().deltas.chance = 1.0F);
+		CONTEXTS.put("rivers().deltas.arms", (p) -> p.rivers().deltas.chance = 1.0F);
 		CONTEXTS.put("miscellaneous().iceSheetSize", (p) -> p.miscellaneous().iceSheets = 0.6F);
 	}
 
