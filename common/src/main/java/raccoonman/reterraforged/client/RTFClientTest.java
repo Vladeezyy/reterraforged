@@ -66,6 +66,9 @@ public final class RTFClientTest {
 	private static boolean climateShot;
 	private static int wait;
 	private static int shot;
+	// the chunks around the camera a picture waits for
+	private static final int VIEW = 10, VIEW_CHUNKS = (2 * VIEW + 1) * (2 * VIEW + 1);
+	private static int viewWaits;
 	private static float[][] spots;
 	private static String[] names;
 	private static CompletableFuture<float[][]> search;
@@ -174,6 +177,15 @@ public final class RTFClientTest {
 						command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", spot[0], spot[1], spot[2], spot[3], spot[4]));
 						next(500); // chunks around the new place are generated and rendered
 					} else {
+						// a tall world is generated more slowly: up to a minute more for the chunks in view, so that the picture
+						// and its frames per second are of the same land in every world
+						int loaded = loadedChunks(mc);
+						if (loaded < VIEW_CHUNKS && viewWaits++ < 60) {
+							wait = 20;
+							return;
+						}
+						RTFCommon.LOGGER.info("[RTF clienttest] {} of {} chunks loaded after {} s more", loaded, VIEW_CHUNKS, viewWaits);
+						viewWaits = 0;
 						shoot(mc, names[i / 2]);
 						next(20);
 					}
@@ -185,12 +197,23 @@ public final class RTFClientTest {
 		}
 	}
 
+	private static int loadedChunks(Minecraft mc) {
+		int x = mc.player.blockPosition().getX() >> 4, z = mc.player.blockPosition().getZ() >> 4, loaded = 0;
+		for (int dx = -VIEW; dx <= VIEW; dx++) {
+			for (int dz = -VIEW; dz <= VIEW; dz++) {
+				if (mc.level.getChunkSource().hasChunk(x + dx, z + dz)) loaded++;
+			}
+		}
+		return loaded;
+	}
+
 	private static void next(int ticks) {
 		step++;
 		wait = ticks;
 	}
 
 	private static void shoot(Minecraft mc, String name) {
+		RTFCommon.LOGGER.info("[RTF clienttest] {} fps at {}", mc.getFps(), name);
 		Screenshot.grab(mc.gameDirectory, "rtf-" + name + ".png", mc.gameRenderer.mainRenderTarget(), 1, (message) -> {
 			RTFCommon.LOGGER.info("[RTF clienttest] {}", message.getString());
 		});
@@ -343,6 +366,6 @@ public final class RTFClientTest {
 	// a camera south of the target, raised so it looks down at it at the given angle
 	private static float[] lookAt(int x, int y, int z, int distance, float pitch) {
 		float height = distance * Mth.sin(pitch * Mth.DEG_TO_RAD) / Mth.cos(pitch * Mth.DEG_TO_RAD);
-		return new float[] { x + 0.5F, Math.min(y + height, 310), z + distance, 180, pitch };
+		return new float[] { x + 0.5F, Math.min(y + height, Math.max(310, y + 60)), z + distance, 180, pitch };
 	}
 }
