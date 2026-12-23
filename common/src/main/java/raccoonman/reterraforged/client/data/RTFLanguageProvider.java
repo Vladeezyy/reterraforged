@@ -535,7 +535,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_GENERATES), "Off: this structure type is not generated.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_SMOOTH_LAYER_DECORATOR), "Modifies layer block levels (ie snow) to fit the terrain");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_STRATA_DECORATOR), "Generates strata (rock layers) instead of just stone");
-			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_ORES_FOLLOW_DEPTH), "In a world deeper than Y -64, ores with a fixed height range that starts near Y -64 (most ores of mods) are also placed below it, as densely as in their own range. Nothing changes above Y -64. The deeper the world, the longer its chunks take to generate");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_ORES_FOLLOW_DEPTH), "In a world deeper than Y -64, ores with a fixed height range that starts near Y -64 (most ores of mods) are also placed below it, as densely as in their own range. Nothing changes above Y -64");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_ORE_COMPATIBLE_STONE_ONLY), "Only use stone types that ores can generate in (tag reterraforged:ore_compatible); stones of other mods that ores skip are left out");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_EROSION_DECORATOR), "Replace surface materials where erosion has occurred");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_PLAIN_STONE_EROSION), "On: eroded rock slopes are plain stone. Off: they show the rock layer below them (the rock strata).");

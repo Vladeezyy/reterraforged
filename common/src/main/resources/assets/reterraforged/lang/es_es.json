@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "Abrir carpeta de exportación",
   "reterraforged.gui.button.openPresetFolder": "Abrir carpeta de presets",
   "reterraforged.gui.button.oresFollowDepth": "Minerales según la profundidad",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "En un mundo más profundo que Y -64, los minerales con un rango de altura fijo que empieza cerca de Y -64 (la mayoría de los de mods) también se generan por debajo, con la misma densidad que en su propio rango. Por encima de Y -64 no cambia nada. Cuanto más profundo es el mundo, más tardan en generarse los chunks",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "En un mundo más profundo que Y -64, los minerales con un rango de altura fijo que empieza cerca de Y -64 (la mayoría de los de mods) también se generan por debajo, con la misma densidad que en su propio rango. Por encima de Y -64 no cambia nada",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "Solo roca apta para minerales",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "Usar solo tipos de roca en los que pueden generarse minerales (etiqueta reterraforged:ore_compatible); las rocas de otros mods sin minerales se omiten",
   "reterraforged.gui.button.riverSeedOffset": "Desfase de semilla",

@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "Папка экспорта",
   "reterraforged.gui.button.openPresetFolder": "Папка пресетов",
   "reterraforged.gui.button.oresFollowDepth": "Руды следуют за глубиной мира",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "В мире глубже Y -64 руды с жёстким диапазоном высот, который начинается около Y -64 (большинство руд из модов), появляются и ниже, так же густо, как в своём диапазоне. Выше Y -64 ничего не меняется. Чем глубже мир, тем дольше создаются чанки",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "В мире глубже Y -64 руды с жёстким диапазоном высот, который начинается около Y -64 (большинство руд из модов), появляются и ниже, так же густо, как в своём диапазоне. Выше Y -64 ничего не меняется",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "Только камень для руд",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "Использовать только те виды камня, в которых могут появляться руды (тег reterraforged:ore_compatible); камни других модов без руд не используются",
   "reterraforged.gui.button.riverSeedOffset": "Смещение сида",

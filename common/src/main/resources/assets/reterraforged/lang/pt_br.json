@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "Abrir pasta de exportação",
   "reterraforged.gui.button.openPresetFolder": "Abrir pasta de presets",
   "reterraforged.gui.button.oresFollowDepth": "Minérios seguem a profundidade",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "Em um mundo mais fundo que Y -64, os minérios com faixa de altura fixa que começa perto de Y -64 (a maioria dos minérios de mods) também são gerados abaixo dela, com a mesma densidade da própria faixa. Nada muda acima de Y -64. Quanto mais fundo o mundo, mais os chunks demoram para ser gerados",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "Em um mundo mais fundo que Y -64, os minérios com faixa de altura fixa que começa perto de Y -64 (a maioria dos minérios de mods) também são gerados abaixo dela, com a mesma densidade da própria faixa. Nada muda acima de Y -64",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "Só rochas com minério",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "Usar apenas os tipos de rocha em que minérios podem ser gerados (tag reterraforged:ore_compatible); rochas de outros mods sem minérios ficam de fora",
   "reterraforged.gui.button.riverSeedOffset": "Deslocamento da semente",

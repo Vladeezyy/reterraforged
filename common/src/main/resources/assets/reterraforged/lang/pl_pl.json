@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "Otwórz folder eksportu",
   "reterraforged.gui.button.openPresetFolder": "Otwórz folder presetów",
   "reterraforged.gui.button.oresFollowDepth": "Rudy podążają za głębokością",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "W świecie głębszym niż Y -64 rudy o stałym zakresie wysokości zaczynającym się w pobliżu Y -64 (większość rud z modów) pojawiają się także niżej, tak gęsto jak w swoim zakresie. Powyżej Y -64 nic się nie zmienia. Im głębszy świat, tym dłużej generują się chunki",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "W świecie głębszym niż Y -64 rudy o stałym zakresie wysokości zaczynającym się w pobliżu Y -64 (większość rud z modów) pojawiają się także niżej, tak gęsto jak w swoim zakresie. Powyżej Y -64 nic się nie zmienia",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "Tylko skały z rudami",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "Używaj tylko rodzajów skał, w których mogą powstawać rudy (tag reterraforged:ore_compatible); skały innych modów bez rud są pomijane",
   "reterraforged.gui.button.riverSeedOffset": "Przesunięcie ziarna",

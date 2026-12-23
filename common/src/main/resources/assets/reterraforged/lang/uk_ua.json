@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "Тека експорту",
   "reterraforged.gui.button.openPresetFolder": "Тека шаблонів",
   "reterraforged.gui.button.oresFollowDepth": "Руди йдуть за глибиною світу",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "У світі, глибшому за Y -64, руди з незмінним діапазоном висот, що починається біля Y -64 (більшість руд із модів), з’являються і нижче, так само густо, як у своєму діапазоні. Вище Y -64 нічого не змінюється. Що глибший світ, то довше створюються чанки",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "У світі, глибшому за Y -64, руди з незмінним діапазоном висот, що починається біля Y -64 (більшість руд із модів), з’являються і нижче, так само густо, як у своєму діапазоні. Вище Y -64 нічого не змінюється",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "Лише камінь для руд",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "Використовувати лише ті види каменю, у яких можуть з’являтися руди (тег reterraforged:ore_compatible); камені інших модів без руд не використовуються",
   "reterraforged.gui.button.riverSeedOffset": "Зсув зерна",

@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "書き出しフォルダーを開く",
   "reterraforged.gui.button.openPresetFolder": "プリセットフォルダーを開く",
   "reterraforged.gui.button.oresFollowDepth": "鉱石をワールドの深さに合わせる",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "Y -64 より深いワールドで、高さの範囲が Y -64 付近から始まる固定範囲の鉱石（MOD の鉱石の多く）を、それより下にも本来の範囲と同じ密度で生成します。Y -64 より上は変わりません。ワールドが深いほどチャンクの生成に時間がかかります",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "Y -64 より深いワールドで、高さの範囲が Y -64 付近から始まる固定範囲の鉱石（MOD の鉱石の多く）を、それより下にも本来の範囲と同じ密度で生成します。Y -64 より上は変わりません",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "鉱石が生成される石のみ",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "鉱石が生成されうる種類の石だけを使います（タグ reterraforged:ore_compatible）。鉱石が生成されない他のModの石は使いません",
   "reterraforged.gui.button.riverSeedOffset": "シード値オフセット",

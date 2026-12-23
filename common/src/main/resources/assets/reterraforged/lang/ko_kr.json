@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "내보내기 폴더 열기",
   "reterraforged.gui.button.openPresetFolder": "프리셋 폴더 열기",
   "reterraforged.gui.button.oresFollowDepth": "광석을 월드 깊이에 맞춤",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "Y -64보다 깊은 월드에서, 높이 범위가 Y -64 부근에서 시작하도록 고정된 광석(대부분의 모드 광석)을 그 아래에도 원래 범위와 같은 밀도로 생성합니다. Y -64 위는 바뀌지 않습니다. 월드가 깊을수록 청크 생성이 오래 걸립니다",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "Y -64보다 깊은 월드에서, 높이 범위가 Y -64 부근에서 시작하도록 고정된 광석(대부분의 모드 광석)을 그 아래에도 원래 범위와 같은 밀도로 생성합니다. Y -64 위는 바뀌지 않습니다",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "광석이 생기는 암석만",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "광석이 생성될 수 있는 암석 종류만 사용합니다(태그 reterraforged:ore_compatible). 광석이 없는 다른 모드의 암석은 제외됩니다",
   "reterraforged.gui.button.riverSeedOffset": "시드 오프셋",

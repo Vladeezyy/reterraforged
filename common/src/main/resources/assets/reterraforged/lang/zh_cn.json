@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "打开导出文件夹",
   "reterraforged.gui.button.openPresetFolder": "打开预设文件夹",
   "reterraforged.gui.button.oresFollowDepth": "矿石跟随世界深度",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "在底部低于 Y -64 的世界中，高度范围固定且从 Y -64 附近开始的矿石（大多数模组矿石）也会在其下方生成，密度与原范围相同。Y -64 以上不变。世界越深，区块生成越慢",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "在底部低于 Y -64 的世界中，高度范围固定且从 Y -64 附近开始的矿石（大多数模组矿石）也会在其下方生成，密度与原范围相同。Y -64 以上不变",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "仅矿石兼容石头",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "仅使用矿石可以生成的石头类型（标签 reterraforged:ore_compatible）；不生成矿石的其他模组石头将被排除",
   "reterraforged.gui.button.riverSeedOffset": "种子",

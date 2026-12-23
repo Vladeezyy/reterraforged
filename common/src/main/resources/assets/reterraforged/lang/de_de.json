@@ -63,7 +63,7 @@
   "reterraforged.gui.button.openDatapackFolder": "Exportordner öffnen",
   "reterraforged.gui.button.openPresetFolder": "Presetordner öffnen",
   "reterraforged.gui.button.oresFollowDepth": "Erze folgen der Welttiefe",
-  "reterraforged.gui.button.oresFollowDepth.tooltip": "In einer Welt, die tiefer als Y -64 reicht, werden Erze mit festem Höhenbereich ab etwa Y -64 (die meisten Erze von Mods) auch darunter platziert, so dicht wie in ihrem eigenen Bereich. Über Y -64 ändert sich nichts. Je tiefer die Welt, desto länger dauert die Generierung der Chunks",
+  "reterraforged.gui.button.oresFollowDepth.tooltip": "In einer Welt, die tiefer als Y -64 reicht, werden Erze mit festem Höhenbereich ab etwa Y -64 (die meisten Erze von Mods) auch darunter platziert, so dicht wie in ihrem eigenen Bereich. Über Y -64 ändert sich nichts",
   "reterraforged.gui.button.oreCompatibleStoneOnly": "Nur erzfähiges Gestein",
   "reterraforged.gui.button.oreCompatibleStoneOnly.tooltip": "Nur Gesteinsarten verwenden, in denen Erze entstehen können (Tag reterraforged:ore_compatible); Gestein anderer Mods ohne Erze wird weggelassen",
   "reterraforged.gui.button.riverSeedOffset": "Startwert-Versatz",

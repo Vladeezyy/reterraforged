@@ -84,7 +84,7 @@ final class PresetWidgets {
 		};
 		if(text.isEmpty()) {
 			// not a setting of the preset (the preview's render mode)
-			CycleButton<T> button = CycleButton.<T>builder(valueName).withInitialValue(initial).withValues(values).withTooltip((e) -> tooltipOf(cycleTooltip(text, e))).displayOnlyValue().create(-1, -1, -1, -1, null, callback);
+			CycleButton<T> button = CycleButton.<T>builder(valueName).withValues(values).withInitialValue(initial).withTooltip((e) -> tooltipOf(cycleTooltip(text, e))).displayOnlyValue().create(-1, -1, -1, -1, null, callback);
 			button.setTooltip(tooltipOf(cycleTooltip(text, initial)));
 			return button;
 		}
@@ -103,7 +103,9 @@ final class PresetWidgets {
 			callback.onValueChange(button, value);
 			control.changed();
 		};
-		CycleButton<T> button = CycleButton.<T>builder(valueName).withInitialValue(initial).withValues(values).withTooltip((e) -> control.tooltip(tooltip.apply(e))).create(-1, -1, -1, -1, Component.translatable(text), changed);
+		// the values first: the initial value looks its place up in them, without them it was taken for the first one and a
+		// switch that is off (On, Off) needed two clicks
+		CycleButton<T> button = CycleButton.<T>builder(valueName).withValues(values).withInitialValue(initial).withTooltip((e) -> control.tooltip(tooltip.apply(e))).create(-1, -1, -1, -1, Component.translatable(text), changed);
 		control.button = button;
 		control.callback = changed;
 		SettingControl.attach(button, control);
