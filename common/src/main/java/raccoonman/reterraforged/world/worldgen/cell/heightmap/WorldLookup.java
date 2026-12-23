@@ -15,7 +15,8 @@ public class WorldLookup {
 	// the tile when it happened to be cached: structures and their heights depended on the order chunks were generated in
 	private static final ThreadLocal<int[]> STRUCTURE_GENERATION = ThreadLocal.withInitial(() -> new int[1]);
 	// 26.3: a base height or base column query (NoiseBasedChunkGenerator.iterateNoiseColumn, MixinNoiseBasedChunkGenerator):
-	// the place's volumes are a single column like the aquifers' surface estimates in a chunk, so the query is marked
+	// the place's volumes are a single column like the aquifers' surface estimates in a chunk, so the query is marked;
+	// so is a structure's biome check of a column (Structure.GenerationContext, MixinStructureGenerationContext, #56)
 	private static final ThreadLocal<int[]> BASE_COLUMN = ThreadLocal.withInitial(() -> new int[1]);
 	private static final AtomicInteger NEXT_ID = new AtomicInteger();
 	// the neighbours of a shore (steepShore)
