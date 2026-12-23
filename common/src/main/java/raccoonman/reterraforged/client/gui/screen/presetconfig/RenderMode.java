@@ -48,6 +48,40 @@ public enum RenderMode {
             return BIOME_TYPE.getColor(cell, levels, scale, bias);
         }
     },
+    // how steep the ground is, and rock where the erosion makes it (PreviewSlope)
+    SLOPE {
+
+        @Override
+        public int getColor(Cell cell, Levels levels, float scale, float bias) {
+            return BIOME_TYPE.getColor(cell, levels, scale, bias);
+        }
+    },
+    // the river network on grey land: rivers, lakes and wetlands, and their valleys lighter
+    RIVERS {
+
+        @Override
+        public boolean handlesWater() {
+            return true;
+        }
+
+        @Override
+        public int getColor(Cell cell, Levels levels, float scale, float bias) {
+            if (cell.terrain.isWetland()) {
+                return rgba(70, 150, 120);
+            }
+            if (cell.terrain.isRiver() || cell.terrain.isLake()) {
+                return rgba(60, 170, 255);
+            }
+            if (cell.height < levels.water) {
+                return rgba(24, 44, 84);
+            }
+            // a river narrower than the map's points falls between them: the bottom of its valley shows where it runs
+            float valley = 1.0F - NoiseUtil.clamp(cell.riverMask, 0.0F, 1.0F);
+            float line = NoiseUtil.clamp((valley - 0.85F) / 0.15F, 0.0F, 1.0F);
+            float grey = 70.0F + 500.0F * bias + 45.0F * valley;
+            return rgba((int) NoiseUtil.lerp(grey, 60, line * 0.8F), (int) NoiseUtil.lerp(grey, 170, line * 0.8F), (int) NoiseUtil.lerp(grey, 255, line * 0.8F));
+        }
+    },
     TRANSITION_POINTS {
     	
         @Override
