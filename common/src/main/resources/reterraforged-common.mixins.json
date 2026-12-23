@@ -9,6 +9,7 @@
 		"MixinNoiseChunk",
 		"MixinNoiseBasedChunkGenerator",
 		"MixinChunkGenerator",
+		"MixinStructureGenerationContext",
 		"MixinMultiNoiseBiomeSource",
 		"MixinClimateSampler",
 		"MixinChunkAccess",
