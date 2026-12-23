@@ -122,7 +122,7 @@ public class TileGenerator {
 			if (cancelled.getAsBoolean()) {
 				throw new CancellationException(CANCELLED);
 			}
-			this.filters.apply(tile, applyOptionalFilters);
+			this.filters.apply(tile, applyOptionalFilters, zoom, translateX, translateZ);
 			return tile;
 		});
 	}

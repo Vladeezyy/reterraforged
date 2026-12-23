@@ -121,6 +121,15 @@ The mod only affects new worlds created with its preset. It does not change an e
   swamp 0.15 → 0.94 % (1.36), snowy plains 10.97 → 5.72 % (3.37), ice spikes 2.21 → 0.70 % (0.24), badlands 0.63 →
   1.30 % (1.32), meadow 1.23 → 2.00 % (1.81), cherry grove 0.28 → 0.38 % (0.45). New presets also have Lowland Swamps at
   4 blocks.
+- **Sea Stacks** (0.0.43, [#51](https://github.com/Vladeezyy/reterraforged/issues/51), Miscellaneous page): 0 to 3, 0 = off (the default). Rocks stand in the sea off the coasts: slim needles, fangs, crowns of peaks, arches and blunt ones with grass on top, of stone, dark rock or, on hot coasts, sandstone. **Sea Stack Height** (10 to 120, default 45) is how high the tallest are above the sea.
+- **Ice Sheets** (0.0.43, [#51](https://github.com/Vladeezyy/reterraforged/issues/51), Miscellaneous page): 0 to 100 %, 0 = off (the default): the share of the frozen oceans under ice split into floes; a little reaches into the cold oceans. **Ice Sheet Size** (12 to 200, default 32) is about how wide a floe is.
+- **Fallen Trees** (0.0.43, Miscellaneous page): 0 to 3, 0 = off (the default). Trees lie in the woods, each of a kind that stands nearby (also of other mods), as thick as it, with a stump or torn up roots, broken branches, moss and mushrooms.
+- **Boulders** (0.0.43, Miscellaneous page): 0 to 3, 0 = off (the default). Rocks and rubble lie at the foot of steep slopes and now and then in open land, of the rock under the ground there. With other mods that add fallen trees or boulders both kinds generate; lower the sliders if it is too much.
+- **Dunes** (0.0.44, [#65](https://github.com/Vladeezyy/reterraforged/issues/65), Miscellaneous page): 0 to 100 %, 0 = off (the default): the share of the flat land of deserts with sand dunes, long ridges across the wind, gentle on one side and steep on the other. **Dune Height** (3 to 30, default 9) is how high the highest are.
+- **Dry Rivers** (0.0.44, [#66](https://github.com/Vladeezyy/reterraforged/issues/66), Miscellaneous page): 0 to 100 %, 0 = off (the default): the share of the rivers in deserts that are dry, sandy beds. They have water again before the sea and outside the desert.
+- **Shingle Beaches** and **Black Beaches** (0.0.44, [#67](https://github.com/Vladeezyy/reterraforged/issues/67), Miscellaneous page): 0 to 100 %, 0 = off (the default). The first is the share of cold coasts, and of coasts with high land behind them, with gravel and stones instead of sand; the second the share of the coasts near volcanoes with black sand (concrete powder above the water, blackstone and basalt in it).
+- **River deltas** (0.0.44, [#68](https://github.com/Vladeezyy/reterraforged/issues/68), Rivers page): **River Delta Chance** (0 to 100 %, 0 = off, the default) is the share of the main rivers that split into arms before the sea, over a fan of low land with pools and mud flats, which has swamps or mangroves where the climate allows. **River Delta Size** (100 to 800 blocks, default 400) is how far from the sea a river splits, **River Delta Arms** (2 to 7, default 5) into how many arms. A river with no room for a delta keeps its usual mouth.
+- **Fjords** (0.0.44, [#69](https://github.com/Vladeezyy/reterraforged/issues/69), Miscellaneous page): 0 to 100 %, 0 = off (the default). Long, deep and narrow arms of the sea run between steep mountains into the land on cold coasts, some with an arm to one side.
 - **Island settings** (0.0.30, Islands page, [#38](https://github.com/Vladeezyy/reterraforged/issues/38)): Coast Noise Octaves (1 to 8, default 5), Coast Noise Gain (0 to 1, default 0.5) and Coast Noise Lacunarity (1 to 4, default 2) make island coasts rough instead of always smooth. Island Seed Offset (with a button for a random one) moves the islands to another layout. Distance From Continents (0 to 1, default 0) keeps islands away from continents: at 1 the nearest island is about 190 blocks from a continent and the median island 860, against 30 and 610 at 0. Continent Mountains (off by default) gives islands the continents' mountain noise; with the island mountain sliders at maximum, the highest point is about 300 instead of 235.
 - **Vegetation density** (0.0.30, Miscellaneous page, [#37](https://github.com/Vladeezyy/reterraforged/issues/37)): Grass Density (0 to 3), Tree Density (0 to 2) and Plant Density (0 to 3, flowers, bushes, mushrooms and other plants): 1 is the usual amount, 0 none. They need Custom Biome Features (on in Default). They also scale the vegetation of other mods' biomes, recognised by the names of their features (one with an unknown name stays as it is). At 1 they cost nothing.
 - **River current** (0.0.36, [#47](https://github.com/Vladeezyy/reterraforged/issues/47)): the water of ReTerraForged's rivers flows from each river's source to its mouth along its bends, pushes items, boats, mobs and players downstream and is drawn as flowing water. Streams Reflowing 2.17.5 can't read ReTerraForged's rivers, so the current turns on by itself when Streams Reflowing is installed. `config/reterraforged/rivers.conf`: `riverCurrent=auto` (default), `on` (also without Streams Reflowing) or `off`. World generation does not change. Since 0.0.38 the current also wins over the flow Streams Reflowing gives the still water of river beds when a player is near, which mostly ran upstream ([#48](https://github.com/Vladeezyy/reterraforged/pull/48)).
@@ -555,6 +564,23 @@ the biome up at the surface already.
 
 ## Compatibility
 
+Performance and biome mods tested with ReTerraForged ([#64](https://github.com/Vladeezyy/reterraforged/issues/64)). Tested means: a
+new world is made and the mod's self test passes in it (51 checks) with no errors in the log.
+
+| Mod | Tested | Result |
+| --- | --- | --- |
+| **Lithium** | 0.15.4 on 1.21.1, 0.27.1 on 26.4 (NeoForge and Fabric) | works |
+| **Noisium** | 2.3.0 on 1.21.1 (NeoForge and Fabric), together with Lithium | works |
+| **C2ME** | 0.4.0-alpha on 1.21.1 to 26.3, 0.4.2-alpha.0.159 on 26.4 Fabric | works, see below |
+| **ModernFix** | ModernFix-mVUS 5.27.19 on 26.1.2 Fabric | works |
+| **Biomes O' Plenty**, **Terralith** | together on 1.21.1 to 26.3 (NeoForge and Fabric) | works, their biomes generate |
+| **William Wythers' Overhauled Overworld** | 2.6.7 on 1.21.1 (NeoForge and Fabric) | works, its biomes generate |
+| **Dynamic Trees** | 1.7.2 on 1.21.1 and 26.1.2 (NeoForge and Fabric) | works, only its own trees grow |
+| **Climatic Biomes** | not tested | it has world types of its own, so a world is either its or ReTerraForged's |
+
+C2ME changes some blocks of a world by itself, without ReTerraForged too: kelp, seagrass, ores and now and then the water in
+caves differ from a world of the same seed without C2ME. The terrain and the biomes stay the same.
+
 - Works with **Distant Horizons**, **Iris** and **Sodium**.
 - **Ecliptic Seasons**: rain, snow and their sound work since 0.0.25 (tested with 0.15.5 on 1.21.1 NeoForge).
 - **TerraBlender** and biome mods using it are supported: biome regions follow the ReTerraForged map. Tested with
@@ -861,6 +887,15 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
   1.21.1, сид 20261013: болото 0,40 → 1,71 % (1,63), мангровое болото 0,15 → 0,94 % (1,36), заснеженные равнины 10,97 →
   5,72 % (3,37), ледяные шипы 2,21 → 0,70 % (0,24), бесплодные земли 0,63 → 1,30 % (1,32), луг 1,23 → 2,00 % (1,81),
   вишнёвая роща 0,28 → 0,38 % (0,45). В новых пресетах также «Болота в низинах» на 4 блока.
+- **Морские скалы** (0.0.43, [#51](https://github.com/Vladeezyy/reterraforged/issues/51), страница «Прочее»): от 0 до 3, 0 = выключено (по умолчанию). В море у берегов стоят скалы: тонкие иглы, клыки, короны из вершин, арки и тупые с травой наверху; из камня, тёмной породы, а у жарких берегов из песчаника. **Высота морских скал** (от 10 до 120, по умолчанию 45): высота самых высоких над морем.
+- **Ледяные щиты** (0.0.43, [#51](https://github.com/Vladeezyy/reterraforged/issues/51), страница «Прочее»): от 0 до 100 %, 0 = выключено (по умолчанию): доля замёрзших океанов подо льдом, расколотым на льдины; немного льда заходит и в холодные океаны. **Размер льдин** (от 12 до 200, по умолчанию 32): примерная ширина льдины.
+- **Поваленные деревья** (0.0.43, страница «Прочее»): от 0 до 3, 0 = выключено (по умолчанию). В лесах лежат деревья тех же пород, что растут рядом (и из других модов), такой же толщины, с пнём или вывернутыми корнями, обломанными сучьями, мхом и грибами.
+- **Валуны** (0.0.43, страница «Прочее»): от 0 до 3, 0 = выключено (по умолчанию). Камни и осыпь лежат под крутыми склонами и изредка на открытых местах, из породы, что под землёй в этом месте. С другими модами, которые добавляют поваленные деревья или валуны, генерируются и те, и другие; если их слишком много, уменьшите ползунки.
+- **Дюны** (0.0.44, [#65](https://github.com/Vladeezyy/reterraforged/issues/65), страница «Прочее»): от 0 до 100 %, 0 = выключено (по умолчанию): доля ровной земли пустынь с песчаными дюнами — длинными грядами поперёк ветра, пологими с одной стороны и крутыми с другой. **Высота дюн** (от 3 до 30, по умолчанию 9) — высота самых больших.
+- **Сухие русла** (0.0.44, [#66](https://github.com/Vladeezyy/reterraforged/issues/66), страница «Прочее»): от 0 до 100 %, 0 = выключено (по умолчанию): доля рек в пустынях, от которых осталось сухое песчаное русло. Перед морем и за пределами пустыни вода в них есть.
+- **Галечные пляжи** и **Чёрные пляжи** (0.0.44, [#67](https://github.com/Vladeezyy/reterraforged/issues/67), страница «Прочее»): от 0 до 100 %, 0 = выключено (по умолчанию). Первое — доля холодных берегов и берегов с высокой сушей за ними, где вместо песка гравий и камни; второе — доля берегов рядом с вулканами с чёрным песком (сухой бетон над водой, чернит и базальт в воде).
+- **Дельты рек** (0.0.44, [#68](https://github.com/Vladeezyy/reterraforged/issues/68), страница «Реки»): **Шанс дельты** (от 0 до 100 %, 0 = выключено, по умолчанию) — доля главных рек, которые перед морем делятся на рукава на веере низкой земли с лужами и илистыми отмелями; где позволяет климат, там болота или мангры. **Размер дельты** (от 100 до 800 блоков, по умолчанию 400) — как далеко от моря река разделяется, **Рукава дельты** (от 2 до 7, по умолчанию 5) — на сколько рукавов. Если для дельты нет места, устье остаётся обычным.
+- **Фьорды** (0.0.44, [#69](https://github.com/Vladeezyy/reterraforged/issues/69), страница «Прочее»): от 0 до 100 %, 0 = выключено (по умолчанию). Длинные, глубокие и узкие заливы уходят в сушу между крутыми горами на холодных берегах, у некоторых есть боковой рукав.
 - **Настройки островов** (0.0.30, страница «Острова», [#38](https://github.com/Vladeezyy/reterraforged/issues/38)): «Октавы шума берегов» (от 1 до 8, по умолчанию 5), «Усиление шума берегов» (от 0 до 1, по умолчанию 0,5) и «Лакунарность шума берегов» (от 1 до 4, по умолчанию 2) делают берега островов неровными, а не всегда гладкими. «Смещение сида островов» (с кнопкой для случайного значения) переносит острова на другое расположение. «Расстояние от континентов» (от 0 до 1, по умолчанию 0) держит острова дальше от континентов: при 1 ближайший остров примерно в 190 блоках от континента, а медианный остров — в 860, против 30 и 610 при 0. «Горы континентов» (по умолчанию выключено) дают островам шум гор континентов; при максимальных ползунках гор островов самая высокая точка около 300 вместо 235.
 - **Плотность растительности** (0.0.30, страница «Прочее», [#37](https://github.com/Vladeezyy/reterraforged/issues/37)): «Плотность травы» (от 0 до 3), «Плотность деревьев» (от 0 до 2) и «Плотность растений» (от 0 до 3; цветы, кусты, грибы и другие растения): 1 — обычное количество, 0 — ни одного. Нужны «Свои элементы биомов» (включены в «По умолчанию»). Они меняют и растительность биомов других модов, которых узнают по именам элементов (элемент с неизвестным именем остаётся как есть). При 1 ничего не стоят.
 - **Течение рек** (0.0.36, [#47](https://github.com/Vladeezyy/reterraforged/issues/47)): вода рек ReTerraForged течёт от истока к устью по изгибам русла, сносит вниз по течению предметы, лодки, мобов и игроков и рисуется текущей водой. Streams Reflowing 2.17.5 не умеет читать реки ReTerraForged, поэтому течение включается само, когда установлен Streams Reflowing. `config/reterraforged/rivers.conf`: `riverCurrent=auto` (по умолчанию), `on` (и без Streams Reflowing) или `off`. Генерация мира не меняется. С 0.0.38 течение берёт верх и над течением, которое Streams Reflowing даёт стоячей воде русел рядом с игроком и которое чаще шло вверх по реке ([#48](https://github.com/Vladeezyy/reterraforged/pull/48)).
@@ -1290,6 +1325,23 @@ y 0, так что рельеф не меняется. Чанки, создан�
 </details>
 
 ## Совместимость
+
+Моды на производительность и биомы, проверенные с ReTerraForged ([#64](https://github.com/Vladeezyy/reterraforged/issues/64)). «Проверено» значит:
+создан новый мир, и самотест мода (51 проверка) проходит в нём без ошибок в логе.
+
+| Мод | Проверено | Результат |
+| --- | --- | --- |
+| **Lithium** | 0.15.4 на 1.21.1, 0.27.1 на 26.4 (NeoForge и Fabric) | работает |
+| **Noisium** | 2.3.0 на 1.21.1 (NeoForge и Fabric), вместе с Lithium | работает |
+| **C2ME** | 0.4.0-alpha на 1.21.1–26.3, 0.4.2-alpha.0.159 на 26.4 Fabric | работает, см. ниже |
+| **ModernFix** | ModernFix-mVUS 5.27.19 на 26.1.2 Fabric | работает |
+| **Biomes O' Plenty**, **Terralith** | вместе на 1.21.1–26.3 (NeoForge и Fabric) | работают, их биомы появляются |
+| **William Wythers' Overhauled Overworld** | 2.6.7 на 1.21.1 (NeoForge и Fabric) | работает, его биомы появляются |
+| **Dynamic Trees** | 1.7.2 на 1.21.1 и 26.1.2 (NeoForge и Fabric) | работает, растут только его деревья |
+| **Climatic Biomes** | не проверялся | у него свои типы мира: мир либо его, либо ReTerraForged |
+
+C2ME сам меняет часть блоков мира, и без ReTerraForged тоже: ламинария, морская трава, руды и изредка вода в пещерах
+отличаются от мира с тем же сидом без C2ME. Рельеф и биомы остаются прежними.
 
 - Работает вместе с **Distant Horizons**, **Iris** и **Sodium**.
 - **Ecliptic Seasons**: дождь, снег и их звук работают с 0.0.25 (проверено с 0.15.5 на 1.21.1 NeoForge).

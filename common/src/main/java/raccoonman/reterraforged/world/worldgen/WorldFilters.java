@@ -2,9 +2,13 @@ package raccoonman.reterraforged.world.worldgen;
 
 import java.util.function.IntFunction;
 
+import org.jetbrains.annotations.Nullable;
+
 import raccoonman.reterraforged.data.worldgen.preset.settings.FilterSettings;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.BeachDetect;
+import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.DesertGround;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.Erosion;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.Filterable;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.NoiseCorrection;
@@ -18,12 +22,15 @@ public class WorldFilters {
     private final BeachDetect beach;
     private final SteepShores shores;
     private final NoiseCorrection corrections;
+    // null: no dunes and no dry rivers
+    @Nullable
+    private final DesertGround desert;
     private final FilterSettings settings;
     private final WorldErosion<Erosion> erosion;
     private final int erosionIterations;
     private final int smoothingIterations;
     
-    public WorldFilters(GeneratorContext context) {
+    public WorldFilters(GeneratorContext context, Heightmap heightmap) {
         IntFunction<Erosion> factory = Erosion.factory(context);
         this.settings = context.preset.filters();
         this.beach = BeachDetect.make(context);
@@ -31,13 +38,15 @@ public class WorldFilters {
         this.smoothing = Smoothing.make(context.preset.filters().smoothing, context.levels);
         this.steepness = Steepness.make(1, 10.0F, context.levels);
         this.corrections = new NoiseCorrection(context.levels);
+        this.desert = DesertGround.make(context, heightmap);
         this.erosion = new WorldErosion<>(factory, (e, size) -> e.getSize() == size);
         this.erosionIterations = context.preset.filters().erosion.dropletsPerChunk;
         this.smoothingIterations = context.preset.filters().smoothing.iterations;
     }
     
     
-    public void apply(Tile tile, boolean optionalFilters) {
+    /** zoom, translateX, translateZ: the place of a column of the tile is its block times zoom, moved (1, 0, 0: a world's tile) */
+    public void apply(Tile tile, boolean optionalFilters, float zoom, float translateX, float translateZ) {
         int regionX = tile.getX();
         int regionZ = tile.getZ();
         
@@ -47,6 +56,10 @@ public class WorldFilters {
         this.applyRequiredFilters(tile, regionX, regionZ);
         if(optionalFilters) {
         	this.applyCorrections(tile, regionX, regionZ);
+        }
+        // after the erosion, which would wash the dunes away
+        if (this.desert != null) {
+        	this.desert.apply(tile, tile.getBlockX() * zoom + translateX, tile.getBlockZ() * zoom + translateZ, zoom);
         }
         // last: on the beaches the corrections spread
         this.shores.apply(tile, regionX, regionZ, 1);

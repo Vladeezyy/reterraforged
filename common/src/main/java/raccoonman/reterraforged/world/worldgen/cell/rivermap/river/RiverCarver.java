@@ -13,6 +13,7 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Line;
 public class RiverCarver implements Comparable<RiverCarver> {
     public final boolean main;
     private final float fade;
+    private final float valleySize;
     private final float fadeInv;
     private final Range bedWidth;
     private final Range banksWidth;
@@ -29,9 +30,12 @@ public class RiverCarver implements Comparable<RiverCarver> {
     public final RiverWarp warp;
     public final RiverConfig config;
     public CurveFunction valleyCurve;
+    // false: as wide at the sea as inland, in a delta (#68)
+    public final boolean estuary;
     
     public RiverCarver(River river, RiverWarp warp, RiverConfig config, Settings settings, Levels levels) {
         this.fade = settings.fadeIn;
+        this.valleySize = settings.valleySize;
         this.fadeInv = 1.0F / settings.fadeIn;
         this.bedWidth = new Range(0.25F, (float)(config.bedWidth * config.bedWidth));
         this.banksWidth = new Range(1.5625F, (float)(config.bankWidth * config.bankWidth));
@@ -52,6 +56,7 @@ public class RiverCarver implements Comparable<RiverCarver> {
         this.bedDepth = new Range(levels.water, config.bedHeight);
         this.banksDepth = new Range(config.minBankHeight, config.maxBankHeight);
         this.valleyCurve = settings.valleyCurve;
+        this.estuary = settings.estuary;
     }
 
     @Override
@@ -78,7 +83,7 @@ public class RiverCarver implements Comparable<RiverCarver> {
         valleyAlpha = this.valleyCurve.apply(valleyAlpha);
         cell.riverMask = Math.min(cell.riverMask, 1.0F - valleyAlpha);
         cell.height = Math.min(NoiseUtil.lerp(cell.height, bankHeight, valleyAlpha), cell.height);
-        float mouthModifier = getMouthModifier(cell);
+        float mouthModifier = this.estuary ? getMouthModifier(cell) : 1.0F;
         float bedHeight = this.getScaledSize(t, this.bedDepth);
         float banksAlpha = this.getDistanceAlpha(t, d2 * mouthModifier, this.banksWidth);
         if (banksAlpha == 0.0F) {
@@ -121,6 +126,16 @@ public class RiverCarver implements Comparable<RiverCarver> {
     // clear of the banks)
     public float valleyRadius() {
         return (float) Math.sqrt(this.valleyWidth.max());
+    }
+
+    /** The same river without an estuary (#68) */
+    public RiverCarver withoutEstuary(Levels levels) {
+        Settings settings = new Settings();
+        settings.fadeIn = this.fade;
+        settings.valleySize = this.valleySize;
+        settings.valleyCurve = this.valleyCurve;
+        settings.estuary = false;
+        return new RiverCarver(this.river, this.warp, this.config, settings, levels);
     }
 
     public float bankRadius() {
@@ -222,6 +237,7 @@ public class RiverCarver implements Comparable<RiverCarver> {
         public float valleySize;
         public float fadeIn;
         public boolean connecting;
+        public boolean estuary = true;
         public CurveFunction valleyCurve;
         
         public Settings() {

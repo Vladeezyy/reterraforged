@@ -1,5 +1,7 @@
 package raccoonman.reterraforged.world.worldgen.cell.rivermap.river;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,7 +12,7 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Line;
 import raccoonman.reterraforged.world.worldgen.util.Boundsf;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
-public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands, Network[] children, Boundsf bounds) {
+public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands, Network[] children, Boundsf bounds, @Nullable Delta delta) {
     
     public boolean contains(float x, float z) {
         return this.bounds.contains(x, z);
@@ -28,6 +30,10 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
             x += PosUtil.unpackLeftf(offset);
             z += PosUtil.unpackRightf(offset);
             t = Line.distanceOnLine(x, z, river.x1, river.z1, river.x2, river.z2);
+        }
+        // the ground first: the river and its arms are carved into it
+        if (this.delta != null) {
+            this.delta.apply(cell, x, z);
         }
         this.carveRiver(cell, px, pz, pt, x, z, t);
         this.carveWetlands(cell, x, z, nx, nz);
@@ -90,6 +96,9 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
         public float sizeScale = 1.0F;
         public final List<Wetland> wetlands;
         public final List<Builder> children;
+        // #68: null where the river ends in an estuary
+        @Nullable
+        public Delta delta;
         private float minX;
         private float minZ;
         private float maxX;
@@ -139,7 +148,7 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
         }
         
         private Network build(Boundsf bounds) {
-            return new Network(this.carver, this.lakes.toArray(Lake[]::new), this.wetlands.toArray(Wetland[]::new), this.children.stream().map(child -> child.build(Boundsf.NONE)).toArray(Network[]::new), bounds);
+            return new Network(this.carver, this.lakes.toArray(Lake[]::new), this.wetlands.toArray(Wetland[]::new), this.children.stream().map(child -> child.build(Boundsf.NONE)).toArray(Network[]::new), bounds, this.delta);
         }
         
         private Boundsf.Builder recordBounds(Boundsf.Builder builder) {
@@ -154,6 +163,9 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
             }
             for (Wetland wetland : this.wetlands) {
                 wetland.recordBounds(builder);
+            }
+            if (this.delta != null) {
+                this.delta.recordBounds(builder);
             }
             return builder;
         }

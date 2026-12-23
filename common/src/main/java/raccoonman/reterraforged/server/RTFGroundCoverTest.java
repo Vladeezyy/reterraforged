@@ -26,6 +26,12 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.core.Direction;
 import raccoonman.reterraforged.RTFCommon;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import raccoonman.reterraforged.world.worldgen.GeneratorContext;
+import raccoonman.reterraforged.world.worldgen.RTFRandomState;
+import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.feature.BeachesFeature;
 import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
 import raccoonman.reterraforged.world.worldgen.feature.GroundUtils;
 import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
@@ -86,8 +92,70 @@ public final class RTFGroundCoverTest {
 		return result;
 	}
 
+	/**
+	 * "rtf groundcover beaches" (shingleBeaches and blackBeaches 1): the beaches nearest to the spawn that should have
+	 * shingle or black sand are generated and have it, and none of the powder was made concrete by the sea.
+	 */
+	private static String beaches(ServerLevel level) {
+		GeneratorContext ctx = ((RTFRandomState) (Object) level.getChunkSource().randomState()).generatorContext();
+		var heightmap = ctx.generator.getHeightmap();
+		List<ChunkPos> coasts = new ArrayList<>();
+		Cell cell = new Cell();
+		for (int x = -6000; x <= 6000; x += 48) for (int z = -6000; z <= 6000; z += 48) {
+			cell.reset();
+			heightmap.applyColumn(cell, x, z, true);
+			int y = ctx.levels.scale(cell.height);
+			if (cell.continentEdge < heightmap.controlPoints().beach && cell.terrain.isCoast() && y >= ctx.levels.waterY && y <= ctx.levels.waterY + 3) coasts.add(new ChunkPos(x >> 4, z >> 4));
+		}
+		coasts.sort(java.util.Comparator.comparingInt(p -> p.x() * p.x() + p.z() * p.z()));
+		int bad = 0;
+		StringBuilder result = new StringBuilder(coasts.size() + " coasts");
+		for (boolean black : new boolean[] { false, true }) {
+			int found = 0, changed = 0, concrete = 0;
+			long time = 0L;
+			StringBuilder cameras = new StringBuilder();
+			for (ChunkPos coast : coasts) {
+				if (found == 5) break;
+				if (BeachesFeature.at(ctx, coast.x(), coast.z(), black) < 1.0F || !black && BeachesFeature.at(ctx, coast.x(), coast.z(), true) > 0.0F) continue;
+				long start = System.nanoTime();
+				int here = 0, sand = 0;
+				java.util.Map<String, Integer> left = new java.util.TreeMap<>();
+				for (int i = 0; i < 9; i++) {
+					// the edge of such a coast goes over into sand
+					if (BeachesFeature.at(ctx, coast.x() + i % 3 - 1, coast.z() + i / 3 - 1, black) < 1.0F) continue;
+					ChunkAccess chunk = level.getChunk(coast.x() + i % 3 - 1, coast.z() + i / 3 - 1, ChunkStatus.FULL, true);
+					for (int c = 0; c < 256; c++) {
+						int y = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, c & 15, c >> 4);
+						// the beach itself: vanilla lays patches of sand under water later (disk_sand)
+						if (y <= ctx.levels.waterY || y > ctx.levels.waterY + 6) continue;
+						BlockState state = chunk.getBlockState(new BlockPos(c & 15, y, c >> 4));
+						if (state.is(BlockTags.SAND)) {
+							sand++;
+							left.merge(level.getBiome(new BlockPos(chunk.getPos().getBlockX(c & 15), y, chunk.getPos().getBlockZ(c >> 4))).getRegisteredName(), 1, Integer::sum);
+						}
+						if (state.is(Blocks.BLACK_CONCRETE) || state.is(Blocks.GRAY_CONCRETE)) concrete++;
+						if (black ? state.is(Blocks.BLACK_CONCRETE_POWDER) || state.is(Blocks.BLACKSTONE) : state.is(Blocks.GRAVEL)) here++;
+					}
+				}
+				time += System.nanoTime() - start;
+				if (here + sand < 60) continue;
+				found++;
+				changed += here > sand ? 1 : 0;
+				cameras.append(' ').append(coast.getMiddleBlockX()).append(',').append(coast.getMiddleBlockZ()).append(" (").append(here).append(" of ").append(here + sand).append(sand > here ? ", sand in " + left : "").append(')');
+			}
+			if (changed < found || concrete > 0) bad++;
+			result.append(String.format(Locale.ROOT, "; %s: %d of %d, %d concrete, %.1f ms a chunk:%s", black ? "black" : "shingle", changed, found, concrete, found == 0 ? 0.0 : time / 1.0E6 / 9 / found, cameras));
+		}
+		String line = "[RTF groundcover] " + (bad == 0 ? "PASS " : "FAIL ") + "beaches: " + result;
+		RTFCommon.LOGGER.info(line);
+		return line;
+	}
+
 	public static String run(MinecraftServer server, String only) {
 		ServerLevel level = server.overworld();
+		if ("beaches".equals(only)) {
+			return beaches(level);
+		}
 		if ("villages".equals(only)) {
 			return villages(level);
 		}
