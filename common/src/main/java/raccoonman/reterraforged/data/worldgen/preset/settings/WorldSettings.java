@@ -128,14 +128,17 @@ public class WorldSettings {
     		Codec.BOOL.optionalFieldOf("altitudeCoolingFollowsHeight", false).forGetter((o) -> o.altitudeCoolingFollowsHeight),
     		// added in 0.0.27 (#32): 0 is vanilla's deepslate, from y 8 down to y 0
     		Codec.INT.optionalFieldOf("deepslateLevel", 0).forGetter((o) -> o.deepslateLevel),
+    		// added in 0.0.44 (#72), off for presets saved before
+    		Codec.BOOL.optionalFieldOf("oresFollowDepth", false).forGetter((o) -> o.oresFollowDepth),
     		// off in a preset saved before 0.0.30: its worlds keep their terrain
     		Codec.BOOL.optionalFieldOf("generationFixes", false).forGetter((o) -> o.generationFixes),
     		// none in a preset saved before 0.0.32: the world of its datapack keeps the fixes it was made with (0 is not
     		// written, so such a preset saved again stays the same file)
     		Codec.INT.optionalFieldOf("generationVersion", 0).forGetter((o) -> o.generationVersion)
-    	).apply(instance, (spawnType, worldHeight, worldDepth, seaLevel, oceanDepth, lavaLevel, altitudeCoolingFollowsHeight, deepslateLevel, generationFixes, generationVersion) -> {
+    	).apply(instance, (spawnType, worldHeight, worldDepth, seaLevel, oceanDepth, lavaLevel, altitudeCoolingFollowsHeight, deepslateLevel, oresFollowDepth, generationFixes, generationVersion) -> {
     		Properties properties = new Properties(spawnType, worldHeight, worldDepth, seaLevel, oceanDepth, lavaLevel, altitudeCoolingFollowsHeight);
     		properties.deepslateLevel = deepslateLevel;
+    		properties.oresFollowDepth = oresFollowDepth;
     		properties.generationFixes = generationFixes;
     		properties.generationVersion = generationVersion;
     		return properties;
@@ -152,6 +155,8 @@ public class WorldSettings {
         // the Y where stone gives way to deepslate: the stone turns into it over the 8 blocks above it, below it is all
         // deepslate (vanilla: 0)
         public int deepslateLevel;
+        // DeepOres (#72): ores with a fixed range from about y -64 up are placed below it too, in a world that deep
+        public boolean oresFollowDepth;
         // the fixes that change a world (0.0.30), on in new presets: islands of the world's seed with their beaches above
         // the water and the horizontal scale only on their terrain, the floor of swamps, lowland swamps of the biome mods
         // and on mixed terrains, land with the Infinite continent type, terrain in other dimensions on the overworld's noise settings
@@ -180,6 +185,7 @@ public class WorldSettings {
         public Properties copy() {
         	Properties copy = new Properties(this.spawnType, this.worldHeight, this.worldDepth, this.seaLevel, this.oceanDepth, this.lavaLevel, this.altitudeCoolingFollowsHeight);
         	copy.deepslateLevel = this.deepslateLevel;
+        	copy.oresFollowDepth = this.oresFollowDepth;
         	copy.generationFixes = this.generationFixes;
         	copy.generationVersion = this.generationVersion;
         	return copy;

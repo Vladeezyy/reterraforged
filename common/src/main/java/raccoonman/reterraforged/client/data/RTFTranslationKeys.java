@@ -95,6 +95,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_BUTTON_GENERATES = resolve("gui.button.generates");
 	public static final String GUI_BUTTON_SMOOTH_LAYER_DECORATOR = resolve("gui.button.smoothLayerDecorator");
 	public static final String GUI_BUTTON_STRATA_DECORATOR = resolve("gui.button.strataDecorator");
+	public static final String GUI_BUTTON_ORES_FOLLOW_DEPTH = resolve("gui.button.oresFollowDepth");
 	public static final String GUI_BUTTON_ORE_COMPATIBLE_STONE_ONLY = resolve("gui.button.oreCompatibleStoneOnly");
 	public static final String GUI_BUTTON_EROSION_DECORATOR = resolve("gui.button.erosionDecorator");
 	public static final String GUI_BUTTON_PLAIN_STONE_EROSION = resolve("gui.button.stoneErosion");
