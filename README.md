@@ -139,6 +139,15 @@ The mod only affects new worlds created with its preset. It does not change an e
 - **Preset editor:** more than 160 settings on eleven pages (world, surface, caves, climate, terrain, islands, rivers,
   filters, structures and more) with a preview map that redraws on every change. Presets can be saved, copied and
   exported as a datapack.
+- **Preset screen tools** (0.0.44):
+  - **Undo and Redo** ([#60](https://github.com/Vladeezyy/reterraforged/issues/60)): buttons in the corner and Ctrl+Z / Ctrl+Y take back up to 200 changes of a preset and show the setting that changed.
+  - **Copy as text / Paste preset** ([#61](https://github.com/Vladeezyy/reterraforged/issues/61)): a preset as a short text (250 to 1000 characters) to send in a chat.
+  - **Slope and Rivers modes** of the preview ([#58](https://github.com/Vladeezyy/reterraforged/issues/58)): how steep the ground is and where the erosion makes bare rock; the river network with its valleys.
+  - **Save map** ([#62](https://github.com/Vladeezyy/reterraforged/issues/62)): the preview as a 1024 × 1024 PNG in the screenshots folder.
+  - **Random preset** ([#59](https://github.com/Vladeezyy/reterraforged/issues/59)): one of the built-in presets with its continents, climate, terrain and rivers changed by chance, within ranges that give playable worlds.
+  - **Find seed** ([#57](https://github.com/Vladeezyy/reterraforged/issues/57)): looks for seeds with a big continent, an archipelago, mountains by the sea, a river in a desert, a lone island or a volcano at the spawn, and shows up to six maps to choose from.
+- **Endless Continent has rivers everywhere** (0.0.44, generation version 4, [#70](https://github.com/Vladeezyy/reterraforged/issues/70)): the land is divided into basins, and the rivers of each flow to a lake in its middle. Before, all rivers of the world were short stubs at 0, 0. Existing worlds keep theirs.
+- **`/reterraforged info` copies the full report** (0.0.44, [#63](https://github.com/Vladeezyy/reterraforged/issues/63)): click `[Copy to Clipboard]` under the lines in the chat.
 - **Biomes mode of the preset preview** (0.0.39): the map shows the vanilla biome each place's climate picks, with its
   name under the mouse, so the climate sliders' effect is visible before the world is made.
 - **Structures:** spacing, separation and salt for every structure set, or disable it. Villages and other surface
@@ -869,6 +878,15 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 - **Редактор пресетов:** больше 160 настроек на одиннадцати страницах — мир, поверхность, пещеры, климат, рельеф, острова, реки,
   фильтры, структуры и прочее — с картой-превью, которая перерисовывается при каждом изменении. Пресеты сохраняются,
   копируются и выгружаются как датапак.
+- **Инструменты экрана пресета** (0.0.44):
+  - **Отмена и повтор** ([#60](https://github.com/Vladeezyy/reterraforged/issues/60)): кнопки в углу и Ctrl+Z / Ctrl+Y возвращают до 200 изменений пресета и показывают изменённую настройку.
+  - **Скопировать текстом / Вставить пресет** ([#61](https://github.com/Vladeezyy/reterraforged/issues/61)): пресет коротким текстом (от 250 до 1000 знаков), который можно отправить в чат.
+  - **Режимы «Крутизна» и «Реки»** на превью ([#58](https://github.com/Vladeezyy/reterraforged/issues/58)): насколько крут склон и где эрозия оставит голый камень; сеть рек с долинами.
+  - **Сохранить карту** ([#62](https://github.com/Vladeezyy/reterraforged/issues/62)): превью как PNG 1024 × 1024 в папке скриншотов.
+  - **Случайный пресет** ([#59](https://github.com/Vladeezyy/reterraforged/issues/59)): один из встроенных пресетов, у которого наугад изменены континенты, климат, рельеф и реки, в пределах, пригодных для игры.
+  - **Найти сид** ([#57](https://github.com/Vladeezyy/reterraforged/issues/57)): ищет сиды, где у точки появления большой континент, архипелаг, горы у моря, река в пустыне, одинокий остров или вулкан, и показывает до шести карт на выбор.
+- **На «Бесконечном континенте» реки есть везде** (0.0.44, версия генерации 4, [#70](https://github.com/Vladeezyy/reterraforged/issues/70)): суша разделена на бассейны, реки каждого текут в озеро в его середине. Раньше все реки мира были короткими обрубками у точки 0, 0. Существующие миры не меняются.
+- **`/reterraforged info` копирует полный отчёт** (0.0.44, [#63](https://github.com/Vladeezyy/reterraforged/issues/63)): нажмите «Скопировать в буфер» под строками в чате.
 - **Режим «Биомы» на превью пресета** (0.0.39): карта показывает ванильный биом, который выбирает климат в каждом месте,
   а его название — под курсором, так что действие ползунков климата видно до создания мира.
 - **Структуры:** для каждого набора структур можно задать расстояние, разнос и salt или отключить его. Деревни и
