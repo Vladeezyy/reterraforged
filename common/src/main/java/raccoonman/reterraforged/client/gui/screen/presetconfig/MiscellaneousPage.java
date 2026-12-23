@@ -35,6 +35,9 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider treeVariety;
 	private Slider plantDensity;
 	private Slider desertPlantDensity;
+	private Slider dunes;
+	private Slider duneHeight;
+	private Slider dryRivers;
 	private Slider seaStacks;
 	private Slider seaStackHeight;
 	private Slider iceSheets;
@@ -158,6 +161,21 @@ public class MiscellaneousPage extends PresetEditorPage {
 			miscellaneous.boulders = (float) slider.scaleValue(value);
 			return value;
 		});
+		this.dunes = PresetWidgets.createFloatSlider(miscellaneous.dunes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DUNES, (slider, value) -> {
+			miscellaneous.dunes = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.duneHeight = PresetWidgets.createIntSlider(miscellaneous.duneHeight, MiscellaneousSettings.MIN_DUNE_HEIGHT, MiscellaneousSettings.MAX_DUNE_HEIGHT, RTFTranslationKeys.GUI_SLIDER_DUNE_HEIGHT, (slider, value) -> {
+			miscellaneous.duneHeight = (int) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.dryRivers = PresetWidgets.createFloatSlider(miscellaneous.dryRivers, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS, (slider, value) -> {
+			miscellaneous.dryRivers = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
 		this.seaStacks = PresetWidgets.createFloatSlider(miscellaneous.seaStacks, 0.0F, MiscellaneousSettings.MAX_SEA_STACKS, RTFTranslationKeys.GUI_SLIDER_SEA_STACKS, (slider, value) -> {
 			miscellaneous.seaStacks = (float) slider.scaleValue(value);
 			return value;
@@ -215,6 +233,9 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.treeVariety);
 		this.left.addWidget(this.plantDensity);
 		this.left.addWidget(this.desertPlantDensity);
+		this.left.addWidget(this.dunes);
+		this.left.addWidget(this.duneHeight);
+		this.left.addWidget(this.dryRivers);
 		this.left.addWidget(this.fallenTrees);
 		this.left.addWidget(this.boulders);
 		this.left.addWidget(this.seaStacks);

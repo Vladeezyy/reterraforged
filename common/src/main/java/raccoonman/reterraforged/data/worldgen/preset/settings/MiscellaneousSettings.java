@@ -49,8 +49,12 @@ public class MiscellaneousSettings {
 		Codec.FLOAT.optionalFieldOf("iceSheets", 0.0F).forGetter((s) -> s.iceSheets),
 		Codec.INT.optionalFieldOf("iceSheetSize", MiscellaneousSettings.DEFAULT_ICE_SHEET_SIZE).forGetter((s) -> s.iceSheetSize),
 		Codec.FLOAT.optionalFieldOf("fallenTrees", 0.0F).forGetter((s) -> s.fallenTrees),
-		Codec.FLOAT.optionalFieldOf("boulders", 0.0F).forGetter((s) -> s.boulders)
-	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety, desertPlantDensity, seaStacks, seaStackHeight, iceSheets, iceSheetSize, fallenTrees, boulders) -> {
+		Codec.FLOAT.optionalFieldOf("boulders", 0.0F).forGetter((s) -> s.boulders),
+		// added in 0.0.44 (#65, #66), 0 (none) for presets saved before
+		Codec.FLOAT.optionalFieldOf("dunes", 0.0F).forGetter((s) -> s.dunes),
+		Codec.INT.optionalFieldOf("duneHeight", MiscellaneousSettings.DEFAULT_DUNE_HEIGHT).forGetter((s) -> s.duneHeight),
+		Codec.FLOAT.optionalFieldOf("dryRivers", 0.0F).forGetter((s) -> s.dryRivers)
+	).apply(instance, (settings, grassDensity, treeDensity, plantDensity, treeVariety, desertPlantDensity, seaStacks, seaStackHeight, iceSheets, iceSheetSize, fallenTrees, boulders, dunes, duneHeight, dryRivers) -> {
 		settings.grassDensity = grassDensity;
 		settings.treeDensity = treeDensity;
 		settings.plantDensity = plantDensity;
@@ -62,6 +66,9 @@ public class MiscellaneousSettings {
 		settings.iceSheetSize = iceSheetSize;
 		settings.fallenTrees = fallenTrees;
 		settings.boulders = boulders;
+		settings.dunes = dunes;
+		settings.duneHeight = duneHeight;
+		settings.dryRivers = dryRivers;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -73,6 +80,7 @@ public class MiscellaneousSettings {
 	public static final float MAX_FALLEN_TREES = 3.0F;
 	public static final float MAX_BOULDERS = 3.0F;
 	public static final int MIN_SEA_STACK_HEIGHT = 10, MAX_SEA_STACK_HEIGHT = 120, DEFAULT_SEA_STACK_HEIGHT = 45;
+	public static final int MIN_DUNE_HEIGHT = 3, MAX_DUNE_HEIGHT = 30, DEFAULT_DUNE_HEIGHT = 9;
 	public static final int MIN_ICE_SHEET_SIZE = 12, MAX_ICE_SHEET_SIZE = 200, DEFAULT_ICE_SHEET_SIZE = 32;
 	
 	public boolean smoothLayerDecorator;
@@ -99,6 +107,11 @@ public class MiscellaneousSettings {
 	// fallen trees in the woods (WindfallFeature), boulders and scree (BouldersFeature): 1 the usual amount, 0 none
 	public float fallenTrees = 0.0F;
 	public float boulders = 0.0F;
+	// DesertGround: the share of the deserts' flat land with dunes and how high the highest are, in blocks (#65); the
+	// share of the deserts' rivers that are dry beds (#66)
+	public float dunes = 0.0F;
+	public int duneHeight = DEFAULT_DUNE_HEIGHT;
+	public float dryRivers = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -175,6 +188,9 @@ public class MiscellaneousSettings {
 		copy.iceSheetSize = this.iceSheetSize;
 		copy.fallenTrees = this.fallenTrees;
 		copy.boulders = this.boulders;
+		copy.dunes = this.dunes;
+		copy.duneHeight = this.duneHeight;
+		copy.dryRivers = this.dryRivers;
 		return copy;
 	}
 

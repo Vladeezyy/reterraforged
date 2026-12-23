@@ -246,6 +246,9 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_TREE_VARIETY = resolve("gui.slider.treeVariety");
 	public static final String GUI_SLIDER_PLANT_DENSITY = resolve("gui.slider.plantDensity");
 	public static final String GUI_SLIDER_DESERT_PLANT_DENSITY = resolve("gui.slider.desertPlantDensity");
+	public static final String GUI_SLIDER_DUNES = resolve("gui.slider.dunes");
+	public static final String GUI_SLIDER_DUNE_HEIGHT = resolve("gui.slider.duneHeight");
+	public static final String GUI_SLIDER_DRY_RIVERS = resolve("gui.slider.dryRivers");
 	public static final String GUI_SLIDER_SEA_STACKS = resolve("gui.slider.seaStacks");
 	public static final String GUI_SLIDER_SEA_STACK_HEIGHT = resolve("gui.slider.seaStackHeight");
 	public static final String GUI_SLIDER_ICE_SHEETS = resolve("gui.slider.iceSheets");

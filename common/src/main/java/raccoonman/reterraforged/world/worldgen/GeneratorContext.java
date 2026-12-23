@@ -30,7 +30,8 @@ public final class GeneratorContext {
         this.noiseLookup = noiseLookup;
         this.seed = new Seed(seed);
         this.levels = new Levels(preset.world().properties.terrainScaler(), preset.world().properties.seaLevel);
-        this.generator = new TileGenerator(Heightmap.make(this), new WorldFilters(this), tileSize, tileBorder, batchCount);
+        Heightmap heightmap = Heightmap.make(this);
+        this.generator = new TileGenerator(heightmap, new WorldFilters(this, heightmap), tileSize, tileBorder, batchCount);
         this.cache = cached ? new TileCache(tileSize, queue, this.generator) : null;
         this.lookup = new WorldLookup(this);
     }

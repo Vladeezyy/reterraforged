@@ -438,6 +438,9 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT, "Sea Stack Height");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS, "Ice Sheets");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ICE_SHEET_SIZE, "Ice Sheet Size");
+			this.add(RTFTranslationKeys.GUI_SLIDER_DUNES, "Dunes");
+			this.add(RTFTranslationKeys.GUI_SLIDER_DUNE_HEIGHT, "Dune Height");
+			this.add(RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS, "Dry Riverbeds");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES, "Fallen Trees");
 			this.add(RTFTranslationKeys.GUI_SLIDER_BOULDERS, "Boulders");
 			this.add(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE, "Mountain Biome Usage");
@@ -675,6 +678,9 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT), "How high the tallest sea stacks are above the sea, in blocks. The others are lower.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS), "How much of the frozen oceans is under ice sheets split into floes; fewer reach into the cold oceans around them. 0: none, 1: all of it.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEET_SIZE), "About how wide an ice floe is, in blocks. Wide ones are thicker.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DUNES), "The share of the deserts' flat land with dunes: long ridges of sand across the wind, gentle on one side and steep on the other. 0: none.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DUNE_HEIGHT), "How high the highest dunes are, in blocks. Higher dunes also lie farther apart.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS), "The share of the rivers in deserts that are dry valleys without water. The lakes stay. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES), "How many trees lie fallen in the woods: logs of the trees that grow there, with a stump or torn up roots, moss and mushrooms. 1: the usual amount, 0: none.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BOULDERS), "How many boulders and stones lie at the foot of steep slopes, and now and then in open land. They are of the rock under the ground there. 1: the usual amount, 0: none.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE), "The share of the mountains with mountain biomes (peaks and slopes). The rest of the mountains get the ordinary biomes of their climate. 1: all mountains.");
