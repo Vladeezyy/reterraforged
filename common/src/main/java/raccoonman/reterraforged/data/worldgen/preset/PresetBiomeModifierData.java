@@ -31,6 +31,7 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_OCEAN_FORMATIONS = createKey("add_ocean_formations");
 	public static final ResourceKey<BiomeModifier> ADD_WINDFALL = createKey("add_windfall");
 	public static final ResourceKey<BiomeModifier> ADD_BOULDERS = createKey("add_boulders");
+	public static final ResourceKey<BiomeModifier> ADD_BEACHES = createKey("add_beaches");
 	
 	public static final ResourceKey<BiomeModifier> REPLACE_PLAINS_TREES = createKey("replace_plains_trees");
 	public static final ResourceKey<BiomeModifier> REPLACE_FOREST_TREES = createKey("replace_forest_trees");
@@ -198,6 +199,9 @@ public class PresetBiomeModifierData {
 		if(miscellaneous.boulders > 0.0F) {
 			// before the plants, which then grow around them
 			ctx.register(ADD_BOULDERS, prepend(GenerationStep.Decoration.LOCAL_MODIFICATIONS, placedFeatures.getOrThrow(PresetPlacedFeatures.BOULDERS)));
+		}
+		if(miscellaneous.hasBeaches()) {
+			ctx.register(ADD_BEACHES, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.BEACHES)));
 		}
 		if(miscellaneous.hasOceanFormations()) {
 			ctx.register(ADD_OCEAN_FORMATIONS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.OCEAN_FORMATIONS)));

@@ -33,7 +33,7 @@ public class MiscellaneousSettings {
 		settings.settingsVersion = settingsVersion;
 		return settings;
 	}));
-	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	private static final MapCodec<MiscellaneousSettings> SECOND_FIELDS = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		FIRST_FIELDS.forGetter((s) -> s),
 		// presets saved before have the usual amounts (#37)
 		Codec.FLOAT.optionalFieldOf("grassDensity", 1.0F).forGetter((s) -> s.grassDensity),
@@ -64,6 +64,24 @@ public class MiscellaneousSettings {
 		settings.boulders = boulders;
 		return settings;
 	}));
+	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		SECOND_FIELDS.forGetter((s) -> s),
+		// added in 0.0.44 (#65, #66, #67, #69), 0 (none) for presets saved before
+		Codec.FLOAT.optionalFieldOf("dunes", 0.0F).forGetter((s) -> s.dunes),
+		Codec.INT.optionalFieldOf("duneHeight", MiscellaneousSettings.DEFAULT_DUNE_HEIGHT).forGetter((s) -> s.duneHeight),
+		Codec.FLOAT.optionalFieldOf("dryRivers", 0.0F).forGetter((s) -> s.dryRivers),
+		Codec.FLOAT.optionalFieldOf("shingleBeaches", 0.0F).forGetter((s) -> s.shingleBeaches),
+		Codec.FLOAT.optionalFieldOf("blackBeaches", 0.0F).forGetter((s) -> s.blackBeaches),
+		Codec.FLOAT.optionalFieldOf("fjords", 0.0F).forGetter((s) -> s.fjords)
+	).apply(instance, (settings, dunes, duneHeight, dryRivers, shingleBeaches, blackBeaches, fjords) -> {
+		settings.dunes = dunes;
+		settings.duneHeight = duneHeight;
+		settings.dryRivers = dryRivers;
+		settings.shingleBeaches = shingleBeaches;
+		settings.blackBeaches = blackBeaches;
+		settings.fjords = fjords;
+		return settings;
+	}));
 	public static final int SETTINGS_VERSION = 2;
 	public static final float MAX_GRASS_DENSITY = 3.0F;
 	public static final float MAX_TREE_DENSITY = 2.0F;
@@ -73,6 +91,7 @@ public class MiscellaneousSettings {
 	public static final float MAX_FALLEN_TREES = 3.0F;
 	public static final float MAX_BOULDERS = 3.0F;
 	public static final int MIN_SEA_STACK_HEIGHT = 10, MAX_SEA_STACK_HEIGHT = 120, DEFAULT_SEA_STACK_HEIGHT = 45;
+	public static final int MIN_DUNE_HEIGHT = 3, MAX_DUNE_HEIGHT = 30, DEFAULT_DUNE_HEIGHT = 9;
 	public static final int MIN_ICE_SHEET_SIZE = 12, MAX_ICE_SHEET_SIZE = 200, DEFAULT_ICE_SHEET_SIZE = 32;
 	
 	public boolean smoothLayerDecorator;
@@ -99,6 +118,16 @@ public class MiscellaneousSettings {
 	// fallen trees in the woods (WindfallFeature), boulders and scree (BouldersFeature): 1 the usual amount, 0 none
 	public float fallenTrees = 0.0F;
 	public float boulders = 0.0F;
+	// DesertGround: the share of the deserts' flat land with dunes and how high the highest are, in blocks (#65); the
+	// share of the deserts' rivers that are dry beds (#66)
+	public float dunes = 0.0F;
+	public int duneHeight = DEFAULT_DUNE_HEIGHT;
+	public float dryRivers = 0.0F;
+	// BeachesFeature (#67): the share of the cold and rocky coasts with shingle, of the coasts by volcanoes with black sand
+	public float shingleBeaches = 0.0F;
+	public float blackBeaches = 0.0F;
+	// Fjords (#69): the share of the places on the cold coasts that have one
+	public float fjords = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -175,7 +204,17 @@ public class MiscellaneousSettings {
 		copy.iceSheetSize = this.iceSheetSize;
 		copy.fallenTrees = this.fallenTrees;
 		copy.boulders = this.boulders;
+		copy.dunes = this.dunes;
+		copy.duneHeight = this.duneHeight;
+		copy.dryRivers = this.dryRivers;
+		copy.shingleBeaches = this.shingleBeaches;
+		copy.blackBeaches = this.blackBeaches;
+		copy.fjords = this.fjords;
 		return copy;
+	}
+
+	public boolean hasBeaches() {
+		return this.shingleBeaches > 0.0F || this.blackBeaches > 0.0F;
 	}
 
 	public boolean hasOceanFormations() {

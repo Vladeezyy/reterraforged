@@ -40,6 +40,7 @@ public class PresetPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> OCEAN_FORMATIONS = createKey("ocean_formations");
 	public static final ResourceKey<PlacedFeature> WINDFALL = createKey("windfall");
 	public static final ResourceKey<PlacedFeature> BOULDERS = createKey("boulders");
+	public static final ResourceKey<PlacedFeature> BEACHES = createKey("beaches");
 
 	public static final ResourceKey<PlacedFeature> OAK_SMALL = createKey("oak/small");
 	public static final ResourceKey<PlacedFeature> OAK_FOREST = createKey("oak/forest");
@@ -110,6 +111,9 @@ public class PresetPlacedFeatures {
 		}
 		if(miscellaneous.boulders > 0.0F) {
 			PlacementUtils.register(ctx, BOULDERS, features.getOrThrow(PresetConfiguredFeatures.BOULDERS));
+		}
+		if(miscellaneous.hasBeaches()) {
+			PlacementUtils.register(ctx, BEACHES, features.getOrThrow(PresetConfiguredFeatures.BEACHES));
 		}
 		if(miscellaneous.hasOceanFormations()) {
 			PlacementUtils.register(ctx, OCEAN_FORMATIONS, features.getOrThrow(PresetConfiguredFeatures.OCEAN_FORMATIONS));

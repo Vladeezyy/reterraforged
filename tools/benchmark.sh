@@ -85,7 +85,12 @@ for mode in ${MODES:-reterraforged vanilla}; do
         echo "$mode heap after a full GC (jmap -histo:live):"; sed -n '1,13p' "$OUT/$mode-histo.txt"; grep -E 'reterraforged|structurify' "$OUT/$mode-histo.txt" | head -12
     fi
     echo "stop" >> "$dir/console.in"
-    wait_for bench.log 'All dimensions are saved' 120; sleep 5
+    # 26.4 does not log "All dimensions are saved" any more: until the server is gone
+    for i in $(seq 1 120); do
+        grep -q 'All dimensions are saved' "$dir/bench.log" && { sleep 5; break; }
+        [ -z "$WIN" ] && ! pgrep -f "rtf.run=$TAG " > /dev/null && break
+        sleep 1
+    done
     kill "$(cat "$dir/tail.pid")" 2>/dev/null; kill_servers; wait $pid 2>/dev/null
     cp "$dir/bench.log" "$OUT/$mode.log"
     echo "== $(grep -o '\[RTF bench\].*' "$OUT/$mode.log" | tail -1)"

@@ -68,8 +68,12 @@ if wait_for "$dir/$log" 'Done (' 600; then
     wait_for "$dir/$log" '\[RTF stress\] [0-9]* variants in' 14400
 fi
 echo "stop" >> "$dir/console.in"
-wait_for "$dir/$log" 'All dimensions are saved' 120
-sleep 3
+# 26.4 does not log "All dimensions are saved" any more: until the server is gone
+for i in $(seq 1 120); do
+    grep -q 'All dimensions are saved' "$dir/$log" && { sleep 3; break; }
+    [ -z "$WIN" ] && ! pgrep -f "rtf.run=$TAG " > /dev/null && break
+    sleep 1
+done
 kill "$(cat "$dir/tail.pid")" 2>/dev/null
 kill_servers
 wait $pid 2>/dev/null
