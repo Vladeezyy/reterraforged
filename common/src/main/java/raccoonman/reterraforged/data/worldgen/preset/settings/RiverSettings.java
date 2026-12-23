@@ -34,8 +34,10 @@ public class RiverSettings {
 		// added in 0.0.42 (#55), the defaults keep the rivers as before
 		Codec.FLOAT.optionalFieldOf("branchAmount", 1.0F).forGetter((o) -> o.branchAmount),
 		Codec.FLOAT.optionalFieldOf("sizeVariance", 0.0F).forGetter((o) -> o.sizeVariance),
-		Codec.INT.optionalFieldOf("connectedRivers", 0).forGetter((o) -> o.connectedRivers)
-	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance, branchAmount, sizeVariance, connectedRivers) -> {
+		Codec.INT.optionalFieldOf("connectedRivers", 0).forGetter((o) -> o.connectedRivers),
+		// added in 0.0.44 (#68): none before
+		Delta.CODEC.optionalFieldOf("deltas").forGetter((o) -> java.util.Optional.of(o.deltas))
+	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance, branchAmount, sizeVariance, connectedRivers, deltas) -> {
 		RiverSettings settings = new RiverSettings(seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands);
 		settings.branchSizeFromMain = branchSizeFromMain;
 		settings.valleyWidth = valleyWidth;
@@ -45,6 +47,7 @@ public class RiverSettings {
 		settings.branchAmount = branchAmount;
 		settings.sizeVariance = sizeVariance;
 		settings.connectedRivers = connectedRivers;
+		deltas.ifPresent((d) -> settings.deltas = d);
 		return settings;
 	}));
 	
@@ -70,6 +73,7 @@ public class RiverSettings {
     public float sizeVariance = 0.0F;
     // how many pairs of main rivers are joined into one river across the continent (not with the Fancy continent)
     public int connectedRivers = 0;
+    public Delta deltas = new Delta(0.0F, Delta.DEFAULT_SIZE, Delta.DEFAULT_ARMS);
     
     public RiverSettings(int seedOffset, int riverCount, River mainRivers, River branchRivers, Lake lakes, Wetland wetlands) {
         this.seedOffset = seedOffset;
@@ -98,7 +102,34 @@ public class RiverSettings {
     	copy.branchAmount = this.branchAmount;
     	copy.sizeVariance = this.sizeVariance;
     	copy.connectedRivers = this.connectedRivers;
+    	copy.deltas = this.deltas.copy();
     	return copy;
+    }
+
+    // the share of the main rivers that split into arms before the sea (#68), how far from the sea they split, in blocks,
+    // and into how many arms
+    public static class Delta {
+    	public static final int MIN_SIZE = 100, MAX_SIZE = 800, DEFAULT_SIZE = 400;
+    	public static final int MIN_ARMS = 2, MAX_ARMS = 7, DEFAULT_ARMS = 5;
+    	public static final Codec<Delta> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    		Codec.FLOAT.fieldOf("chance").forGetter((o) -> o.chance),
+    		Codec.INT.fieldOf("size").forGetter((o) -> o.size),
+    		Codec.INT.fieldOf("arms").forGetter((o) -> o.arms)
+    	).apply(instance, Delta::new));
+
+        public float chance;
+        public int size;
+        public int arms;
+
+        public Delta(float chance, int size, int arms) {
+        	this.chance = chance;
+        	this.size = size;
+        	this.arms = arms;
+        }
+
+        public Delta copy() {
+        	return new Delta(this.chance, this.size, this.arms);
+        }
     }
 
     public static class River {

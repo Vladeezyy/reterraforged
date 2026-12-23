@@ -33,6 +33,9 @@ class RiverSettingsPage extends PresetEditorPage {
 	private Slider branchAmount;
 	private Slider sizeVariance;
 	private Slider connectedRivers;
+	private Slider deltaChance;
+	private Slider deltaSize;
+	private Slider deltaArms;
 
 	private Slider branchRiverBedDepth;
 	private Slider branchRiverMinBankHeight;
@@ -149,6 +152,23 @@ class RiverSettingsPage extends PresetEditorPage {
 		});
 		this.connectedRivers = PresetWidgets.createIntSlider(river.connectedRivers, 0, RiverSettings.MAX_CONNECTED_RIVERS, RTFTranslationKeys.GUI_SLIDER_CONNECTED_RIVERS, (slider, value) -> {
 			river.connectedRivers = (int) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		
+		RiverSettings.Delta delta = river.deltas;
+		this.deltaChance = PresetWidgets.createFloatSlider(delta.chance, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DELTA_CHANCE, (slider, value) -> {
+			delta.chance = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.deltaSize = PresetWidgets.createIntSlider(delta.size, RiverSettings.Delta.MIN_SIZE, RiverSettings.Delta.MAX_SIZE, RTFTranslationKeys.GUI_SLIDER_DELTA_SIZE, (slider, value) -> {
+			delta.size = (int) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.deltaArms = PresetWidgets.createIntSlider(delta.arms, RiverSettings.Delta.MIN_ARMS, RiverSettings.Delta.MAX_ARMS, RTFTranslationKeys.GUI_SLIDER_DELTA_ARMS, (slider, value) -> {
+			delta.arms = (int) slider.scaleValue(value);
 			this.regenerate();
 			return value;
 		});
@@ -272,6 +292,9 @@ class RiverSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.branchAmount);
 		this.left.addWidget(this.sizeVariance);
 		this.left.addWidget(this.connectedRivers);
+		this.left.addWidget(this.deltaChance);
+		this.left.addWidget(this.deltaSize);
+		this.left.addWidget(this.deltaArms);
 		
 		this.left.addWidget(PresetWidgets.createLabel(RTFTranslationKeys.GUI_LABEL_BRANCH_RIVERS));
 		this.left.addWidget(this.branchSizeFromMain);
