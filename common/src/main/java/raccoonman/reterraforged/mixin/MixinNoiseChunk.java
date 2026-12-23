@@ -172,7 +172,9 @@ class MixinNoiseChunk {
 		if(randomState.generatorContext() != null) {
 			// one for all the samplers of this chunk, as before
 			if(this.cache2d == null) {
-				this.cache2d = new CellSampler.Cache2d();
+				// a one-cell query goes through the 16 columns of its cell again for every 8 blocks of height: with one
+				// slot each of them was computed anew each time, the more so the higher the world
+				this.cache2d = this.chunk == null ? new CellSampler.Cache2d(CellSampler.Cache2d.COLUMN_BITS) : new CellSampler.Cache2d();
 			}
 			return sampler.new CacheChunk(this.chunk, this.cache2d, this.chunkX, this.chunkZ);
 		}

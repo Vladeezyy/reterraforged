@@ -69,6 +69,8 @@ public record CellSampler(Supplier<WorldLookup> deferredLookup, Field field) imp
 		// the thread's cache outside the noise chunks (surface, the surface rules' biomes, features): they ask about
 		// places in turn, the biome manager about the 8 corners of a block's quarts, and one slot missed nearly always
 		static final int THREAD_BITS = 3;
+		// a one-cell query (base height, base column): the columns of its cell and its corners in slots of their own
+		public static final int COLUMN_BITS = 3;
 		private final int bits, mask;
 		private final long[] positions;
 		// a thread goes on to the next world, and the same place there is another cell; 0, no lookup's id: empty
@@ -76,7 +78,7 @@ public record CellSampler(Supplier<WorldLookup> deferredLookup, Field field) imp
 		private final byte[] flags;
 		private final Cell[] cells;
 
-		// one slot: a noise chunk's reads outside its own chunk, and the one-cell queries
+		// one slot: a noise chunk's reads outside its own chunk
 		public Cache2d() {
 			this(0);
 		}

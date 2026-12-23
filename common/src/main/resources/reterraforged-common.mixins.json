@@ -21,6 +21,8 @@
 		"MixinStructure",
 		"StructurePlacementAccessor",
 		"StructureSetAccessor",
+		"HeightRangePlacementAccessor",
+		"MixinPlacedFeature",
 		"NoiseGeneratorSettingsAccessor",
 		"MixinRegistryDataLoader",
 		"MixinResourceManagerRegistryLoadTask",
