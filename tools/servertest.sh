@@ -39,6 +39,8 @@
 # SNOWSLOPE=<spots> snow on steep cold ground on chunk edges against inside ("rtf snowslope", run/snowslope-<loader>/).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
 # SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
+# GROUNDCOVER=1|"forest plains" fallen trees and boulders in new chunks of several biomes, or of these ("rtf groundcover").
+# OCEANFORMS=1|<radius> sea stacks and ice floes against the blocks of built chunks ("rtf oceanforms", #51, run/oceanforms-<loader>-*.png).
 # SNOWGRID="<biome> ..." snow layers on chunk edges against inside where each biome is (run/snowgrid-<loader>/, #28).
 # VEGETATION=1|"<biome> ..." trees, empty ground and plants per biome ("rtf vegetation", #37, run/vegetation-<loader>.txt, maps in run/vegetation-<loader>/).
 # VEGETATION_CHUNKS=<n> with a list of biomes: n x n chunks each (16); a bigger sample for a small change.
@@ -347,6 +349,22 @@ for loader in $LOADERS; do
             grep -o "RTF surfacemap\] [a-z]* $biome.*" "$dir/console.log" | tail -1 | sed 's/^/  /'
             cp "$dir"/rtf-surfacemap-*-"${biome/:/_}".* "run/surfacemap-$loader/" 2>/dev/null
         done
+    fi
+    # GROUNDCOVER=1: fallen trees and boulders (PRESET=set:miscellaneous().fallenTrees=1;miscellaneous().boulders=1)
+    if [ -n "$GROUNDCOVER" ]; then
+        echo "rtf groundcover$([ "$GROUNDCOVER" = 1 ] || echo " $GROUNDCOVER")" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF groundcover\] \(PASS\|FAIL\)' 600
+        grep -o 'RTF groundcover\] .*' "$dir/console.log" | sed 's/^/  /' | sort -u
+        grep -q 'RTF groundcover\] PASS' "$dir/console.log" || FAILS=$((FAILS+1))
+    fi
+    # OCEANFORMS=1|<radius>: the sea stacks and ice floes of the preset (PRESET=set:miscellaneous().seaStacks=1;...), #51
+    if [ -n "$OCEANFORMS" ]; then
+        echo "rtf oceanforms$([ "$OCEANFORMS" = 1 ] || echo " $OCEANFORMS")" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF oceanforms\] \(PASS\|FAIL\)' 600
+        forms=$(grep -o 'RTF oceanforms\] \(PASS\|FAIL\).*' "$dir/console.log" | tail -1)
+        echo "  ${forms:-RTF oceanforms] no result}"
+        [[ "$forms" == *"] PASS"* ]] || FAILS=$((FAILS+1))
+        for f in stacks ice; do cp "$dir/rtf-oceanforms-$f.png" "run/oceanforms-$loader-$f.png" 2>/dev/null; done
     fi
     # SNOWGRID="<biome> ...": "rtf snowgrid <biome> 12" for each (the snow layers on chunk edges against inside, #28),
     # the maps copied to run/snowgrid-<loader>/

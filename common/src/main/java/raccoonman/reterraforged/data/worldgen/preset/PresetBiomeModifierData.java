@@ -28,6 +28,9 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_EROSION = createKey("add_erosion");
 	public static final ResourceKey<BiomeModifier> ADD_SNOW_PROCESSING = createKey("add_snow_processing");
 	public static final ResourceKey<BiomeModifier> ADD_SWAMP_SURFACE = createKey("add_swamp_surface");
+	public static final ResourceKey<BiomeModifier> ADD_OCEAN_FORMATIONS = createKey("add_ocean_formations");
+	public static final ResourceKey<BiomeModifier> ADD_WINDFALL = createKey("add_windfall");
+	public static final ResourceKey<BiomeModifier> ADD_BOULDERS = createKey("add_boulders");
 	
 	public static final ResourceKey<BiomeModifier> REPLACE_PLAINS_TREES = createKey("replace_plains_trees");
 	public static final ResourceKey<BiomeModifier> REPLACE_FOREST_TREES = createKey("replace_forest_trees");
@@ -187,6 +190,19 @@ public class PresetBiomeModifierData {
 			ctx.register(ADD_SNOW_PROCESSING, append(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, placedFeatures.getOrThrow(PresetPlacedFeatures.DECORATE_SNOW)));
 		}
 		
+		// not in the pack when they are off: the features of such worlds stay as they were
+		if(miscellaneous.fallenTrees > 0.0F) {
+			// last, after the trees of the biome and of other mods
+			ctx.register(ADD_WINDFALL, append(GenerationStep.Decoration.VEGETAL_DECORATION, placedFeatures.getOrThrow(PresetPlacedFeatures.WINDFALL)));
+		}
+		if(miscellaneous.boulders > 0.0F) {
+			// before the plants, which then grow around them
+			ctx.register(ADD_BOULDERS, prepend(GenerationStep.Decoration.LOCAL_MODIFICATIONS, placedFeatures.getOrThrow(PresetPlacedFeatures.BOULDERS)));
+		}
+		if(miscellaneous.hasOceanFormations()) {
+			ctx.register(ADD_OCEAN_FORMATIONS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.OCEAN_FORMATIONS)));
+		}
+
 		ctx.register(ADD_SWAMP_SURFACE, prepend(GenerationStep.Decoration.RAW_GENERATION, Filter.Behavior.WHITELIST, swamps, placedFeatures.getOrThrow(PresetPlacedFeatures.SWAMP_SURFACE)));
 	}
 	

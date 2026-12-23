@@ -389,6 +389,12 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_TREE_VARIETY, "Tree Variety");
 			this.add(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY, "Plant Density");
 			this.add(RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY, "Desert Plant Density");
+			this.add(RTFTranslationKeys.GUI_SLIDER_SEA_STACKS, "Sea Stacks");
+			this.add(RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT, "Sea Stack Height");
+			this.add(RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS, "Ice Sheets");
+			this.add(RTFTranslationKeys.GUI_SLIDER_ICE_SHEET_SIZE, "Ice Sheet Size");
+			this.add(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES, "Fallen Trees");
+			this.add(RTFTranslationKeys.GUI_SLIDER_BOULDERS, "Boulders");
 			this.add(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE, "Mountain Biome Usage");
 			this.add(RTFTranslationKeys.GUI_SLIDER_VOLCANO_BIOME_USAGE, "Volcano Biome Usage");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ISLAND_DENSITY, "Island Density");
@@ -620,6 +626,12 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TREE_DENSITY), "How many trees grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY), "How many flowers, bushes, mushrooms and other plants grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY), "How many cacti, saguaros, Joshua trees and dead bushes grow, of biome mods too. Tree and Plant Density leave them as they are. 1: the usual amount, 0: none. Needs Custom Biome Features.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACKS), "How many groups of sea stacks stand in the sea off the coasts and between islands: tall rocks, some with grass on top. 1: the usual amount, 0: none.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT), "How high the tallest sea stacks are above the sea, in blocks. The others are lower.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS), "How much of the frozen oceans is under ice sheets split into floes; fewer reach into the cold oceans around them. 0: none, 1: all of it.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEET_SIZE), "About how wide an ice floe is, in blocks. Wide ones are thicker.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES), "How many trees lie fallen in the woods: logs of the trees that grow there, with a stump or torn up roots, moss and mushrooms. 1: the usual amount, 0: none.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BOULDERS), "How many boulders and stones lie at the foot of steep slopes, and now and then in open land. They are of the rock under the ground there. 1: the usual amount, 0: none.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_MOUNTAIN_BIOME_USAGE), "The share of the mountains with mountain biomes (peaks and slopes). The rest of the mountains get the ordinary biomes of their climate. 1: all mountains.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_VOLCANO_BIOME_USAGE), "The share of volcanoes with a volcanic surface: basalt on the rock of the cone, magma and blackstone in the crater. 0: none. Needs the erosion decorator.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_STRATA_REGION_SIZE), "Controls the size of strata regions");
