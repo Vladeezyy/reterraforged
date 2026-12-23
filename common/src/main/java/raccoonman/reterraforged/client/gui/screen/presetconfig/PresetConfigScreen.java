@@ -12,16 +12,22 @@ import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.core.RegistryAccess;
+import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.data.RTFTranslationKeys;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen;
@@ -32,6 +38,8 @@ import raccoonman.reterraforged.data.worldgen.PresetExport;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 
 public class PresetConfigScreen extends LinkedPageScreen {
+	public static final String GUI_BUTTON_UNDO = RTFCommon.MOD_ID + ".gui.button.undo";
+	public static final String GUI_BUTTON_REDO = RTFCommon.MOD_ID + ".gui.button.redo";
 	// built-in presets as Done left them (they are not saved to files) for each create world screen, by working key
 	private static final Map<CreateWorldScreen, Map<String, Preset>> EDITED_BUILTINS = new WeakHashMap<>();
 	private final CreateWorldScreen parent;
@@ -39,6 +47,10 @@ public class PresetConfigScreen extends LinkedPageScreen {
 	// away. The pages wrote straight into the presets and saved the files when they closed, so Cancel changed the
 	// player's preset all the same
 	private final Map<String, PresetEntry> working = new LinkedHashMap<>();
+	// the changes of each preset, for undo and redo, by working key
+	private final Map<String, PresetHistory<Preset, PresetEditorPage.Place>> histories = new HashMap<>();
+	@Nullable
+	private Button undoButton, redoButton;
 	// the preset whose settings pages were open last: "<<" back to the list selects it, not another of the same name
 	@Nullable
 	private String lastEdited;
@@ -140,6 +152,7 @@ public class PresetConfigScreen extends LinkedPageScreen {
 	// the preset was deleted: nothing of it to keep on Done
 	public void forget(PresetEntry entry) {
 		this.working.remove(entry.workingKey());
+		this.histories.remove(entry.workingKey());
 		if(entry.workingKey().equals(this.lastEdited)) {
 			this.lastEdited = null;
 		}
@@ -176,6 +189,57 @@ public class PresetConfigScreen extends LinkedPageScreen {
 
 	public boolean isExporting() {
 		return this.exports.isBusy();
+	}
+
+	private PresetHistory<Preset, PresetEditorPage.Place> history(PresetEntry entry) {
+		return this.histories.computeIfAbsent(entry.workingKey(), (key) -> new PresetHistory<>(Preset::copy));
+	}
+
+	void remember(PresetEntry entry, Preset before, PresetEditorPage.Place place) {
+		this.history(entry).changed(before, place, Util.getMillis());
+		this.updateHistoryButtons();
+	}
+
+	private void updateHistoryButtons() {
+		if(this.undoButton != null && this.currentPage instanceof PresetEditorPage editor) {
+			PresetHistory<Preset, PresetEditorPage.Place> history = this.history(editor.getPreset());
+			this.undoButton.active = history.canUndo();
+			this.redoButton.active = history.canRedo();
+		}
+	}
+
+	/** Takes back the last change of the preset (or makes it again) and shows the setting; false if there is none */
+	public boolean undo(boolean redo) {
+		if(!(this.currentPage instanceof PresetEditorPage editor)) {
+			return false;
+		}
+		PresetEntry entry = editor.getPreset();
+		PresetHistory<Preset, PresetEditorPage.Place> history = this.history(entry);
+		PresetHistory.Step<Preset, PresetEditorPage.Place> step = redo ? history.redo(entry.getPreset()) : history.undo(entry.getPreset());
+		if(step == null) {
+			return false;
+		}
+		PresetEntry changed = entry.withPreset(step.settings());
+		this.working.put(entry.workingKey(), changed);
+		PresetEditorPage page = PresetEditorPage.pageOf(this, changed, step.place(), editor);
+		if(page != null) {
+			this.setPage(page);
+		}
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		// not while a name or a search is typed
+		if(event.hasControlDownWithQuirk() && !event.hasAltDown() && !(this.getFocused() instanceof EditBox)) {
+			if(event.key() == InputConstants.KEY_Z) {
+				return this.undo(event.hasShiftDown());
+			}
+			if(event.key() == InputConstants.KEY_Y) {
+				return this.undo(true);
+			}
+		}
+		return super.keyPressed(event);
 	}
 
 	// the settings pages as tabs on the left (before, only "<<" and ">>" went from page to page, one at a time)
@@ -218,9 +282,22 @@ public class PresetConfigScreen extends LinkedPageScreen {
 	@Override
 	public void init() {
 		super.init();
+		this.undoButton = this.redoButton = null;
 		if (!(this.currentPage instanceof PresetEditorPage editor)) {
 			return;
 		}
+		// in the corner of the bottom row
+		Component undo = Component.translatable(GUI_BUTTON_UNDO + ".short"), redo = Component.translatable(GUI_BUTTON_REDO + ".short");
+		int historyWidth = Math.max(this.font.width(undo), this.font.width(redo)) + 10;
+		if(this.width - 2 * historyWidth - 10 < this.nextButton.getX() + this.nextButton.getWidth()) {
+			// no room for the words beside Cancel and Done
+			undo = Component.literal("\u21B6");
+			redo = Component.literal("\u21B7");
+			historyWidth = 20;
+		}
+		this.undoButton = this.addRenderableWidget(Button.builder(undo, (b) -> this.undo(false)).bounds(this.width - 2 * historyWidth - 8, this.height - 25, historyWidth, 20).tooltip(Tooltip.create(Component.translatable(GUI_BUTTON_UNDO))).build());
+		this.redoButton = this.addRenderableWidget(Button.builder(redo, (b) -> this.undo(true)).bounds(this.width - historyWidth - 6, this.height - 25, historyWidth, 20).tooltip(Tooltip.create(Component.translatable(GUI_BUTTON_REDO))).build());
+		this.updateHistoryButtons();
 		int width = this.tabWidth();
 		// all tabs between the title and the bottom buttons, smaller on short windows
 		int height = Math.max(12, Math.min(20, (this.height - TAB_TOP - 35) / TABS.size() - 2));
