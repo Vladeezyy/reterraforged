@@ -436,6 +436,8 @@ public final class RTFWidgetTest {
 			// a slider held by its neighbours (control points, spacing above separation), or on the same whole number
 			boolean same = shown.equals(shownBefore);
 			if (!same) RTFGuiTest.fail(where + " shows " + shownBefore + " -> " + shown + " but changed no setting");
+			// every one of them has at least two values: a click goes on to the next
+			else if (widget instanceof CycleButton<?>) RTFGuiTest.fail(where + " is still " + shown + " after a click");
 			REPORT.add(String.format(Locale.ROOT, "  %-34s %-6s %-14s (no change: %s) %s", label, at(widget, fraction), shown, same ? "same value as before" : "BROKEN", preview));
 			return;
 		}
