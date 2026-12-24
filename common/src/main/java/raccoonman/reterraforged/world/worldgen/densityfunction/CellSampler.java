@@ -72,7 +72,8 @@ public final class CellSampler {
 			// covers every field (height 0..1, climate -1..1, region, gradient): since 26.3 the compiler drops MIN/MAX
 			// branches by the ranges of their inputs, so the range has to hold every value (before 26.3 it was 0..1 and
 			// only made the old engine log a warning)
-			return Interval.of(-2.0F, 2.0F);
+			// height is in units of 256 blocks: up to 2032 in a tall world
+			return Interval.of(-2.0F, this.field == Field.HEIGHT ? 8.0F : 2.0F);
 		}
 
 		@Override
