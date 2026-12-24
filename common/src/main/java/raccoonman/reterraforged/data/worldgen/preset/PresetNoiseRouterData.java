@@ -35,6 +35,9 @@ public class PresetNoiseRouterData {
 
 	private static final float SCALER = 128.0F;
 	private static final float UNIT = 1.0F / SCALER;
+	// the offset of a surface at y 320, the top of a vanilla world: (320 / 128) - 1
+	private static final float VANILLA_OFFSET_MAX = 1.5F;
+	private static final int VANILLA_OFFSET_SAFE_HEIGHT = 320;
 	private static final float UNDERGROUND_COMPAT_DEPTH_MIN = 0.2F;
 	private static final int CAVE_BIOME_COMPAT_Y_MAX = 48;
 	private static final int CELL_WIDTH = 4;
@@ -59,7 +62,14 @@ public class PresetNoiseRouterData {
         ctx.register(NoiseRouterData.RIDGES, RTFDensityFunctions.cell(CellSampler.Field.WEIRDNESS));
 
         DensityFunction height = registerAndWrap(ctx, HEIGHT, RTFDensityFunctions.cell(CellSampler.Field.HEIGHT));
-        DensityFunction offset = registerAndWrap(ctx, NoiseRouterData.OVERWORLD_FUNCTIONS.offset(), DensityFunctions.add(DensityFunctions.constant(NoiseRouterData.GLOBAL_OFFSET - 0.5F), DensityFunctions.mul(RTFDensityFunctions.clampToNearestUnit(height, properties.terrainScaler()), DensityFunctions.constant(2.0F))));
+        DensityFunction surface = DensityFunctions.add(DensityFunctions.constant(NoiseRouterData.GLOBAL_OFFSET - 0.5F), DensityFunctions.mul(RTFDensityFunctions.clampToNearestUnit(height, properties.terrainScaler()), DensityFunctions.constant(2.0F)));
+        // Mods that change the vanilla offset (Hybrid Aquatic's ocean trenches) also clamp it to about the vanilla range,
+        // which cuts tall terrain flat. A tall world keeps the offset in that range and adds the rest to the depth itself.
+        boolean tall = worldHeight > VANILLA_OFFSET_SAFE_HEIGHT;
+        DensityFunction offset = registerAndWrap(ctx, NoiseRouterData.OVERWORLD_FUNCTIONS.offset(), tall ? DensityFunctions.min(surface, DensityFunctions.constant(VANILLA_OFFSET_MAX)) : surface);
+        if(tall) {
+            offset = DensityFunctions.add(offset, DensityFunctions.max(DensityFunctions.add(DensityFunctions.constant(-VANILLA_OFFSET_MAX), surface), DensityFunctions.zero()));
+        }
         DensityFunction depth = registerAndWrap(ctx, NoiseRouterData.OVERWORLD_FUNCTIONS.depth(), DensityFunctions.add(DensityFunctions.yClampedGradient(-worldDepth, worldHeight, yGradientRange(-worldDepth), yGradientRange(worldHeight)), offset));
         ctx.register(NoiseRouterData.BASE_3D_NOISE_OVERWORLD, DensityFunctions.zero());
         ctx.register(NoiseRouterData.OVERWORLD_FUNCTIONS.jaggedness(), jaggednessPerformanceHack());
