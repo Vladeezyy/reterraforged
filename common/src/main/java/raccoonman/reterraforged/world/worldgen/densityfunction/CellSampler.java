@@ -28,6 +28,8 @@ import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
 public record CellSampler(Supplier<WorldLookup> deferredLookup, Field field) implements MarkerFunction.Mapped {
+	// the highest build height the game allows, 2032, with room to spare
+	private static final double MAX_HEIGHT = 2048.0D / 256.0D;
 	private static final ThreadLocal<Cache2d> CELL = ThreadLocal.withInitial(() -> new Cache2d(Cache2d.THREAD_BITS));
 	
 	public static void clearThreadLocalCache() {
@@ -51,7 +53,8 @@ public record CellSampler(Supplier<WorldLookup> deferredLookup, Field field) imp
 
 	@Override
 	public double maxValue() {
-		return 1.0F;
+		// height is in units of 256 blocks, a tall world goes past 1 (the game skips the other side of a min or max by this)
+		return this.field == Field.HEIGHT ? MAX_HEIGHT : 1.0F;
 	}
 
 	private static FakeWaterBiomeTarget refreshFakeWaterBiome(Cell cell, Heightmap heightmap) {
