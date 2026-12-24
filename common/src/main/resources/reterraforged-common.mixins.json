@@ -22,6 +22,8 @@
 		"MixinFeaturePlacer",
 		"MaterialRuleContextAccessor",
 		"MixinStructure",
+		"MixinTreasureMapSearch",
+		"MixinBuriedTreasure",
 		"StructurePlacementAccessor",
 		"MixinNoiseBasedChunkGenerator",
 		"StructureSetAccessor",
