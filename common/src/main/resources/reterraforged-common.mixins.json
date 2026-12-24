@@ -23,6 +23,8 @@
 		"HeightRangePlacementAccessor",
 		"MixinPlacedFeature",
 		"NoiseGeneratorSettingsAccessor",
+		"NoiseBasedChunkGeneratorAccessor",
+		"MixinMinecraftServer",
 		"MixinRegistryDataLoader",
 		"MixinRegistrySetBuilder$EmptyTagLookup",
 		"MixinSpawnFinder",
