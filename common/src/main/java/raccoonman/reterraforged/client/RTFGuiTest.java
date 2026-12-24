@@ -72,6 +72,7 @@ public final class RTFGuiTest {
 	private static int shot;
 	private static int round;
 	private static int expectedScale;
+	private static int expectedHeight;
 	// the third round leaves with Cancel: the seed of the create world screen before it, and it must be there after
 	private static String seedBeforeCancel;
 	private static int timeout;
@@ -235,7 +236,24 @@ public final class RTFGuiTest {
 				} else if (!click(mc, (w) -> startsWith(w, RTFTranslationKeys.GUI_BUTTON_SEED), 0.5)) {
 					fail("no seed button");
 				}
+				if (round == 1) {
+					// the second Done changes the world height too: the dimension type and the noise settings must both follow
+					AbstractWidget height = find(mc.gui.screen(), (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_WORLD_HEIGHT));
+					@SuppressWarnings("unchecked") WidgetList<AbstractWidget> list = (WidgetList<AbstractWidget>) settingsList(mc);
+					list.reveal(height);
+					step = 50;
+					wait = 5;
+					return;
+				}
 				next(100);
+			}
+			case 50 -> {
+				if (!click(mc, (w) -> startsWith(w, RTFTranslationKeys.GUI_SLIDER_WORLD_HEIGHT), 0.99)) fail("no world height slider");
+				expectedHeight = preset(mc).world().properties.worldHeight;
+				log("world height {} (slider click)", expectedHeight);
+				if (expectedHeight <= 384) fail("the world height slider click left it at " + expectedHeight);
+				step = 6;
+				wait = 100;
 			}
 			case 6 -> {
 				shoot(mc, "gui-" + round + "-continent-scale");
@@ -453,6 +471,12 @@ public final class RTFGuiTest {
 			// the world's shape for tools/uiparity.sh: a server world from the exported datapack, with this seed and scale,
 			// must be the same
 			raccoonman.reterraforged.server.RTFWorldChecks.heights(server, "gui-" + scale);
+			var properties = state.preset().world().properties;
+			var noise = ((net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator) level.getChunkSource().getGenerator()).generatorSettings().value().noiseSettings();
+			log("world height: preset {}, terrain up to {}, world up to {}", properties.worldHeight, noise.minY() + noise.height(), level.getMinY() + level.getHeight());
+			if (properties.worldHeight != expectedHeight || noise.minY() + noise.height() != expectedHeight || level.getMinY() + level.getHeight() != expectedHeight) {
+				fail("the new world is not " + expectedHeight + " high as the preset screen set it");
+			}
 			if (scale != expectedScale) fail("the new world has continent scale " + scale + ", the preset screen set " + expectedScale);
 		} else {
 			fail("the new world is not built by ReTerraForged (vanilla generator)");
