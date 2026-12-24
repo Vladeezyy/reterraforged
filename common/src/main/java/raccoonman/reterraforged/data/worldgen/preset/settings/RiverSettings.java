@@ -35,7 +35,7 @@ public class RiverSettings {
 		Codec.FLOAT.optionalFieldOf("branchAmount", 1.0F).forGetter((o) -> o.branchAmount),
 		Codec.FLOAT.optionalFieldOf("sizeVariance", 0.0F).forGetter((o) -> o.sizeVariance),
 		Codec.INT.optionalFieldOf("connectedRivers", 0).forGetter((o) -> o.connectedRivers),
-		// added in 0.0.44 (#68): none before
+		// added in 0.0.43 (#68): none before
 		Delta.CODEC.optionalFieldOf("deltas").forGetter((o) -> java.util.Optional.of(o.deltas))
 	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance, branchAmount, sizeVariance, connectedRivers, deltas) -> {
 		RiverSettings settings = new RiverSettings(seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands);
