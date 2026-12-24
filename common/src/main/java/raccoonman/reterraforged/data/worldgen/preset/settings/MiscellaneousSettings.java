@@ -66,7 +66,7 @@ public class MiscellaneousSettings {
 	}));
 	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 		SECOND_FIELDS.forGetter((s) -> s),
-		// added in 0.0.44 (#65, #66, #67, #69), 0 (none) for presets saved before
+		// added in 0.0.43 (#65, #66, #67, #69), 0 (none) for presets saved before
 		Codec.FLOAT.optionalFieldOf("dunes", 0.0F).forGetter((s) -> s.dunes),
 		Codec.INT.optionalFieldOf("duneHeight", MiscellaneousSettings.DEFAULT_DUNE_HEIGHT).forGetter((s) -> s.duneHeight),
 		Codec.FLOAT.optionalFieldOf("dryRivers", 0.0F).forGetter((s) -> s.dryRivers),
