@@ -33,9 +33,10 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 /**
  * "Ores Follow World Depth" (#72). Many ores, most of those of mods, have a fixed height range from about y -64 up, so
  * a world with its bottom below that had none of them there. Such an ore is placed again in the blocks between the
- * bottom and y -64, as many times as makes it as dense there as it is on average in its own range. That happens after
- * its own placement, and vanilla seeds every feature apart, so nothing above changes. An ore whose range already goes
- * down with the bottom (diamonds) is left alone, and so is one that starts higher up (copper): it is not a deep ore.
+ * bottom and y -64 (or the start of its own range, if that is deeper), as many times as makes it as dense there as it is
+ * on average in its own range. That happens after its own placement, and vanilla seeds every feature apart, so nothing
+ * above changes. An ore whose range already goes down with the bottom (diamonds) is left alone, and so is one that
+ * starts higher up (copper): it is not a deep ore.
  */
 public final class DeepOres {
 	/** The bottom ores are made for, vanilla's */
@@ -140,8 +141,13 @@ public final class DeepOres {
 		if(min > HIGHEST_START || !Arrays.equals(heights, sample(height, here))) {
 			return null;
 		}
-		placement.set(at, HeightRangePlacement.uniform(VerticalAnchor.absolute(bottom), VerticalAnchor.absolute(VANILLA_BOTTOM - 1)));
-		return new Deep(List.copyOf(placement), (VANILLA_BOTTOM - bottom) / (float) (max - min + 1));
+		// some mods' ranges start below y -64 (-80, -128): in a deeper world the ore is there already
+		int start = Math.min(VANILLA_BOTTOM, min);
+		if(start <= bottom) {
+			return null;
+		}
+		placement.set(at, HeightRangePlacement.uniform(VerticalAnchor.absolute(bottom), VerticalAnchor.absolute(start - 1)));
+		return new Deep(List.copyOf(placement), (start - bottom) / (float) (max - min + 1));
 	}
 
 	private static int[] sample(HeightProvider height, WorldGenerationContext context) {
