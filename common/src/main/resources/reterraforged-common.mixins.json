@@ -19,6 +19,8 @@
 		"MixinBiomeGenerationSettings",
 		"MixinSurfaceSystem",
 		"MixinStructure",
+		"MixinTreasureMapSearch",
+		"MixinBuriedTreasure",
 		"StructurePlacementAccessor",
 		"StructureSetAccessor",
 		"HeightRangePlacementAccessor",
