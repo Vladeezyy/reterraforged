@@ -1,7 +1,5 @@
 package raccoonman.reterraforged.neoforge;
 
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.metadata.PackMetadataGenerator;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
@@ -46,11 +44,7 @@ public class RTFNeoForge {
 
     // the language file is client data (NeoForge 21.4 splits GatherDataEvent into Client and Server)
     private static void gatherData(GatherDataEvent.Client event) {
-    	boolean includeClient = true; //event.includeClient();
-    	DataGenerator generator = event.getGenerator();
-    	PackOutput output = generator.getPackOutput();
-
-    	generator.addProvider(includeClient, new RTFLanguageProvider.EnglishUS(output));
-    	generator.addProvider(includeClient, PackMetadataGenerator.forFeaturePack(output, Component.translatable(RTFTranslationKeys.METADATA_DESCRIPTION)));
+    	event.addProvider(RTFLanguageProvider.EnglishUS::new);
+    	event.addProvider((output) -> PackMetadataGenerator.forFeaturePack(output, Component.translatable(RTFTranslationKeys.METADATA_DESCRIPTION)));
     }
 }
