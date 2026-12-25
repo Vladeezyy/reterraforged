@@ -888,14 +888,26 @@ the biome up at the surface already.
 ## Compatibility
 
 Performance and biome mods tested with ReTerraForged ([#64](https://github.com/Vladeezyy/reterraforged/issues/64)). Tested means: a
-new world is made and the mod's self test passes in it (51 checks) with no errors in the log.
+new world is made and the mod's self test passes in it (51 checks) with no errors in the log. For the mods added in 0.0.44 it
+means a dedicated server (structures, server performance) or the client (preset screen, a new world 2032 blocks high) runs with
+them without a crash.
 
 | Mod | Tested | Result |
 | --- | --- | --- |
 | **Lithium** | 0.15.4 on 1.21.1, 0.27.1 on 26.4 (NeoForge and Fabric) | works |
 | **Noisium** | 2.3.0 on 1.21.1 (NeoForge and Fabric), together with Lithium | works |
 | **C2ME** | 0.4.0-alpha on 1.21.1 to 26.3, 0.4.2-alpha.0.159 on 26.4 Fabric | works, see below |
-| **ModernFix** | ModernFix-mVUS 5.27.19 on 26.1.2 Fabric | works |
+| **ModernFix** | 5.29.1 on 1.21.1 NeoForge, ModernFix-mVUS on 26.1.2 and 26.3 Fabric | works |
+| **FastNoise**, **Structure Layout Optimizer**, **ServerCore**, **FerriteCore**, **Alternate Current**, **Quick Pack**, **Jasione**, **Ksyxis**, **Async**, **Immersive Optimization** | 1.21.1 NeoForge and 26.3 Fabric | works, the terrain is the same |
+| **Krypton FNP**, **Redirected**, **AI Improvements**, **Does It Tick?**, **Saturn** | 1.21.1 NeoForge | works, the world is the same |
+| **zMaterial Rule Compiler**, **VMP**, **Krypton**, **ScalableLux** | 26.3 Fabric | works, the terrain is the same |
+| **Moonrise** | 1.21.1 NeoForge and 26.3 Fabric | works; some plants and ores stand elsewhere, the terrain is the same |
+| **Noisium Forked** | 2.7.0 on 1.21.1 NeoForge | works; now and then the edge of a beach differs |
+| **Sodium**, **Sodium Extra**, **Iris**, **MoreCulling**, **Dynamic FPS**, **BadOptimizations**, **Particle Core**, **Ixeris**, **Chloride**, **Cull Leaves**, **GPUTape**, **ImmediatelyFast**, **EntityCulling**, **AsyncParticles**, **Better Block Entities**, **Flerovium**, **Gnetum**, **Better Biome Blend**, **LightLoad**, **LightSpeedRe**, **Sodium Leaf Culling** | 1.21.1 NeoForge client | works (Chloride and Sodium Extra exclude each other) |
+| **Epic Structures** (Villages, Witch Huts, Dungeons, Igloo, Jungle Temples), **Towers of the Wild Modded**, **FEUR Extension** (Jungle, Desert, Fossil), **Additional Structures** | 1.21.1 NeoForge | works, their structures generate |
+| **Castle in the Sky** | 1.21.1 NeoForge | works; the castle is always at Y 174, raise `castle_height` in a world with higher mountains |
+| **RoadWeaver**, **Featurify**, **Structure Compass** | 1.21.1 NeoForge | works; RoadWeaver takes about a minute when a world is made |
+| **Biome Sizes** | 1.6 on 1.21.1 NeoForge | loads, but does not change ReTerraForged's overworld: set the biome size in the preset |
 | **Biomes O' Plenty**, **Terralith** | together on 1.21.1 to 26.3 (NeoForge and Fabric) | works, their biomes generate |
 | **William Wythers' Overhauled Overworld** | 2.6.7 on 1.21.1 (NeoForge and Fabric) | works, its biomes generate |
 | **Dynamic Trees** | 1.7.2 on 1.21.1 and 26.1.2 (NeoForge and Fabric) | works, only its own trees grow |
@@ -1958,14 +1970,25 @@ y 0, так что рельеф не меняется. Чанки, создан�
 ## Совместимость
 
 Моды на производительность и биомы, проверенные с ReTerraForged ([#64](https://github.com/Vladeezyy/reterraforged/issues/64)). «Проверено» значит:
-создан новый мир, и самотест мода (51 проверка) проходит в нём без ошибок в логе.
+создан новый мир, и самотест мода (51 проверка) проходит в нём без ошибок в логе. Для модов, добавленных в 0.0.44: с ними без
+вылета работает сервер (структуры, серверная производительность) или клиент (экран пресета, новый мир высотой 2032).
 
 | Мод | Проверено | Результат |
 | --- | --- | --- |
 | **Lithium** | 0.15.4 на 1.21.1, 0.27.1 на 26.4 (NeoForge и Fabric) | работает |
 | **Noisium** | 2.3.0 на 1.21.1 (NeoForge и Fabric), вместе с Lithium | работает |
 | **C2ME** | 0.4.0-alpha на 1.21.1–26.3, 0.4.2-alpha.0.159 на 26.4 Fabric | работает, см. ниже |
-| **ModernFix** | ModernFix-mVUS 5.27.19 на 26.1.2 Fabric | работает |
+| **ModernFix** | 5.29.1 на 1.21.1 NeoForge, ModernFix-mVUS на 26.1.2 и 26.3 Fabric | работает |
+| **FastNoise**, **Structure Layout Optimizer**, **ServerCore**, **FerriteCore**, **Alternate Current**, **Quick Pack**, **Jasione**, **Ksyxis**, **Async**, **Immersive Optimization** | 1.21.1 NeoForge и 26.3 Fabric | работают, рельеф тот же |
+| **Krypton FNP**, **Redirected**, **AI Improvements**, **Does It Tick?**, **Saturn** | 1.21.1 NeoForge | работают, мир тот же |
+| **zMaterial Rule Compiler**, **VMP**, **Krypton**, **ScalableLux** | 26.3 Fabric | работают, рельеф тот же |
+| **Moonrise** | 1.21.1 NeoForge и 26.3 Fabric | работает; часть растений и руд на других местах, рельеф тот же |
+| **Noisium Forked** | 2.7.0 на 1.21.1 NeoForge | работает; изредка отличается край пляжа |
+| **Sodium**, **Sodium Extra**, **Iris**, **MoreCulling**, **Dynamic FPS**, **BadOptimizations**, **Particle Core**, **Ixeris**, **Chloride**, **Cull Leaves**, **GPUTape**, **ImmediatelyFast**, **EntityCulling**, **AsyncParticles**, **Better Block Entities**, **Flerovium**, **Gnetum**, **Better Biome Blend**, **LightLoad**, **LightSpeedRe**, **Sodium Leaf Culling** | клиент 1.21.1 NeoForge | работают (Chloride и Sodium Extra исключают друг друга) |
+| **Epic Structures** (Villages, Witch Huts, Dungeons, Igloo, Jungle Temples), **Towers of the Wild Modded**, **FEUR Extension** (Jungle, Desert, Fossil), **Additional Structures** | 1.21.1 NeoForge | работают, их структуры появляются |
+| **Castle in the Sky** | 1.21.1 NeoForge | работает; замок всегда на высоте 174, в мире с горами выше поднимите `castle_height` |
+| **RoadWeaver**, **Featurify**, **Structure Compass** | 1.21.1 NeoForge | работают; RoadWeaver около минуты считает при создании мира |
+| **Biome Sizes** | 1.6 на 1.21.1 NeoForge | запускается, но верхний мир ReTerraForged не меняет: размер биомов задаётся в пресете |
 | **Biomes O' Plenty**, **Terralith** | вместе на 1.21.1–26.3 (NeoForge и Fabric) | работают, их биомы появляются |
 | **William Wythers' Overhauled Overworld** | 2.6.7 на 1.21.1 (NeoForge и Fabric) | работает, его биомы появляются |
 | **Dynamic Trees** | 1.7.2 на 1.21.1 и 26.1.2 (NeoForge и Fabric) | работает, растут только его деревья |
