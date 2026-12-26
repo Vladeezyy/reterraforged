@@ -4,7 +4,9 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -39,6 +41,7 @@ import raccoonman.reterraforged.client.data.RTFTranslationKeys;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.BuiltinPresets;
+import raccoonman.reterraforged.client.gui.screen.presetconfig.MapStyles;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetEditorPage;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage;
@@ -76,6 +79,7 @@ public final class RTFGuiTest {
 	// the shot of the preset list with a new preset's map: 0 to do, 1 waiting for the map, 2 done
 	private static int infoState;
 	private static int infoWait;
+	private static final Set<RenderMode> stylesSeen = new LinkedHashSet<>();
 	// tooltips to see on the screenshots: an enum option (what it does, its old name), greyed-out sliders (what they
 	// need), the structure placement seed
 	private static final List<TooltipShot> TOOLTIP_SHOTS = List.of(
@@ -186,7 +190,18 @@ public final class RTFGuiTest {
 					log("preset map of Towering Peaks after {} ticks: {}", infoWait, list.infoDiagnosis());
 					if (!list.infoMapShown()) fail("the preset list shows no map of the selected preset: " + list.infoDiagnosis());
 					if (!I18n.exists(BuiltinPresets.descriptionKey("toweringPeaks"))) fail("no description of Towering Peaks in the language file");
-					shoot(mc, "gui-preset-info");
+					// then the same map in every style, with the button over it
+					RenderMode style = MapStyles.current();
+					if (!stylesSeen.add(style)) fail("the map style button goes back to " + style + " after " + stylesSeen);
+					shoot(mc, "gui-preset-info-" + style.name().toLowerCase(Locale.ROOT));
+					if (stylesSeen.size() < MapStyles.ALL.size()) {
+						if (!click(mc, (w) -> w instanceof CycleButton<?> button && button.getValue() instanceof RenderMode, 0.5)) fail("no map style button over the preset's map");
+						infoWait = 0;
+						wait = 2;
+						if (MapStyles.current() != style) return;
+						fail("the map style button does nothing in " + style);
+					}
+					log("map styles: {}", stylesSeen);
 					infoState = 2;
 				} else {
 					shoot(mc, "gui-" + round + "-presets");

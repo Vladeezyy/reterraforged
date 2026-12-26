@@ -20,8 +20,8 @@ import raccoonman.reterraforged.RTFCommon;
  * render thread asks with get, and whoever draws turns the pixels into a texture.
  */
 public final class PresetMaps<I> {
-	// the pictures of a screen; a player's long list does not keep them all (64 KB each)
-	private static final int KEEP = 48;
+	// the pictures of a screen; a player's long list does not keep them all (1 MB each)
+	private static final int KEEP = 24;
 
 	private final Executor executor;
 	private final Drawer<I> drawer;

@@ -24,7 +24,7 @@ public final class PresetTestHooks {
 			return false;
 		}
 		ClimateSettingsPage page = new ClimateSettingsPage(screen, editor.preset);
-		page.initialRenderMode = mode;
+		screen.previewMode = mode;
 		screen.setPage(page);
 		return true;
 	}

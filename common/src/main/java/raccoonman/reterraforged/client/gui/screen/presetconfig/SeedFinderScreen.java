@@ -87,7 +87,7 @@ public final class SeedFinderScreen extends Screen {
 
 	private void start() {
 		this.freeTextures();
-		this.search = new SeedSearch(this.preset().copy(), this.parent.getSettings().worldgenLoadContext(), this.goal, new SplittableRandom());
+		this.search = new SeedSearch(this.preset().copy(), this.parent.getSettings().worldgenLoadContext(), this.goal, new SplittableRandom(), MapStyles.current());
 		Util.backgroundExecutor().execute(this.search);
 	}
 

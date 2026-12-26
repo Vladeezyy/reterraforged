@@ -65,6 +65,8 @@ public class PresetConfigScreen extends LinkedPageScreen {
 	// where the preview map is looking: the same on every page, and after the window changes size
 	public int previewOffsetX, previewOffsetZ;
 	public int previewZoom = 68;
+	// what the preview shows, the same on every page
+	RenderMode previewMode = MapStyles.current();
 	
 	public PresetConfigScreen(CreateWorldScreen parent) {
 		this.parent = parent;
@@ -220,7 +222,7 @@ public class PresetConfigScreen extends LinkedPageScreen {
 		}
 		PresetEntry changed = entry.withPreset(step.settings());
 		this.working.put(entry.workingKey(), changed);
-		PresetEditorPage page = PresetEditorPage.pageOf(this, changed, step.place(), editor);
+		PresetEditorPage page = PresetEditorPage.pageOf(this, changed, step.place());
 		if(page != null) {
 			this.setPage(page);
 		}
