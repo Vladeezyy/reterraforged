@@ -3,6 +3,7 @@ package raccoonman.reterraforged.server;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 import javax.imageio.ImageIO;
@@ -148,8 +149,62 @@ public final class RTFPreviewMap {
 				timed++;
 			}
 		}
-		return String.format(Locale.ROOT, "rivers: %d maps, %d main, %d joins, %d branches, %d lakes (%d away from the river), %.1f ms a map",
-			maps, roots - joins, joins, counts[0], counts[1], counts[2], timed == 0 ? 0.0 : nanos / 1.0E6 / timed);
+		// #73: the ground the rivers go through, before they are carved
+		double[] ground = new double[6]; // points, height above the sea, over 40 blocks, plateaus; the main rivers' points, plateaus
+		StringBuilder plateaus = new StringBuilder(); // some places where a main river runs through one
+		for (long id : continents) {
+			raccoonman.reterraforged.world.worldgen.cell.rivermap.Rivermap map = continent.getRivermap(raccoonman.reterraforged.world.worldgen.util.PosUtil.unpackLeft(id), raccoonman.reterraforged.world.worldgen.util.PosUtil.unpackRight(id));
+			if (map != null) {
+				for (raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network network : map.networks()) {
+					ground(ctx, network, List.of(), ground, plateaus);
+				}
+			}
+		}
+		double points = Math.max(1.0, ground[0]);
+		return String.format(Locale.ROOT, "rivers: %d maps, %d main, %d joins, %d branches, %d lakes (%d away from the river), %.1f ms a map, ground on their way %.1f blocks above the sea, %.1f%% over 40, %.1f%% plateau (main rivers %.1f%%), %.0f points, plateaus at%s",
+			maps, roots - joins, joins, counts[0], counts[1], counts[2], timed == 0 ? 0.0 : nanos / 1.0E6 / timed, ground[1] / points, 100.0 * ground[2] / points, 100.0 * ground[3] / points, 100.0 * ground[5] / Math.max(1.0, ground[4]), ground[0], plateaus);
+	}
+
+	private static void ground(GeneratorContext ctx, raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network network, List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> parents, double[] ground, StringBuilder plateaus) {
+		List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> chain = chain(network, parents);
+		raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River river = chain.get(0);
+		Cell cell = new Cell();
+		for (float d = 0.0F; d <= river.length; d += 32.0F) {
+			float[] at = inWorld(chain, river.x1 + river.dx * d / river.length, river.z1 + river.dz * d / river.length);
+			ctx.generator.getHeightmap().applyTerrain(cell.reset(), at[0], at[1]);
+			float above = (cell.height - ctx.levels.water) * ctx.levels.worldHeight;
+			ground[0]++;
+			if (parents.isEmpty()) ground[4]++;
+			ground[1] += Math.max(0.0F, above);
+			if (above > 40.0F) ground[2]++;
+			if (raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverRouter.isPlateau(cell.terrain)) {
+				ground[3]++;
+				if (parents.isEmpty()) ground[5]++;
+				if (parents.isEmpty() && above > 25.0F && d % 512.0F == 0.0F && plateaus.length() < 120) {
+					plateaus.append(' ').append(Math.round(at[0])).append(',').append(Math.round(at[1]));
+				}
+			}
+		}
+		for (raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network child : network.children()) {
+			ground(ctx, child, chain, ground, plateaus);
+		}
+	}
+
+	// a river and the ones it flows into, whose bends its line lies in
+	private static List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> chain(raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network network, List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> parents) {
+		List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> chain = new java.util.ArrayList<>();
+		chain.add(network.riverCarver().river);
+		chain.addAll(parents);
+		return chain;
+	}
+
+	private static float[] inWorld(List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> chain, float x, float z) {
+		for (raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River river : chain) {
+			float bend = river.bendAt(raccoonman.reterraforged.world.worldgen.noise.module.Line.distanceOnLine(x, z, river.x1, river.z1, river.x2, river.z2));
+			x += river.normX * bend;
+			z += river.normZ * bend;
+		}
+		return new float[] { x, z };
 	}
 
 	// #55: rtf-previewmap-<name>-rivers.png, the map with the river lines on it: main rivers white, joins red, branches
@@ -169,7 +224,7 @@ public final class RTFPreviewMap {
 			}
 			raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network[] networks = rivermap.networks();
 			for (int i = 0; i < networks.length; i++) {
-				drawNetwork(g, networks[i], 0, isJoin(networks[i], networks), px, pz, zoom);
+				drawNetwork(g, networks[i], List.of(), 0, isJoin(networks[i], networks), px, pz, zoom);
 			}
 		}
 		g.dispose();
@@ -193,21 +248,30 @@ public final class RTFPreviewMap {
 		return startsAtSource && endsAtSource;
 	}
 
-	private static void drawNetwork(java.awt.Graphics2D g, raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network network, int depth, boolean join, java.util.function.Function<Float, Integer> px, java.util.function.Function<Float, Integer> pz, int zoom) {
+	private static void drawNetwork(java.awt.Graphics2D g, raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network network, List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> parents, int depth, boolean join, java.util.function.Function<Float, Integer> px, java.util.function.Function<Float, Integer> pz, int zoom) {
 		raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverCarver carver = network.riverCarver();
 		raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River river = carver.river;
 		g.setColor(join ? java.awt.Color.RED : depth == 0 ? java.awt.Color.WHITE : java.awt.Color.YELLOW);
 		g.setStroke(new java.awt.BasicStroke(depth == 0 ? 2.0F : 1.0F));
-		g.drawLine(px.apply(river.x1), pz.apply(river.z1), px.apply(river.x2), pz.apply(river.z2));
+		List<raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River> chain = chain(network, parents);
+		int parts = Math.max(1, Math.round(river.length / 64.0F));
+		int[] xs = new int[parts + 1], zs = new int[parts + 1];
+		for (int i = 0; i <= parts; i++) {
+			float[] at = inWorld(chain, river.x1 + river.dx * i / parts, river.z1 + river.dz * i / parts);
+			xs[i] = px.apply(at[0]);
+			zs[i] = pz.apply(at[1]);
+		}
+		g.drawPolyline(xs, zs, parts + 1);
 		for (raccoonman.reterraforged.world.worldgen.cell.rivermap.lake.Lake lake : network.lakes()) {
 			float gap = lake.radius() + carver.bankRadius();
 			boolean away = raccoonman.reterraforged.world.worldgen.cell.rivermap.river.BaseRiverGenerator.distanceToRiver2(lake.center().x(), lake.center().y(), river) > gap * gap;
 			g.setColor(away ? java.awt.Color.MAGENTA : java.awt.Color.CYAN);
 			int r = Math.max(2, Math.round(lake.radius() / zoom));
-			g.drawOval(px.apply(lake.center().x()) - r, pz.apply(lake.center().y()) - r, r * 2, r * 2);
+			float[] at = inWorld(chain, lake.center().x(), lake.center().y());
+			g.drawOval(px.apply(at[0]) - r, pz.apply(at[1]) - r, r * 2, r * 2);
 		}
 		for (raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network child : network.children()) {
-			drawNetwork(g, child, depth + 1, false, px, pz, zoom);
+			drawNetwork(g, child, chain, depth + 1, false, px, pz, zoom);
 		}
 	}
 

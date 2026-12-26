@@ -9,6 +9,7 @@ import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.TileCache;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.generation.TileGenerator;
+import raccoonman.reterraforged.world.worldgen.feature.OceanFormations;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
@@ -24,6 +25,8 @@ public final class GeneratorContext {
     @Nullable
     public final TileCache cache;
     public final WorldLookup lookup;
+    // what the sea stacks and the ice need of the coasts around, kept between the chunks
+    public final OceanFormations.Cache oceanFormations = new OceanFormations.Cache();
 
     private GeneratorContext(Preset preset, HolderGetter<Noise> noiseLookup, int seed, int tileSize, int tileBorder, int batchCount, boolean cached, boolean queue) {
         this.preset = preset;
