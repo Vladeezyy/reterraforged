@@ -1,6 +1,6 @@
 # ReTerraForged
 
-TerraForged-style world generation for Minecraft **1.21.1 – 26.4** · **NeoForge** & **Fabric** · the generation of
+TerraForged-style world generation for Minecraft **1.21.1 – 26.4.1** · **NeoForge** & **Fabric** · the generation of
 ReTerraForged 0.0.6, fixed and ported.
 
 <p align="center">
@@ -38,7 +38,7 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 
 | Minecraft | Release | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
+| 26.4, 26.4.1 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.4.1) | 26.4.1.5-beta | 0.20.1 / 0.169 | 25 |
 | 26.3 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
 | 26.2 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
 | 26.1.2 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
@@ -1185,7 +1185,7 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 
 | Minecraft | Релиз | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.4) | 26.4.0.16-beta | 0.20.1 / 0.169 | 25 |
+| 26.4, 26.4.1 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.4.1) | 26.4.1.5-beta | 0.20.1 / 0.169 | 25 |
 | 26.3 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
 | 26.2 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
 | 26.1.2 | [0.0.44](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.44-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
