@@ -147,8 +147,9 @@ and the selected preset's settings.
   warm south: temperate at Z 0, cold towards -Z, warm towards +Z. Latitude Size (1000 to 50000 blocks, 10000) is the
   distance from the warmest latitude to the coldest, past it the climate turns back; Latitude Strength (75 %) is how
   much of a region's temperature comes from the latitude, the rest from the temperature noise. The temperature
-  sliders, Snowy Tundra, the islands' climate, warm oceans and the cooling with height work as before. Off by default,
-  in new presets too.
+  sliders, Snowy Tundra, the islands' climate, warm oceans and the cooling with height work as before. Deserts and
+  badlands lie only in the hottest belt, with savannas and rainforests between them and the temperate forests. Off by
+  default, in new presets too.
 - **Terrain Size** (0.0.40, Terrain page, [#49](https://github.com/Vladeezyy/reterraforged/issues/49)): every terrain
   but the volcanoes is that many times wider and taller in proportion, while the terrain regions and the mountain
   chains stay where they were (Global Horizontal Scale moves them apart too). 0.25 to 4, 1 by default and in presets
