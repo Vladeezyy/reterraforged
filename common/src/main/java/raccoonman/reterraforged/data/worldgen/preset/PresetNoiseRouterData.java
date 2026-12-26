@@ -118,6 +118,13 @@ public class PresetNoiseRouterData {
         );
 	}
 
+    // the router of a world without its caves, the surface the same: for mods that draw the land from the seed
+    public static NoiseRouter withoutCaves(HolderGetter.Provider registries, NoiseRouter router) {
+        DensityFunction slopedCheese = NoiseRouterData.getFunction(registries.lookupOrThrow(Registries.DENSITY_FUNCTION), NoiseRouterData.OVERWORLD_FUNCTIONS.slopedCheese());
+        DensityFunction finalDensity = DensityFunctions.add(DensityFunctions.mul(slopedCheese, DensityFunctions.constant(0.64F)).squeeze(), DensityFunctions.beardifier());
+        return new NoiseRouter(router.temperature(), router.vegetation(), router.continents(), router.erosion(), router.depth(), router.ridges(), router.chunkSurfaceLevel(), finalDensity);
+    }
+
     // the aquifer noises as before 26.3; the deep dark region keeps aquifers out of it like in vanilla
     protected static Aquifer.Config aquifers(HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise> noiseParams) {
     	DensityFunction aquiferBarrier = DensityFunctions.noise(noiseParams.getOrThrow(Noises.AQUIFER_BARRIER), 0.5);

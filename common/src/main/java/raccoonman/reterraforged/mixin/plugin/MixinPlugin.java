@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import raccoonman.reterraforged.RTFCommon;
+import raccoonman.reterraforged.compat.SeedgenVoxygenCompat;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBCompat;
 
 public class MixinPlugin implements IMixinConfigPlugin {
@@ -37,6 +38,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
 		}
 		if(mixinClassName.equals(FAULT_TEST_MIXIN)) {
 			return System.getProperty("rtf.faulttest") != null;
+		}
+		if(mixinClassName.equals(SeedgenVoxygenCompat.MIXIN)) {
+			return SeedgenVoxygenCompat.isEnabled();
 		}
 		return TBCompat.isTBMixin(mixinClassName) ? TBCompat.isEnabled() : true;
 	}

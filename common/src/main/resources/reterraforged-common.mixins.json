@@ -39,6 +39,7 @@
 		"MixinTileFault",
 		"MixinTreeGrower",
 		"MixinSystemReport",
+		"seedgen.MixinSeedgenWorldgenRules",
 		"terrablender.MixinParameterList",
 		"terrablender.MixinClimateSampler",
 		"terrablender.MixinTargetPoint",
