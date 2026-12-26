@@ -40,6 +40,7 @@ public class PresetPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<PlacedFeature> SWAMP_SURFACE = createKey("swamp_surface");
 	public static final ResourceKey<PlacedFeature> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<PlacedFeature> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<PlacedFeature> WINDFALL = createKey("windfall");
 	public static final ResourceKey<PlacedFeature> BOULDERS = createKey("boulders");
 	public static final ResourceKey<PlacedFeature> BEACHES = createKey("beaches");
@@ -117,7 +118,10 @@ public class PresetPlacedFeatures {
 		if(miscellaneous.hasBeaches()) {
 			PlacementUtils.register(ctx, BEACHES, features.getOrThrow(PresetConfiguredFeatures.BEACHES));
 		}
-		if(miscellaneous.hasOceanFormations()) {
+		if(miscellaneous.iceSheets > 0.0F) {
+			PlacementUtils.register(ctx, ICE_SHEETS, features.getOrThrow(PresetConfiguredFeatures.ICE_SHEETS));
+		}
+		if(miscellaneous.seaStacks > 0.0F) {
 			PlacementUtils.register(ctx, OCEAN_FORMATIONS, features.getOrThrow(PresetConfiguredFeatures.OCEAN_FORMATIONS));
 		}
 

@@ -38,7 +38,7 @@
 # also by the height above the sea (#52).
 # SNOWSLOPE=<spots> snow on steep cold ground on chunk edges against inside ("rtf snowslope", run/snowslope-<loader>/).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
-# SURFACEMAPS="<biome> ..." maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
+# SURFACEMAPS="<biome> ..." ("<biome>/steep": its steepest place) maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # GROUNDCOVER=1|"forest plains"|villages fallen trees and boulders in new chunks of several biomes, or of these ("rtf groundcover").
 # ORES=1 with PRESET=set:world().properties.worldDepth=256;world().properties.oresFollowDepth=true: the ores below y -64 ("rtf ores", #72).
 # OCEANFORMS=1|<radius> sea stacks and ice floes against the blocks of built chunks ("rtf oceanforms", #51, run/oceanforms-<loader>-*.png).

@@ -399,6 +399,9 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_DELTA_SIZE, "River Delta Size");
 			this.add(RTFTranslationKeys.GUI_SLIDER_DELTA_ARMS, "River Delta Arms");
 			this.add(RTFTranslationKeys.GUI_SLIDER_CONNECTED_RIVERS, "Cross-Continent Rivers");
+			this.add(RTFTranslationKeys.GUI_SLIDER_RIVERS_AROUND_MOUNTAINS, "Rivers Around Mountains");
+			this.add(RTFTranslationKeys.GUI_SLIDER_RIVER_CURVES, "River Curves");
+			this.add(RTFTranslationKeys.GUI_SLIDER_PLATEAU_CANYONS, "Plateau Canyons");
 			this.add(RTFTranslationKeys.GUI_SLIDER_LAKE_SEPARATE_CHANCE, "Separate Lakes");
 			this.add(RTFTranslationKeys.GUI_SLIDER_RIVER_BED_DEPTH, "Bed Depth");
 			this.add(RTFTranslationKeys.GUI_SLIDER_RIVER_MIN_BANK_HEIGHT, "Min Bank Height");
@@ -446,6 +449,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_DUNE_HEIGHT, "Dune Height");
 			this.add(RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS, "Dry Riverbeds");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FJORDS, "Fjords");
+			this.add(RTFTranslationKeys.GUI_SLIDER_COASTAL_CLIFFS, "Coastal Cliffs");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SHINGLE_BEACHES, "Shingle Beaches");
 			this.add(RTFTranslationKeys.GUI_SLIDER_BLACK_BEACHES, "Black Beaches");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES, "Fallen Trees");
@@ -641,6 +645,9 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DELTA_SIZE), "How far from the sea a river splits, in blocks. The delta is about as wide.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DELTA_ARMS), "Into how many arms a river splits.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_CONNECTED_RIVERS), "How many pairs of opposite main rivers join into one river across the continent, as wide from end to end. A pair that would come close to another river or lake stays apart. Not used with the Experimental continent type.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_RIVERS_AROUND_MOUNTAINS), "How many rivers go around mountains and hills instead of cutting straight through them. 0: none, 1: all.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_RIVER_CURVES), "How wide the curves of the rivers are. 0: they run straight to the sea, 1: the widest curves.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLATEAU_CANYONS), "How many main rivers cut through the plateaus and badlands near them, in canyons with stepped walls. 0: none, 1: all that have one near.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_LAKE_SEPARATE_CHANCE), "The share of the lakes that lie beside the rivers, apart from them, instead of on them. A lake with no room beside its river stays on it.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_RIVER_BED_DEPTH), "Controls the depth of the river");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_RIVER_MIN_BANK_HEIGHT), "Controls the height of river banks");
@@ -685,14 +692,15 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_TREE_DENSITY), "How many trees grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLANT_DENSITY), "How many flowers, bushes, mushrooms and other plants grow. 1: the usual amount, 0: none. Needs Custom Biome Features.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DESERT_PLANT_DENSITY), "How many cacti, saguaros, Joshua trees and dead bushes grow, of biome mods too. Tree and Plant Density leave them as they are. 1: the usual amount, 0: none. Needs Custom Biome Features.");
-			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACKS), "How many groups of sea stacks stand in the sea off the coasts and between islands: tall rocks, some with grass on top. 1: the usual amount, 0: none.");
-			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT), "How high the tallest sea stacks are above the sea, in blocks. The others are lower.");
-			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS), "How much of the frozen oceans is under ice sheets split into floes; fewer reach into the cold oceans around them. 0: none, 1: all of it.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACKS), "How many groups of sea stacks stand in the sea off steep coasts: layered, weathered rocks, some with grass on top. Low coasts have few, low ones. 1: the usual amount, 0: none.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SEA_STACK_HEIGHT), "How high the sea stacks are above the sea at most, in blocks. They are about as high as the cliff beside them.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEETS), "Ice sheets split into floes: how far they reach into the sea from snowy coasts, thinning out on the way, and how much ice drifts farther out in the cold oceans. 0: none, 1: the most.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SHEET_SIZE), "About how wide an ice floe is, in blocks. Wide ones are thicker.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DUNES), "The share of the deserts' flat land with dunes: long ridges of sand across the wind, gentle on one side and steep on the other. 0: none.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DUNE_HEIGHT), "How high the highest dunes are, in blocks. Higher dunes also lie farther apart.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS), "The share of the rivers in deserts that are dry valleys without water. The lakes stay. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FJORDS), "How many fjords there are on cold coasts: long, deep and narrow arms of the sea between steep mountains. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_COASTAL_CLIFFS), "How much of the continents' coasts are cliffs that drop into the sea. Sea stacks stand mostly in front of them. 0: none, 1: nearly all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SHINGLE_BEACHES), "The share of cold coasts and of coasts with high land behind them that have gravel and stones instead of sand. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BLACK_BEACHES), "The share of the coasts near volcanoes that have black sand. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES), "How many trees lie fallen in the woods: logs of the trees that grow there, with a stump or torn up roots, moss and mushrooms. 1: the usual amount, 0: none.");

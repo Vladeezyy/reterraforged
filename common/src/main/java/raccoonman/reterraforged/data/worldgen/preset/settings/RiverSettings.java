@@ -36,8 +36,10 @@ public class RiverSettings {
 		Codec.FLOAT.optionalFieldOf("sizeVariance", 0.0F).forGetter((o) -> o.sizeVariance),
 		Codec.INT.optionalFieldOf("connectedRivers", 0).forGetter((o) -> o.connectedRivers),
 		// added in 0.0.43 (#68): none before
-		Delta.CODEC.optionalFieldOf("deltas").forGetter((o) -> java.util.Optional.of(o.deltas))
-	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance, branchAmount, sizeVariance, connectedRivers, deltas) -> {
+		Delta.CODEC.optionalFieldOf("deltas").forGetter((o) -> java.util.Optional.of(o.deltas)),
+		// added in 0.0.45 (#73): straight rivers before
+		Course.CODEC.optionalFieldOf("course").forGetter((o) -> java.util.Optional.of(o.course))
+	).apply(instance, (seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands, branchSizeFromMain, valleyWidth, valleySlope, valleyFollowsMeanders, gorgeChance, branchAmount, sizeVariance, connectedRivers, deltas, course) -> {
 		RiverSettings settings = new RiverSettings(seedOffset, riverCount, mainRivers, branchRivers, lakes, wetlands);
 		settings.branchSizeFromMain = branchSizeFromMain;
 		settings.valleyWidth = valleyWidth;
@@ -48,6 +50,7 @@ public class RiverSettings {
 		settings.sizeVariance = sizeVariance;
 		settings.connectedRivers = connectedRivers;
 		deltas.ifPresent((d) -> settings.deltas = d);
+		course.ifPresent((c) -> settings.course = c);
 		return settings;
 	}));
 	
@@ -74,6 +77,7 @@ public class RiverSettings {
     // how many pairs of main rivers are joined into one river across the continent (not with the Fancy continent)
     public int connectedRivers = 0;
     public Delta deltas = new Delta(0.0F, Delta.DEFAULT_SIZE, Delta.DEFAULT_ARMS);
+    public Course course = new Course(0.0F, 0.0F, 0.0F);
     
     public RiverSettings(int seedOffset, int riverCount, River mainRivers, River branchRivers, Lake lakes, Wetland wetlands) {
         this.seedOffset = seedOffset;
@@ -103,6 +107,7 @@ public class RiverSettings {
     	copy.sizeVariance = this.sizeVariance;
     	copy.connectedRivers = this.connectedRivers;
     	copy.deltas = this.deltas.copy();
+    	copy.course = this.course.copy();
     	return copy;
     }
 
@@ -129,6 +134,34 @@ public class RiverSettings {
 
         public Delta copy() {
         	return new Delta(this.chance, this.size, this.arms);
+        }
+    }
+
+    // the way the rivers take (#73, RiverRouter): the share of them that go around mountains, how wide the curves of all of
+    // them are, and the share of the main rivers that run through the plateaus near them, in a canyon
+    public static class Course {
+    	public static final Codec<Course> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    		Codec.FLOAT.fieldOf("aroundMountains").forGetter((o) -> o.aroundMountains),
+    		Codec.FLOAT.fieldOf("curves").forGetter((o) -> o.curves),
+    		Codec.FLOAT.fieldOf("canyons").forGetter((o) -> o.canyons)
+    	).apply(instance, Course::new));
+
+        public float aroundMountains;
+        public float curves;
+        public float canyons;
+
+        public Course(float aroundMountains, float curves, float canyons) {
+        	this.aroundMountains = aroundMountains;
+        	this.curves = curves;
+        	this.canyons = canyons;
+        }
+
+        public boolean isStraight() {
+        	return this.aroundMountains <= 0.0F && this.curves <= 0.0F && this.canyons <= 0.0F;
+        }
+
+        public Course copy() {
+        	return new Course(this.aroundMountains, this.curves, this.canyons);
         }
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -24,7 +25,8 @@ import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature.Co
 
 /**
  * Sea stacks off the coasts and split ice sheets on the cold seas (#51): a chunk's part of them, once for each chunk.
- * Only the chunk itself is written, before the structures and the plants.
+ * Only the chunk itself is written: the stacks before the structures and the plants, the ice after them, so that what other
+ * features put on the sea floor stays there.
  */
 public class OceanFormationsFeature extends Feature<Config> {
 
@@ -156,6 +158,13 @@ public class OceanFormationsFeature extends Feature<Config> {
 					if (y <= floor) {
 						break;
 					}
+					if (!isOpen(chunk.getBlockState(pos.set(x, y, z)))) {
+						// a wreck's mast, a rock: the ice closes around it
+						if (above > 0) {
+							continue;
+						}
+						break;
+					}
 					BlockState state = above == floe.above() ? Blocks.SNOW_BLOCK.defaultBlockState()
 						: above > 0 ? (inside < 1.5F && above == 1 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).defaultBlockState()
 						: above > -2 ? Blocks.PACKED_ICE.defaultBlockState() : Blocks.BLUE_ICE.defaultBlockState();
@@ -165,6 +174,11 @@ public class OceanFormationsFeature extends Feature<Config> {
 			}
 		}
 		return placed;
+	}
+
+	// air, or water with at most a plant in it
+	private static boolean isOpen(BlockState state) {
+		return state.isAir() || state.getFluidState().is(Fluids.WATER) && !state.hasProperty(BlockStateProperties.WATERLOGGED);
 	}
 
 	public record Config(float seaStacks, int seaStackHeight, float iceSheets, int iceSheetSize) implements FeatureConfiguration {

@@ -29,6 +29,7 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_SNOW_PROCESSING = createKey("add_snow_processing");
 	public static final ResourceKey<BiomeModifier> ADD_SWAMP_SURFACE = createKey("add_swamp_surface");
 	public static final ResourceKey<BiomeModifier> ADD_OCEAN_FORMATIONS = createKey("add_ocean_formations");
+	public static final ResourceKey<BiomeModifier> ADD_ICE_SHEETS = createKey("add_ice_sheets");
 	public static final ResourceKey<BiomeModifier> ADD_WINDFALL = createKey("add_windfall");
 	public static final ResourceKey<BiomeModifier> ADD_BOULDERS = createKey("add_boulders");
 	public static final ResourceKey<BiomeModifier> ADD_BEACHES = createKey("add_beaches");
@@ -203,8 +204,13 @@ public class PresetBiomeModifierData {
 		if(miscellaneous.hasBeaches()) {
 			ctx.register(ADD_BEACHES, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.BEACHES)));
 		}
-		if(miscellaneous.hasOceanFormations()) {
+		if(miscellaneous.seaStacks > 0.0F) {
 			ctx.register(ADD_OCEAN_FORMATIONS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.OCEAN_FORMATIONS)));
+		}
+		if(miscellaneous.iceSheets > 0.0F) {
+			// after everything on the sea floor: an ice floe is the floor to features placed by the ocean floor's height, and
+			// the rocks of Regions Unexplored's Hyacinth Deeps stood on the ice
+			ctx.register(ADD_ICE_SHEETS, prepend(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, placedFeatures.getOrThrow(PresetPlacedFeatures.ICE_SHEETS)));
 		}
 
 		ctx.register(ADD_SWAMP_SURFACE, prepend(GenerationStep.Decoration.RAW_GENERATION, Filter.Behavior.WHITELIST, swamps, placedFeatures.getOrThrow(PresetPlacedFeatures.SWAMP_SURFACE)));

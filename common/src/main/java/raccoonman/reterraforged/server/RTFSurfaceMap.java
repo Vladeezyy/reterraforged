@@ -73,9 +73,9 @@ public final class RTFSurfaceMap {
 		ServerLevel level = server.overworld();
 		boolean rtf = (Object) level.getChunkSource().randomState() instanceof RTFRandomState s && s.generatorContext() != null;
 		String kind = rtf ? "rtf" : "vanilla";
-		ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.parse(biome));
+		ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.parse(biome.replace("/steep", "")));
 		long t0 = System.nanoTime();
-		BlockPos centre = at != null ? at : rtf ? find(level, key, 8000) : null;
+		BlockPos centre = at != null ? at : rtf ? biome.endsWith("/steep") ? steepest(level, key, 5000) : find(level, key, 8000) : null;
 		if (centre == null) {
 			var found = RTFWorldChecks.surfaceBiome(level, key, rtf ? 0 : 8000);
 			if (found != null) centre = found.getFirst();
@@ -87,6 +87,9 @@ public final class RTFSurfaceMap {
 		Block[][] top = new Block[size][size];
 		int[][] height = new int[size][size];
 		Map<Block, Integer> counts = new HashMap<>();
+		// #74: the ground under the open sky where the biome is and it snows, and what of it has no snow, by its block
+		int snowy = 0, bare = 0;
+		Map<Block, Integer> bareBlocks = new HashMap<>();
 		for (int cx = 0; cx < chunks; cx++) for (int cz = 0; cz < chunks; cz++) {
 			ChunkAccess c = level.getChunk(cx0 + cx, cz0 + cz, ChunkStatus.FULL, true);
 			for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
@@ -96,6 +99,18 @@ public final class RTFSurfaceMap {
 				height[cx * 16 + x][cz * 16 + z] = y;
 				top[cx * 16 + x][cz * 16 + z] = state.getBlock();
 				counts.merge(state.getBlock(), 1, Integer::sum);
+				BlockPos above = new BlockPos((cx0 + cx) * 16 + x, y + 1, (cz0 + cz) * 16 + z);
+				BlockState cover = c.getBlockState(above);
+				if (c.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) == y && !state.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK) && (cover.isAir() || cover.is(net.minecraft.world.level.block.Blocks.SNOW)) || cover.is(net.minecraft.world.level.block.Blocks.SNOW)) {
+					var here = level.getBiome(above);
+					if (here.is(key) && here.value().coldEnoughToSnow(above) && !state.is(net.minecraft.tags.BlockTags.LEAVES)) {
+						snowy++;
+						if (cover.isAir()) {
+							bare++;
+							bareBlocks.merge(state.getBlock(), 1, Integer::sum);
+						}
+					}
+				}
 			}
 		}
 		// per chunk: the biome under the ground block (what the "biome" placement filter sees) and the ground blocks,
@@ -152,10 +167,33 @@ public final class RTFSurfaceMap {
 				.append(String.format(Locale.ROOT, ":%.0f%%", 100.0 * sorted.get(i).getValue() / (size * size)));
 		}
 		double b = (double) borderDiff / border, in = (double) innerDiff / inner;
-		String r = String.format(Locale.ROOT, "[RTF surfacemap] %s %s seam=%.2f border=%.3f inner=%.3f at %d %d top=%s", kind, biome,
-			in > 0 ? b / in : 0, b, in, centre.getX(), centre.getZ(), blocks);
+		String r = String.format(Locale.ROOT, "[RTF surfacemap] %s %s seam=%.2f border=%.3f inner=%.3f at %d %d top=%s%s", kind, biome,
+			in > 0 ? b / in : 0, b, in, centre.getX(), centre.getZ(), blocks,
+			snowy == 0 ? "" : String.format(Locale.ROOT, " without snow=%d of %d %s", bare, snowy, bareBlocks));
 		RTFCommon.LOGGER.info(r);
 		return r;
+	}
+
+	// "<biome>/steep": the place of the biome with the most steep ground around it (#74)
+	private static BlockPos steepest(ServerLevel level, ResourceKey<Biome> key, int radius) {
+		GeneratorContext ctx = ((RTFRandomState) (Object) level.getChunkSource().randomState()).generatorContext();
+		Cell cell = new Cell();
+		BlockPos best = null;
+		int steepest = 0;
+		for (int x = -radius; x <= radius; x += 96) for (int z = -radius; z <= radius; z += 96) {
+			int h = landHeight(level, ctx, cell, x, z);
+			if (h == Integer.MIN_VALUE || !level.getUncachedNoiseBiome(x >> 2, h >> 2, z >> 2).is(key)) continue;
+			int steep = 0;
+			for (int i = 0; i < 16; i++) {
+				int px = x + (i % 4 - 2) * 32, pz = z + (i / 4 - 2) * 32, a = landHeight(level, ctx, cell, px, pz);
+				if (a != Integer.MIN_VALUE && level.getUncachedNoiseBiome(px >> 2, a >> 2, pz >> 2).is(key)) steep += Math.min(12, Math.abs(landHeight(level, ctx, cell, px + 8, pz) - a)) + Math.min(12, Math.abs(landHeight(level, ctx, cell, px, pz + 8) - a));
+			}
+			if (steep > steepest) {
+				steepest = steep;
+				best = new BlockPos(x, h, z);
+			}
+		}
+		return best;
 	}
 
 	// the nearest dry place of the biome, nearest ring first, heights from the generator's cells: getBaseHeight builds a

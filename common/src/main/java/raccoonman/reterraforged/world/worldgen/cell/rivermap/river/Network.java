@@ -12,7 +12,34 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Line;
 import raccoonman.reterraforged.world.worldgen.util.Boundsf;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
-public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands, Network[] children, Boundsf bounds, @Nullable Delta delta) {
+// strip (#73): where the river and its branches carve once its bend is taken back; null for rivers without a way of their own
+public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands, Network[] children, Boundsf bounds, @Nullable Delta delta, @Nullable Strip strip) {
+    
+    // the smallest box along a river that holds all it and its branches carve: from and to in blocks along its line, low and
+    // high across it
+    public record Strip(float from, float to, float low, float high) {
+        
+        boolean contains(River river, float x, float z) {
+            float along = (x - river.x1) * river.ndx + (z - river.z1) * river.ndz;
+            float across = (x - river.x1) * river.normX + (z - river.z1) * river.normZ;
+            return along > this.from && along < this.to && across > this.low && across < this.high;
+        }
+        
+        static Strip of(River river, List<Boundsf> parts) {
+            float from = Float.MAX_VALUE, to = -Float.MAX_VALUE, low = Float.MAX_VALUE, high = -Float.MAX_VALUE;
+            for (Boundsf part : parts) {
+                for (int i = 0; i < 4; i++) {
+                    float x = ((i & 1) == 0 ? part.minX() : part.maxX()) - river.x1, z = ((i & 2) == 0 ? part.minY() : part.maxY()) - river.z1;
+                    float along = x * river.ndx + z * river.ndz, across = x * river.normX + z * river.normZ;
+                    from = Math.min(from, along);
+                    to = Math.max(to, along);
+                    low = Math.min(low, across);
+                    high = Math.max(high, across);
+                }
+            }
+            return new Strip(from, to, low, high);
+        }
+    }
     
     public boolean contains(float x, float z) {
         return this.bounds.contains(x, z);
@@ -22,6 +49,14 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
         River river = this.riverCarver.river;
         RiverWarp warp = this.riverCarver.warp;
         float t = Line.distanceOnLine(x, z, river.x1, river.z1, river.x2, river.z2);
+        if (river.bend != null) {
+            float bend = river.bend.at(t);
+            x -= river.normX * bend;
+            z -= river.normZ * bend;
+        }
+        if (this.strip != null && !this.strip.contains(river, x, z)) {
+            return;
+        }
         float px = x;
         float pz = z;
         float pt = t;
@@ -96,6 +131,11 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
         public float sizeScale = 1.0F;
         public final List<Wetland> wetlands;
         public final List<Builder> children;
+        // #73: the river it flows into, and its way in the world (RiverRouter)
+        @Nullable
+        public Builder parent;
+        @Nullable
+        float[] line;
         // #68: null where the river ends in an estuary
         @Nullable
         public Delta delta;
@@ -144,19 +184,57 @@ public record Network(RiverCarver riverCarver, Lake[] lakes, Wetland[] wetlands,
         }
         
         public Network build() {
-            return this.build(this.recordBounds(Boundsf.builder()).build());
+            return this.build(this.recordBounds(Boundsf.builder(), this.carver.river.bend == null ? 0.0F : this.carver.river.bend.reach).build());
         }
         
         private Network build(Boundsf bounds) {
-            return new Network(this.carver, this.lakes.toArray(Lake[]::new), this.wetlands.toArray(Wetland[]::new), this.children.stream().map(child -> child.build(Boundsf.NONE)).toArray(Network[]::new), bounds, this.delta);
+            return new Network(this.carver, this.lakes.toArray(Lake[]::new), this.wetlands.toArray(Wetland[]::new), this.children.stream().map(child -> child.build(Boundsf.NONE)).toArray(Network[]::new), bounds, this.delta, this.line == null ? null : this.strip());
         }
         
-        private Boundsf.Builder recordBounds(Boundsf.Builder builder) {
-            float extra = this.carver.extraBounds();
+        private Strip strip() {
+            List<Boundsf> parts = new ArrayList<>();
+            this.addReach(parts, 0.0F);
+            return Strip.of(this.carver.river, parts);
+        }
+        
+        // squares around points of the river and its branches, as wide as they carve, sway and bend
+        private void addReach(List<Boundsf> parts, float bent) {
+            River river = this.carver.river;
+            float reach = this.carver.reach() + bent;
+            for (int i = 0; i <= 1; i++) {
+                float x = river.x1 + river.dx * i, z = river.z1 + river.dz * i;
+                parts.add(new Boundsf(x - reach, z - reach, x + reach, z + reach));
+            }
+            for (Lake lake : this.lakes) {
+                parts.add(widened(lake::recordBounds, bent));
+            }
+            for (Wetland wetland : this.wetlands) {
+                parts.add(widened(wetland::recordBounds, bent));
+            }
+            if (this.delta != null) {
+                parts.add(widened(this.delta::recordBounds, bent));
+            }
+            for (Builder child : this.children) {
+                child.addReach(parts, bent + RiverWarp.MAX_SWAY + (child.carver.river.bend == null ? 0.0F : child.carver.river.bend.reach));
+            }
+        }
+        
+        private static Boundsf widened(java.util.function.Consumer<Boundsf.Builder> part, float by) {
+            Boundsf.Builder builder = Boundsf.builder();
+            part.accept(builder);
+            Boundsf bounds = builder.build();
+            // the river's sway and the lakes' own warp
+            by += RiverWarp.MAX_SWAY + 180.0F;
+            return new Boundsf(bounds.minX() - by, bounds.minY() - by, bounds.maxX() + by, bounds.maxY() + by);
+        }
+        
+        // bent: how far its bend and those of the rivers it flows into may move it
+        private Boundsf.Builder recordBounds(Boundsf.Builder builder, float bent) {
+            float extra = this.carver.extraBounds() + bent;
             builder.record(this.carver.river.minX - extra, this.carver.river.minZ - extra);
             builder.record(this.carver.river.maxX + extra, this.carver.river.maxZ + extra);
             for (Builder child : this.children) {
-                child.recordBounds(builder);
+                child.recordBounds(builder, child.carver.river.bend == null ? bent : bent + child.carver.river.bend.reach);
             }
             for (Lake lake : this.lakes) {
                 lake.recordBounds(builder);

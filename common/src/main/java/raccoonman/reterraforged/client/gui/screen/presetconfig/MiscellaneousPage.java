@@ -39,6 +39,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider duneHeight;
 	private Slider dryRivers;
 	private Slider fjords;
+	private Slider coastalCliffs;
 	private Slider shingleBeaches;
 	private Slider blackBeaches;
 	private Slider seaStacks;
@@ -169,6 +170,11 @@ public class MiscellaneousPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
+		this.coastalCliffs = PresetWidgets.createFloatSlider(miscellaneous.coastalCliffs, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_COASTAL_CLIFFS, (slider, value) -> {
+			miscellaneous.coastalCliffs = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
 		this.dunes = PresetWidgets.createFloatSlider(miscellaneous.dunes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DUNES, (slider, value) -> {
 			miscellaneous.dunes = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -255,6 +261,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.fallenTrees);
 		this.left.addWidget(this.boulders);
 		this.left.addWidget(this.fjords);
+		this.left.addWidget(this.coastalCliffs);
 		this.left.addWidget(this.shingleBeaches);
 		this.left.addWidget(this.blackBeaches);
 		this.left.addWidget(this.seaStacks);
