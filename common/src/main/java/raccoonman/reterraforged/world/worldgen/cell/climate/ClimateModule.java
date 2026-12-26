@@ -188,7 +188,7 @@ public class ClimateModule {
 		}
 		cell.regionMoisture = this.modifyMoisture(cell.regionMoisture, continentEdge);
 
-		cell.biome = BiomeType.get(cell.regionTemperature, cell.regionMoisture);
+		cell.biome = this.biomeType(cell.regionTemperature, cell.regionMoisture);
 		cell.regionTemperature = this.modifyTemp(cell.height, cell.regionTemperature, originalX, originalZ);
 
         this.setClimate(cell);
@@ -204,7 +204,7 @@ public class ClimateModule {
 		if (cell.terrain == TerrainType.ISLAND || cell.terrain == TerrainType.ISLAND_BEACH || cell.terrain == TerrainType.ISLAND_MOUNTAINS || cell.terrain == TerrainType.MUSHROOM_FIELDS) {
 			float islTemp = region.temperature;
 			float islMoist = region.moisture;
-			cell.biome = BiomeType.get(islTemp, islMoist);
+			cell.biome = this.biomeType(islTemp, islMoist);
 			this.setClimate(cell);
 			this.coldClimate(cell, islTemp);
 			// a beach has the climate of its island (a snowy beach on a snowy one); this colour shows it in the preset screen's preview
@@ -212,6 +212,10 @@ public class ClimateModule {
 				cell.biome = BiomeType.SAVANNA;
 			}
 		}
+	}
+
+	private BiomeType biomeType(float temperature, float moisture) {
+		return this.latitude == null ? BiomeType.get(temperature, moisture) : LatitudeTemperature.biomeType(temperature, moisture);
 	}
 
 	// the climate of the cell's biome type, one of its pairs picked by the region's id. Forests (ClimateSettings.forests):
