@@ -85,8 +85,6 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	// data: no widget or page, which would hold the screen and keep it in the map
 	private static final Map<Screen, Map<Class<?>, Map<String, DefaultValue>>> DEFAULTS = new WeakHashMap<>();
 	private CycleButton<RenderMode> renderMode;
-	// the preview's mode when the page opens (the client test opens a page in another one)
-	RenderMode initialRenderMode = RenderMode.BIOME_TYPE;
 	private ValueButton<Integer> seed;
 	@Nullable
 	private Preview preview;
@@ -295,13 +293,10 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 
 	/** The page of a setting that undo or redo changed, on the preset as it is now, with the setting in sight */
 	@Nullable
-	static PresetEditorPage pageOf(PresetConfigScreen screen, PresetEntry preset, Place place, PresetEditorPage from) {
+	static PresetEditorPage pageOf(PresetConfigScreen screen, PresetEntry preset, Place place) {
 		for(PresetEditorPage page : pages(screen, preset)) {
 			if(page.getClass() == place.page()) {
 				page.reveal = place.id();
-				if(from.renderMode != null) {
-					page.initialRenderMode = from.renderMode.getValue();
-				}
 				return page;
 			}
 		}
@@ -515,7 +510,9 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 			RTFCommon.LOGGER.error("Could not clear the generator caches for the preview", e);
 		}
 
-		this.renderMode = PresetWidgets.createCycle(ImmutableList.copyOf(RenderMode.values()), this.renderMode != null ? this.renderMode.getValue() : this.initialRenderMode, Optional.empty(), (button, value) -> {
+		this.renderMode = PresetWidgets.createCycle(ImmutableList.copyOf(RenderMode.values()), this.screen.previewMode, Optional.empty(), (button, value) -> {
+			this.screen.previewMode = value;
+			MapStyles.choose(value);
 			this.regenerate();
 		}, RenderMode::name);
 		this.seed = PresetWidgets.createRandomButton(RTFTranslationKeys.GUI_BUTTON_SEED, (int) this.screen.getSettings().options().seed(), (i) -> {
@@ -567,7 +564,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	}
 	
 	// a picture of the preview, made off the render thread
-	private record Drawn(Tile tile, Levels levels, int topY, int[] colors, int hash, int centerX, int centerZ, int zoom, PreviewBiomes biomes, @Nullable PreviewSlope slope, RenderMode mode) {
+	private record Drawn(Tile tile, Levels levels, int topY, int[] colors, int hash, int centerX, int centerZ, int zoom, PreviewBiomes biomes, @Nullable PreviewSlope slope) {
 	}
 
 	public class Preview extends AbstractWidget {
@@ -592,11 +589,10 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    // the world top and the preview's levels: the legend tells where the terrain goes above the top (cut flat there)
 	    private int topY = Integer.MAX_VALUE;
 	    private Levels levels;
-	    // of the picture on the screen: the Biomes mode's legend names the vanilla biome there (PreviewBiomes)
+	    // of the picture on the screen: the legend of the modes that show biomes names the vanilla biome there (PreviewBiomes)
 	    private PreviewBiomes biomes;
 	    @Nullable
 	    private PreviewSlope slope;
-	    private RenderMode drawnMode;
 	    // a change asked for a new picture; only one is made at a time: a dragged slider asks far more often than it can
 	    // be drawn, and everything between the last two pictures is skipped
 	    private boolean dirty;
@@ -657,7 +653,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	        		}
 	        	}
 	        }
-	        return new Drawn(picture.tile(), scene.levels(), scene.topY(), colors, hash, centerX, centerZ, zoom, scene.biomes(), picture.slope(), renderMode);
+	        return new Drawn(picture.tile(), scene.levels(), scene.topY(), colors, hash, centerX, centerZ, zoom, scene.biomes(), picture.slope());
 	    }
 	    
 	    // the map on the screen as a picture of four times its width, in the background; the button waits for it
@@ -703,7 +699,6 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	    	this.drawnZoom = drawn.zoom();
 	    	this.biomes = drawn.biomes();
 	    	this.slope = drawn.slope();
-	    	this.drawnMode = drawn.mode();
 	    	int width = this.tile.getBlockSize().size();
 	    	NativeImage pixels = previewTexture.getPixels();
 	    	int[] colors = drawn.colors();
@@ -854,7 +849,7 @@ public abstract class PresetEditorPage extends BisectedPage<PresetConfigScreen, 
 	                } else if (this.slope != null && cell.height >= this.levels.water) {
 	                    this.legendValues[1] += " (" + Math.round(this.slope.degrees(cell, ix, iz)) + "\u00B0)";
 	                }
-	                this.legendValues[2] = this.drawnMode == RenderMode.BIOMES && this.biomes != null && cell.height >= this.levels.water
+	                this.legendValues[2] = this.biomes != null && cell.height >= this.levels.water
 	                	? Component.translatable(this.biomes.biome(cell).identifier().toLanguageKey("biome")).getString()
 	                	: getBiomeName(cell);
 	

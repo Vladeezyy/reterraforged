@@ -1,86 +1,37 @@
 package raccoonman.reterraforged.client.gui.screen.presetconfig;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
-import raccoonman.reterraforged.config.PerformanceConfig;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
-import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
-import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.biome.Humidity;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
-import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
-import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 
 /**
- * A whole preset as a small picture for the preset list: 512 cells of 25 blocks around the origin (the area the settings
- * pages' preview shows at its default zoom), in the colours of that preview's Biome Types mode (the default), or with
- * RELIEF as a relief map. The relief map: the land has the colour of its climate (the biome
- * type: snow, forest, steppe, desert), from 70 blocks above the sea the colour of its height (rock, then snow), and is
- * lit from the north-west, which is what shows the mountains and valleys the presets differ in; the sea is darker with
- * its depth, rivers and lakes are drawn, sea shores are sand. About 0.15 s on a background thread.
+ * A whole preset as a small picture for the preset list: 512 points of 25 blocks around the origin (the area the settings
+ * pages' preview shows at its default zoom), in the look picked for the maps (MapStyles). Also the relief map: the land has
+ * the colour of its climate (the biome type: snow, forest, steppe, desert), from 70 blocks above the sea the colour of its
+ * height (rock, then snow), and is lit from the north-west, which is what shows the mountains and valleys the presets
+ * differ in; the sea is darker with its depth, rivers and lakes are drawn, sea shores are sand.
  */
 public final class PresetMapDrawer {
-	// 16 << 5 = 512 cells a side
+	// 16 << 5 = 512 points a side
 	private static final int TILE_CHUNKS = 5;
 	public static final int SIZE = 16 << TILE_CHUNKS;
-	// blocks per cell: 12800 blocks a side, as the preview's default (256 cells of 50)
+	// blocks per point: 12800 blocks a side, as the preview's default (256 points of 50)
 	private static final float ZOOM = 25.0F;
-	// false: the colours of the settings pages' preview in its Biome Types mode, as the player knows them from there;
-	// true: the relief map of 0.0.32's first drafts (climate colours lit from the north-west), kept to switch back to
-	private static final boolean RELIEF = false;
 
 	private PresetMapDrawer() {
 	}
 
 	/** What a picture is made of, taken on the render thread: a copy of the preset, the screen's frozen registries */
-	public record Input(Preset preset, RegistryAccess.Frozen registries, long seed) {
+	public record Input(Preset preset, RegistryAccess.Frozen registries, long seed, RenderMode style) {
 	}
 
 	/** The picture's pixels, ABGR as NativeImage takes them, row by row */
 	public static int[] draw(Input input, PresetMaps.Job job) {
-		job.check();
-		HolderLookup.Provider provider = input.preset().buildPatch(input.registries());
-		Preset preset = provider.lookupOrThrow(RTFRegistries.PRESET).getOrThrow(Preset.KEY).value();
-		WorldSettings.Properties properties = preset.world().properties;
-		job.check();
-		int seed = GeneratorContext.terrainSeed(input.seed(), preset);
-		GeneratorContext context = GeneratorContext.makeUncached(preset, provider.lookupOrThrow(RTFRegistries.NOISE), seed, TILE_CHUNKS, 0, PerformanceConfig.makeDefault().batchCount());
-		job.check();
-		Tile tile = job.join(context.generator.generateZoomed(0, 0, ZOOM, false));
-		job.check();
-		Levels levels = new Levels(properties.terrainScaler(), properties.seaLevel);
-		int width = tile.getBlockSize().size();
-		Cell[] cells = tile.getBacking();
-		int n = SIZE;
-		if (!RELIEF) {
-			// the colours of the settings pages' preview (Biome Types), cell by cell
-			int topY = properties.worldHeight - 1;
-			int[] colors = new int[n * n];
-			for (int z = 0; z < n; z++) {
-				for (int x = 0; x < n; x++) {
-					colors[z * n + x] = RenderMode.BIOME_TYPE.getColor(cells[Math.min(z, width - 1) * width + Math.min(x, width - 1)], levels, topY);
-				}
-			}
-			return colors;
-		}
-		float[] height = new float[n * n];
-		int[] climate = new int[n * n];
-		boolean[] mountain = new boolean[n * n];
-		boolean[] river = new boolean[n * n];
-		for (int z = 0; z < n; z++) {
-			for (int x = 0; x < n; x++) {
-				Cell cell = cells[Math.min(z, width - 1) * width + Math.min(x, width - 1)];
-				int i = z * n + x;
-				height[i] = (cell.height - levels.water) * levels.worldHeight;
-				climate[i] = climateColor(cell);
-				mountain[i] = cell.terrain != null && cell.terrain.isMountain();
-				river[i] = cell.terrain != null && (cell.terrain.isRiver() || cell.terrain.isLake());
-			}
-		}
-		job.check();
-		return relief(n, ZOOM, height, climate, mountain, river);
+		int seed = GeneratorContext.terrainSeed(input.seed(), input.preset());
+		return PreviewScene.of(job, input.preset(), input.registries(), seed, TILE_CHUNKS, input.style()).draw(job, 0.0F, 0.0F, ZOOM).colors();
 	}
 
 	private static final int SNOWY = 0xE6ECF2;

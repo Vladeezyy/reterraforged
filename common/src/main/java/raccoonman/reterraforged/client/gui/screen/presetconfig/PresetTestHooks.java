@@ -15,7 +15,7 @@ public final class PresetTestHooks {
 			return false;
 		}
 		ClimateSettingsPage page = new ClimateSettingsPage(screen, editor.preset);
-		page.initialRenderMode = RenderMode.BIOMES;
+		screen.previewMode = RenderMode.BIOMES;
 		screen.setPage(page);
 		return true;
 	}

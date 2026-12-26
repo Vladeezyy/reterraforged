@@ -33,6 +33,10 @@ record PreviewBiomes(Heightmap heightmap, Climate.ParameterList<Holder<Biome>> t
 
 	// the biome at the surface (depth 0) of the cell's column
 	ResourceKey<Biome> biome(Cell cell) {
+		return this.holder(cell).unwrapKey().orElse(Biomes.PLAINS);
+	}
+
+	Holder<Biome> holder(Cell cell) {
 		Climate.TargetPoint target = Climate.target(
 			cell.temperature,
 			cell.moisture,
@@ -41,14 +45,18 @@ record PreviewBiomes(Heightmap heightmap, Climate.ParameterList<Holder<Biome>> t
 			0.0F,
 			CellSampler.Field.WEIRDNESS.read(cell, this.heightmap)
 		);
-		return this.table.findValue(target).unwrapKey().orElse(Biomes.PLAINS);
+		return this.table.findValue(target);
 	}
 
 	// the colour of a biome on the map, RGB: close to its look in the game (grass, sand, snow, terracotta)
 	static int color(ResourceKey<Biome> biome) {
-		String name = biome.identifier().getPath();
+		String name = path(biome);
 		Integer color = COLORS.get(name);
 		return color != null ? color : 0x808080 ^ (name.hashCode() & 0x3F3F3F);
+	}
+
+	static String path(ResourceKey<Biome> biome) {
+		return biome.identifier().getPath();
 	}
 
 	private static final Map<String, Integer> COLORS = ImmutableMap.<String, Integer>builder()
