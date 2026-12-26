@@ -27,6 +27,13 @@ public class TemplateBuffer extends PasteBuffer {
         return this;
     }
 
+    // the buffer is the thread's and stays: without this it kept the last tree's region and its hundreds of chunks in
+    // memory after they were unloaded, once per generation thread
+    public void release() {
+        this.world = null;
+        this.origin = null;
+    }
+
     public void record(int i, BlockInfo block, BlockPos pastePos, TemplatePlacement<?> placement, PasteConfig config) {
         if (!config.replaceSolid() && !placement.canReplaceAt(this.world, pastePos)) {
         	this.placementMask.set(block.pos().getX(), block.pos().getY(), block.pos().getZ());

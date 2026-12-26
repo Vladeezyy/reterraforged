@@ -92,9 +92,12 @@ public final class AltitudeCooling {
 		return 1.0F;
 	}
 
-	/** The scale of a server level: its RTF preset's, or 1 for a dimension RTF does not generate */
-	public static float of(ServerLevel level) {
-		return of(level.getChunkSource().randomState());
+	/**
+	 * The scale of a server level: its RTF preset's, or 1 for a dimension RTF does not generate. Null for a mod that places
+	 * features on the client of a server (Seedgen): vanilla land
+	 */
+	public static float of(@Nullable ServerLevel level) {
+		return level != null ? of(level.getChunkSource().randomState()) : 1.0F;
 	}
 
 	/** The position whose height vanilla's cooling should see */
