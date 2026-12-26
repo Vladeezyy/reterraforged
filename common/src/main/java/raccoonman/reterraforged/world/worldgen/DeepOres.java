@@ -58,7 +58,8 @@ public final class DeepOres {
 
 	/** After a feature's own placement (MixinFeaturePlacer) */
 	public static void place(PlacedFeature feature, WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-		if(level.getMinY() >= VANILLA_BOTTOM || !((Object) level.getLevel().getChunkSource().randomState() instanceof RTFRandomState state)) {
+		// no server level: a mod that generates on the client of a server (Seedgen)
+		if(level.getMinY() >= VANILLA_BOTTOM || level.getLevel() == null || !((Object) level.getLevel().getChunkSource().randomState() instanceof RTFRandomState state)) {
 			return;
 		}
 		Preset preset = state.preset();
