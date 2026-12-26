@@ -11,6 +11,28 @@ import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 
 public enum RenderMode {
+    // the maps drawn as a whole (isWhole, MapSketch); a point alone has the colour of its biome type
+    JOURNEYMAP {
+
+        @Override
+        public int getColor(Cell cell, Levels levels, float scale, float bias) {
+            return BIOME_TYPE.getColor(cell, levels, scale, bias);
+        }
+    },
+    XAERO {
+
+        @Override
+        public int getColor(Cell cell, Levels levels, float scale, float bias) {
+            return BIOME_TYPE.getColor(cell, levels, scale, bias);
+        }
+    },
+    RELIEF {
+
+        @Override
+        public int getColor(Cell cell, Levels levels, float scale, float bias) {
+            return BIOME_TYPE.getColor(cell, levels, scale, bias);
+        }
+    },
     BIOME_TYPE {
     	
         @Override
@@ -204,6 +226,16 @@ public enum RenderMode {
 
     public boolean handlesWater() {
         return false;
+    }
+
+    /** A map whose points take their light and patterns from the land around them: not drawn point by point */
+    public boolean isWhole() {
+        return this == JOURNEYMAP || this == XAERO || this == RELIEF;
+    }
+
+    /** Needs the biome of each point (PreviewBiomes) */
+    public boolean showsBiomes() {
+        return this == JOURNEYMAP || this == XAERO || this == BIOMES;
     }
 
     // darker the deeper, down to 112 blocks below sea level: the ocean depth slider showed nothing in the preview when

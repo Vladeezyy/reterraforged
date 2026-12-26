@@ -39,6 +39,11 @@ public final class GeneratorContext {
         this.lookup = new WorldLookup(this);
     }
 
+    /** The same land in tiles of half as many chunks a side, for a preview that needs some of it with fewer points */
+    public TileGenerator halfGenerator() {
+    	return this.generator.half(new WorldFilters(this, this.generator.getHeightmap()));
+    }
+
     // the int seed of a world's terrain: its low 32 bits, as before; with the full seed a seed that does not fit in an int
     // gets its upper bits mixed in, and one that does (every text seed, a short number) keeps the terrain it had
     public static int terrainSeed(long seed, Preset preset) {
