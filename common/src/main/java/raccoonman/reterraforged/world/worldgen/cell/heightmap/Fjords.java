@@ -32,6 +32,10 @@ public final class Fjords {
 	private static final float WIDEST = 40.0F, BEND = 95.0F;
 	private static final int REACH = (int) (MAX_LENGTH + OUT + SIDE + BACK + BEND) / CELL + 1;
 
+	// a server that runs for long: the maps are emptied when full (an area is 256 blocks), what is needed again is worked out
+	// again, the same
+	private static final int MAX_SITES = 1 << 13, MAX_AREAS = 1 << 14;
+
 	private final Continent continent;
 	private final Climate climate;
 	private final int seed;
@@ -150,13 +154,20 @@ public final class Fjords {
 		}
 	}
 
+	private static <T> void put(ConcurrentHashMap<Long, T> map, int max, long key, T value) {
+		if (map.size() >= max) {
+			map.clear();
+		}
+		map.put(key, value);
+	}
+
 	private Fjord[] around(int areaX, int areaZ) {
 		long key = key(areaX, areaZ);
 		Fjord[] fjords = this.areas.get(key);
 		if (fjords == null) {
 			// not computeIfAbsent: the sites below are asked of the same thread's continent caches; twice is harmless
 			fjords = this.find(areaX, areaZ);
-			this.areas.put(key, fjords);
+			put(this.areas, MAX_AREAS, key, fjords);
 		}
 		return fjords;
 	}
@@ -186,7 +197,7 @@ public final class Fjords {
 		Optional<Fjord[]> site = this.sites.get(key);
 		if (site == null) {
 			site = Optional.ofNullable(this.make(cellX, cellZ));
-			this.sites.put(key, site);
+			put(this.sites, MAX_SITES, key, site);
 		}
 		return site.orElse(NONE);
 	}
