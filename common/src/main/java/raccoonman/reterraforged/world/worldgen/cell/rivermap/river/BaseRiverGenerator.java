@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import org.jetbrains.annotations.Nullable;
+
 import raccoonman.reterraforged.data.worldgen.preset.settings.RiverSettings;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.continent.Continent;
@@ -45,11 +47,15 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
     // #68: the arms of the rivers at the sea; where the shore is
     protected final RiverSettings.Delta deltas;
     private final float shore;
+    private final RiverSettings riverSettings;
+    private final GeneratorContext context;
     protected final T continent;
     protected final Levels levels;
     
     public BaseRiverGenerator(T continent, GeneratorContext context) {
         this.continent = continent;
+        this.context = context;
+        this.riverSettings = context.preset.rivers();
         this.levels = context.levels;
         this.continentScale = context.preset.world().continent.continentScale;
         this.minEdgeValue = context.preset.world().controlPoints.inland;
@@ -79,10 +85,14 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         GenWarp warp = GenWarp.make((int) id, this.continentScale);
         List<Network.Builder> rivers = this.generateRoots(x, z, random, warp);
         Collections.shuffle(rivers, random);
-        for (Network.Builder root : rivers) {
-            this.generateForks(root, River.MAIN_SPACING, this.fork, random, warp, rivers, 0);
+        RiverRouter router = this.router();
+        if (router != null) {
+            router.routeRoots(rivers);
         }
-        this.placeSeparateLakes(rivers);
+        for (Network.Builder root : rivers) {
+            this.generateForks(root, River.MAIN_SPACING, this.fork, random, warp, rivers, 0, router);
+        }
+        this.placeSeparateLakes(rivers, router);
         for (Network.Builder river : rivers) {
             this.generateWetlands(river, random);
         }
@@ -95,11 +105,17 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         return new Rivermap(x, z, networks, warp);
     }
     
+    // #73: finds the rivers' ways for one river map; null: they run straight
+    @Nullable
+    protected final RiverRouter router() {
+        return RiverRouter.make(this.context, this.riverSettings, this.seed, this.shore, this.minEdgeValue);
+    }
+    
     public List<Network.Builder> generateRoots(int x, int z, Random random, GenWarp warp) {
         return Collections.emptyList();
     }
     
-    public void generateForks(Network.Builder parent, Variance spacing, RiverConfig config, Random random, GenWarp warp, List<Network.Builder> rivers, int depth) {
+    public void generateForks(Network.Builder parent, Variance spacing, RiverConfig config, Random random, GenWarp warp, List<Network.Builder> rivers, int depth, @Nullable RiverRouter router) {
         if (depth > 2) {
             return;
         }
@@ -121,13 +137,13 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
                 long v1 = parent.carver.river.pos(offset);
                 float x1 = PosUtil.unpackLeftf(v1);
                 float z1 = PosUtil.unpackRightf(v1);
-                if (this.continent.getEdgeValue(x1, z1) >= this.minEdgeValue) {
+                if (this.edgeValue(parent, x1, z1) >= this.minEdgeValue) {
                     float x2 = x1 - dx * length;
                     float z2 = z1 - dz * length;
-                    if (this.continent.getEdgeValue(x2, z2) >= this.minEdgeValue) {
+                    if (this.edgeValue(parent, x2, z2) >= this.minEdgeValue) {
                         RiverConfig forkConfig = depth == 0 && !this.branchSizeFromMain ? config.scaled(parent.sizeScale) : parent.carver.createForkConfig(offset, this.levels);
                         River river = new River(x2, z2, x1, z1);
-                        if (!this.riverOverlaps(river, parent, rivers)) {
+                        if (router == null ? !this.riverOverlaps(river, parent, rivers) : !parent.overlaps(river, parent, 250.0F) && !router.crosses(river, parent)) {
                             float valleyWidth = 275.0f * River.FORK_VALLEY.next(random);
                             RiverCarver.Settings settings = this.valleySettings(random);
                             settings.connecting = true;
@@ -137,14 +153,24 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
                             RiverCarver fork = new RiverCarver(river, forkWarp, forkConfig, settings, this.levels);
                             Network.Builder builder = Network.builder(fork);
                             builder.sizeScale = parent.sizeScale;
+                            builder.parent = parent;
                             parent.children.add(builder);
-                            this.generateForks(builder, River.FORK_SPACING, config, random, warp, rivers, depth + 1);
+                            if (router != null) {
+                                router.routeBranch(builder);
+                            }
+                            this.generateForks(builder, River.FORK_SPACING, config, random, warp, rivers, depth + 1, router);
                         }
                     }
                 }
             }
         }
         this.addLake(parent, random, warp);
+    }
+    
+    // the continent's edge value beside a river, with the rivers' bends
+    private float edgeValue(Network.Builder river, float x, float z) {
+        long world = RiverRouter.toWorld(river, x, z);
+        return this.continent.getEdgeValue(PosUtil.unpackLeftf(world), PosUtil.unpackRightf(world));
     }
     
     public void generateWetlands(Network.Builder builder, Random random) {
@@ -192,7 +218,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
     // #55: the lakes picked to be away from the rivers go beside their river, as far from it as the lake and the banks
     // are wide and a gap more, on a side picked by a hash; where neither side is clear of the other rivers and lakes, or
     // is in the sea, the lake stays on the river
-    public void placeSeparateLakes(List<Network.Builder> roots) {
+    public void placeSeparateLakes(List<Network.Builder> roots, @Nullable RiverRouter router) {
         if (this.separateLakeChance <= 0.0F) {
             return;
         }
@@ -202,7 +228,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         }
         for (Network.Builder builder : all) {
             for (Network.PendingLake pending : builder.separateLakes) {
-                Lake lake = this.separateLake(builder, pending, all);
+                Lake lake = this.separateLake(builder, pending, all, router);
                 if (lake == null && !this.lakeOverlapsOther(pending.x(), pending.z(), pending.size(), builder.lakes)) {
                     lake = new Lake(new Vec2f(pending.x(), pending.z()), pending.size(), 1.0F, this.lake);
                 }
@@ -220,7 +246,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
     private static final float OTHER_RIVER_GAP = 240.0F;
     private static final float[] SEPARATE_LAKE_ATTEMPTS = { 1.0F, 1.5F, 2.0F, 3.0F };
     
-    private Lake separateLake(Network.Builder builder, Network.PendingLake pending, List<Network.Builder> all) {
+    private Lake separateLake(Network.Builder builder, Network.PendingLake pending, List<Network.Builder> all, @Nullable RiverRouter router) {
         River river = builder.carver.river;
         float distance = pending.size() + builder.carver.bankRadius() + SEPARATE_LAKE_GAP;
         float side = hash(Float.floatToIntBits(pending.x()), Float.floatToIntBits(pending.z()) ^ this.seed) < 0.5F ? 1.0F : -1.0F;
@@ -229,7 +255,7 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
             float reach = distance * SEPARATE_LAKE_ATTEMPTS[attempt / 2];
             float x = pending.x() + river.normX * side * reach;
             float z = pending.z() + river.normZ * side * reach;
-            if (this.continent.getEdgeValue(x, z) < this.minEdgeValue || this.nearRiver(x, z, pending.size(), builder, all)) {
+            if (this.edgeValue(builder, x, z) < this.minEdgeValue || this.nearRiver(x, z, pending.size(), builder, all, router)) {
                 continue;
             }
             return new Lake(new Vec2f(x, z), pending.size(), 1.0F, this.lake);
@@ -237,7 +263,12 @@ public abstract class BaseRiverGenerator<T extends Continent> implements RiverGe
         return null;
     }
     
-    private boolean nearRiver(float x, float z, float size, Network.Builder own, List<Network.Builder> all) {
+    private boolean nearRiver(float x, float z, float size, Network.Builder own, List<Network.Builder> all, @Nullable RiverRouter router) {
+        if (router != null) {
+            long world = RiverRouter.toWorld(own, x, z);
+            float gap = size + SEPARATE_LAKE_GAP;
+            return router.isNear(PosUtil.unpackLeftf(world), PosUtil.unpackRightf(world), size + own.carver.bankRadius() + OTHER_RIVER_GAP, own) || this.lakeOverlapsOther(x, z, gap, own.lakes);
+        }
         for (Network.Builder other : all) {
             float gap = size + other.carver.bankRadius() + (other == own ? SEPARATE_LAKE_GAP : OTHER_RIVER_GAP);
             if (distanceToRiver2(x, z, other.carver.river) < gap * gap * 0.999F) {

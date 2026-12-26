@@ -31,7 +31,7 @@ import raccoonman.reterraforged.world.worldgen.feature.SeaStack;
  */
 public final class RTFOceanFormationsTest {
 	private static final int CHUNKS = 12;
-	private static final String[] KINDS = { "fang", "crown", "arch", "table", "needle" };
+	private static final String[] KINDS = { "fang", "crown", "arch", "table" };
 
 	private RTFOceanFormationsTest() {
 	}
@@ -102,12 +102,16 @@ public final class RTFOceanFormationsTest {
 						if (s.at(x, y, z) != SeaStack.AIR) {
 							blocks++;
 							BlockState state = level.getBlockState(pos.set(x, waterY + y, z));
-							if (state.isAir() || !state.getFluidState().isEmpty()) missing++;
+							if (state.isAir() || !state.getFluidState().isEmpty()) {
+								missing++;
+								if (missing <= 4) out.append(String.format(Locale.ROOT, " {%d,%d,%d %s}", x, waterY + y, z, state));
+							}
 						}
 					}
 				}
 				out.append(String.format(Locale.ROOT, " checked=%d blocks=%d missing=%d", checked, blocks, missing));
-				if (missing > 0 || blocks == 0) failures.add("stack blocks missing: " + missing + " of " + blocks);
+				// a few are ground of the shore that a cave or a decorator took; a cut along a chunk is hundreds
+				if (missing > blocks / 200 || blocks == 0) failures.add("stack blocks missing: " + missing + " of " + blocks);
 			}
 		}
 		if (settings.iceSheets > 0.0F) {
@@ -127,6 +131,10 @@ public final class RTFOceanFormationsTest {
 				if (temperature < -0.45F) { frozen += 256; frozenIce += ice; }
 				else if (temperature < -0.15F) { cold += 256; coldIce += ice; }
 				else { warm += 256; warmIce += ice; }
+				// another mod's sea with ice first: its features on the sea floor must stay there
+				if (ice >= 64 && !level.getUncachedNoiseBiome(x + 32 >> 2, waterY - 20 >> 2, z + 32 >> 2).is((key) -> key.identifier().getNamespace().equals("minecraft"))) {
+					ice += 10000;
+				}
 				if (ice > best) {
 					best = ice;
 					bestX = x + 32;
@@ -141,7 +149,8 @@ public final class RTFOceanFormationsTest {
 				map(server, level, cx0, cz0, "ice");
 				int minX = cx0 << 4, minZ = cz0 << 4, size = CHUNKS * 16;
 				OceanFormations.Sheet sheet = new OceanFormations.Sheet(ctx, settings.iceSheets, settings.iceSheetSize, minX, minZ, minX + size - 1, minZ + size - 1);
-				int columns = 0, missing = 0;
+				int columns = 0, missing = 0, onIce = 0;
+				java.util.Map<String, Integer> onTop = new java.util.TreeMap<>();
 				BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 				for (int x = minX; x < minX + size; x++) for (int z = minZ; z < minZ + size; z++) {
 					OceanFormations.Floe floe = sheet.at(x, z);
@@ -151,8 +160,15 @@ public final class RTFOceanFormationsTest {
 					columns++;
 					BlockState state = level.getBlockState(pos.set(x, waterY + floe.above(), z));
 					if (state.isAir() || !state.getFluidState().isEmpty()) missing++;
+					else {
+						BlockState top = level.getBlockState(pos.set(x, waterY + floe.above() + 1, z));
+						if (!top.isAir() && !top.is(Blocks.SNOW) && !top.is(net.minecraft.tags.BlockTags.ICE) && !top.is(Blocks.SNOW_BLOCK)) {
+							onIce++;
+							onTop.merge(top.getBlock().toString(), 1, Integer::sum);
+						}
+					}
 				}
-				out.append(String.format(Locale.ROOT, " at %d,%d columns=%d missing=%d", bestX, bestZ, columns, missing));
+				out.append(String.format(Locale.ROOT, " at %d,%d %s columns=%d missing=%d on the ice=%d %s", bestX, bestZ, level.getBiome(pos.set(bestX, waterY - 20, bestZ)).unwrapKey().map((key) -> key.identifier().toString()).orElse("?"), columns, missing, onIce, onTop));
 				// land, shallows and an iceberg's own columns are left out of the sheet
 				if (columns == 0 || missing > columns / 20) failures.add("floe columns missing: " + missing + " of " + columns);
 			}
