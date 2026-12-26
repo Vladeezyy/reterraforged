@@ -51,6 +51,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.StructureSettings;
 import raccoonman.reterraforged.server.stress.RTFEffectTest;
 import raccoonman.reterraforged.server.stress.RTFStressTest;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
+import raccoonman.reterraforged.world.worldgen.cell.climate.LatitudeTemperature;
 import raccoonman.reterraforged.world.worldgen.feature.template.SaplingTrees;
 import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TreeContext;
@@ -371,6 +372,22 @@ public final class RTFSelfTest {
 		}
 	}
 
+	// regions next to each other differ in their moisture and a little in their temperature: the first pair of a desert and a
+	// temperate region up to 0.09 colder, empty without one
+	private static String desertBorders() {
+		float coldestDesert = 2.0F, warmestTemperate = -1.0F;
+		for (int t = 0; t <= 200; t++) {
+			for (int m = 0; m <= 100; m++) {
+				switch (LatitudeTemperature.biomeType(t / 200.0F, m / 100.0F)) {
+				case DESERT -> coldestDesert = Math.min(coldestDesert, t / 200.0F);
+				case TEMPERATE_FOREST, TEMPERATE_RAINFOREST, STEPPE, GRASSLAND, TAIGA -> warmestTemperate = Math.max(warmestTemperate, t / 200.0F);
+				default -> {}
+				}
+			}
+		}
+		return coldestDesert <= 1.0F && coldestDesert - warmestTemperate > 0.09F ? "" : " (deserts from " + coldestDesert + ", temperate up to " + warmestTemperate + ")";
+	}
+
 	private void check(String name, boolean ok) {
 		this.checks++;
 		if (!ok) this.failed.add(name);
@@ -396,6 +413,8 @@ public final class RTFSelfTest {
 		// the list of a preset's differences from Default (the log, crash reports): every built-in preset, read back through the datapack codec
 		List<String> presetDiff = PresetDiffCheck.run();
 		this.check("the differences of the built-in presets from Default are listed " + presetDiff, presetDiff.isEmpty());
+		String latitude = desertBorders();
+		this.check("no temperate forest is as warm as a desert's border with Latitude Climate" + latitude, latitude.isEmpty());
 		try {
 			this.overworld(server.overworld());
 			this.nether(server.getLevel(Level.NETHER));
