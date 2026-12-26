@@ -38,6 +38,11 @@ public class TileGenerator {
 		this.batchCount = batchCount;
 	}
 	
+	/** The same land in tiles of half as many chunks a side */
+	public TileGenerator half(WorldFilters filters) {
+		return new TileGenerator(this.heightmap, filters, Math.max(0, this.tileChunks - 1), this.tileBorder, this.batchCount);
+	}
+
 	public long tileCells() {
 		return this.tileSizeBlocks.arraySize();
 	}

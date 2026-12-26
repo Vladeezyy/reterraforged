@@ -46,17 +46,19 @@ final class SeedSearch implements Runnable {
 	private final RegistryAccess.Frozen registries;
 	private final SeedGoal goal;
 	private final RandomGenerator random;
+	private final RenderMode style;
 	private final Job job = new Job();
 	private final List<Found> found = new CopyOnWriteArrayList<>();
 	private final AtomicInteger tried = new AtomicInteger();
 	private volatile boolean finished;
 	private volatile boolean failed;
 
-	SeedSearch(Preset edited, RegistryAccess.Frozen registries, SeedGoal goal, RandomGenerator random) {
+	SeedSearch(Preset edited, RegistryAccess.Frozen registries, SeedGoal goal, RandomGenerator random, RenderMode style) {
 		this.edited = edited;
 		this.registries = registries;
 		this.goal = goal;
 		this.random = random;
+		this.style = style;
 	}
 
 	List<Found> found() {
@@ -127,10 +129,13 @@ final class SeedSearch implements Runnable {
 		if (!this.goal.matches(land)) {
 			return;
 		}
-		int[] colors = new int[SIZE * SIZE];
-		int topY = properties.worldHeight - 1;
+		int[] colors = PreviewScene.of(context, preset, this.registries, this.style).draw(this.job, tile, spawn.getX(), spawn.getZ(), STEP).colors();
 		// the rivers too: narrower than a point, they would not show
-		tile.iterate((cell, x, z) -> colors[z * SIZE + x] = land.river[z * SIZE + x] ? RIVER : RenderMode.BIOME_TYPE.getColor(cell, levels, topY));
+		for (int i = 0; i < colors.length; i++) {
+			if (land.river[i]) {
+				colors[i] = RIVER;
+			}
+		}
 		this.found.add(new Found(seed, colors, spawn.getX(), spawn.getZ(), land.spawnX, land.spawnZ));
 	}
 
