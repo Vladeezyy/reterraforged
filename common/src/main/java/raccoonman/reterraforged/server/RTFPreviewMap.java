@@ -29,7 +29,7 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
  * makes it (no world needed), 768 x 768 pixels around 0, 0, written to rtf-previewmap-&lt;name&gt;.png. Land is shaded
  * by height (mountain terrains in red), water by depth; the line says the share of mountain cells, the land height
  * and the depth of the sea floor below sea level (blocks). rtf-previewmap-&lt;name&gt;-screen.png has the colours of the
- * preset screen's preview (RenderMode.BIOME_TYPE, the screen's default), rtf-previewmap-&lt;name&gt;-points.png its Transition Points mode.
+ * preset screen's Biome Types mode (RenderMode.BIOME_TYPE), rtf-previewmap-&lt;name&gt;-points.png its Transition Points mode.
  */
 public final class RTFPreviewMap {
 	private static final int TILES = 3;
