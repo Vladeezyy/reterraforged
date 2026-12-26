@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings;
 import raccoonman.reterraforged.data.worldgen.preset.settings.LatitudeMode;
+import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 
 /**
@@ -13,6 +14,9 @@ import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
  * The latitude goes through the temperature's own range (its bias, min and max), as the noise does.
  */
 public record LatitudeTemperature(LatitudeMode mode, float size, float strength, float bias, float min, float max) {
+	// a region's temperature from which on the dry ones are deserts, and from which on all are savannas or rainforests
+	public static final float DESERT = 0.8F;
+	public static final float HOT = 0.7F;
 
 	// null when off: the temperature noise alone, every world as before
 	@Nullable
@@ -38,6 +42,26 @@ public record LatitudeTemperature(LatitudeMode mode, float size, float strength,
 	public float apply(float noise, float z) {
 		float latitude = NoiseUtil.clamp(this.latitude(z) + this.bias, this.min, this.max);
 		return NoiseUtil.lerp(noise, latitude, this.strength);
+	}
+
+	/**
+	 * The biome type of a region with Latitude Climate. The biome table makes a dry region a desert at half the warmth, so
+	 * a belt between the poles and the equator had deserts next to its temperate forests: here the deserts lie in the
+	 * hottest belt, with savannas and rainforests between them and the forests.
+	 */
+	public static BiomeType biomeType(float temperature, float moisture) {
+		BiomeType type = BiomeType.get(temperature, moisture);
+		if (temperature < DESERT && type == BiomeType.DESERT) {
+			return temperature < HOT ? BiomeType.GRASSLAND : BiomeType.SAVANNA;
+		}
+		if (temperature < HOT) {
+			return type;
+		}
+		return switch (type) {
+		case TEMPERATE_RAINFOREST -> BiomeType.TROPICAL_RAINFOREST;
+		case TEMPERATE_FOREST, GRASSLAND, STEPPE -> BiomeType.SAVANNA;
+		default -> type;
+		};
 	}
 
 	// 0 at 0, 1 at 1, 0 at 2 and so on, for any u
