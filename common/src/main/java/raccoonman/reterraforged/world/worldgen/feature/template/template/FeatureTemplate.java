@@ -280,8 +280,16 @@ public class FeatureTemplate {
     }
 
     private <T extends TemplateContext> boolean pasteChecked(LevelAccessor world, T ctx, BlockPos origin, BlockInfo[] blocks, Dimensions dimensions, TemplatePlacement<T> placement, PasteConfig config) {
-        TemplateRegion region = TEMPLATE_REGION.get().init(origin);
         TemplateBuffer buffer = TEMPLATE_BUFFER.get().init(world, origin, dimensions.min(), dimensions.max());
+        try {
+            return pasteChecked(world, ctx, origin, blocks, buffer, placement, config);
+        } finally {
+            buffer.release();
+        }
+    }
+
+    private <T extends TemplateContext> boolean pasteChecked(LevelAccessor world, T ctx, BlockPos origin, BlockInfo[] blocks, TemplateBuffer buffer, TemplatePlacement<T> placement, PasteConfig config) {
+        TemplateRegion region = TEMPLATE_REGION.get().init(origin);
 
         BlockPos.MutableBlockPos pos1 = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
