@@ -77,6 +77,12 @@ public final class RTFLanguageProvider {
 			this.add("reterraforged.gui.button.pastePresetText.tooltip", "Adds a preset from the text in the clipboard, made with \"Copy as text\".");
 			this.add("reterraforged.gui.button.pastePresetText.tooltip.fail", "Failed to paste the preset");
 			this.add("reterraforged.gui.button.pastePresetText.none", "No preset text in the clipboard");
+			this.add("reterraforged.gui.enum.rendermode.journeymap", "JourneyMap style");
+			this.add("reterraforged.gui.enum.rendermode.journeymap.tooltip", "The land as JourneyMap shows it: the colors of the top blocks, dark woods, strong light.");
+			this.add("reterraforged.gui.enum.rendermode.xaero", "Xaero style");
+			this.add("reterraforged.gui.enum.rendermode.xaero.tooltip", "The land as Xaero's maps show it: the colors of the top blocks, soft light, the sea floor through the water.");
+			this.add("reterraforged.gui.enum.rendermode.relief", "Relief");
+			this.add("reterraforged.gui.enum.rendermode.relief.tooltip", "A relief map: climates in color, mountains and valleys lit from the north-west.");
 			this.add("reterraforged.gui.enum.rendermode.slope", "Slope");
 			this.add("reterraforged.gui.enum.rendermode.slope.tooltip", "How steep the ground is: green is flat, red is steep, grey is bare rock. The angle under the mouse.");
 			this.add("reterraforged.gui.enum.rendermode.rivers", "Rivers");

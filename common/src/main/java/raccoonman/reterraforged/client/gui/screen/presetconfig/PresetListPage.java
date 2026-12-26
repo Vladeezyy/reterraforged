@@ -31,6 +31,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -44,6 +45,7 @@ import raccoonman.reterraforged.client.gui.screen.page.BisectedPage;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen.Page;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage.PresetEntry;
 import raccoonman.reterraforged.client.gui.widget.Label;
+import raccoonman.reterraforged.mixin.ScreenInvoker;
 import raccoonman.reterraforged.client.gui.widget.WidgetList;
 import raccoonman.reterraforged.client.gui.widget.WidgetList.Entry;
 import raccoonman.reterraforged.data.worldgen.preset.PresetDiff;
@@ -65,6 +67,9 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 	public static final String GUI_PRESET_INFO_DIFFERS = RTFCommon.MOD_ID + ".gui.presetInfo.differs";
 	public static final String GUI_PRESET_INFO_SAME = RTFCommon.MOD_ID + ".gui.presetInfo.same";
 
+	private static final int MAP_STYLE_HEIGHT = 20;
+	private static final int PANEL = 0x55000000;
+
 	private EditBox input;
 	// the widths of the list and of the map's column, from the names in the list
 	@Nullable
@@ -77,6 +82,8 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 	private Button openExportFolder;
 	private Button copyWorldInfo;
 	private Button copyText;
+	// the look of the maps, over the preset's map
+	private CycleButton<RenderMode> mapStyle;
 	// selected when the list is shown: the preset whose settings pages "<<" came back from, by its working key (two
 	// presets may be shown with the same name), or by name when only that is known
 	@Nullable
@@ -220,6 +227,14 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		this.right.addWidget(this.exportAsDatapack);
 		this.right.addWidget(this.copyWorldInfo);
 
+		this.mapStyle = PresetWidgets.createCycle(MapStyles.ALL, MapStyles.current(), Optional.empty(), (button, style) -> {
+			MapStyles.choose(style);
+			this.screen.previewMode = style;
+			this.selectPreset(this.selected);
+		}, RenderMode::name);
+		this.mapStyle.setHeight(MAP_STYLE_HEIGHT);
+		((ScreenInvoker) this.screen).invokeAddRenderableWidget(this.mapStyle);
+
 		this.left.setRenderSelected(true);
 		this.left.onSelect(this::selectPreset);
 
@@ -319,8 +334,8 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		long seed = this.screen.getSettings().options().seed();
 		// the settings as text: an edited preset gets a new map, the same settings under another name share one
 		String json = Preset.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, preset).result().map(JsonElement::toString).orElse("unencodable:" + entry.workingKey());
-		PresetMapDrawer.Input input = new PresetMapDrawer.Input(preset.copy(), this.screen.getSettings().worldgenLoadContext(), seed);
-		return new PresetInfoPanel.Shown(seed + "|" + json, input, this.description(entry, preset));
+		PresetMapDrawer.Input input = new PresetMapDrawer.Input(preset.copy(), this.screen.getSettings().worldgenLoadContext(), seed, MapStyles.current());
+		return new PresetInfoPanel.Shown(input.style() + "|" + seed + "|" + json, input, this.description(entry, preset));
 	}
 
 	private Component description(PresetEntry entry, Preset preset) {
@@ -382,6 +397,13 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		this.left.setWidth(this.layout.listWidth());
 		// the rows are placed when they are added and when the list scrolls, not when they are drawn (since 1.21.9)
 		this.left.setScrollAmount(this.left.scrollAmount());
+		this.mapStyle.visible = this.layout.infoWidth() > 0;
+		this.mapStyle.setWidth(Math.max(0, this.layout.infoWidth() - 8));
+		this.mapStyle.setPosition(this.infoX() + 4, this.left.getY() + 4);
+	}
+
+	private int infoX() {
+		return this.left.getX() + this.left.getWidth() + PresetListLayout.GAP;
 	}
 
 	// PresetConfigScreen.extractRenderState: the column between the list and the buttons, the list's height
@@ -390,11 +412,15 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 			this.screen.infoPanel.noRoom(this.layout != null ? this.layout.infoWidth() : 0);
 			return;
 		}
-		int x = this.left.getX() + this.left.getWidth() + PresetListLayout.GAP;
-		int top = this.left.getY() + 4;
+		int x = this.infoX(), right = x + this.layout.infoWidth();
+		int button = this.left.getY() + 4, buttonEnd = button + MAP_STYLE_HEIGHT;
+		int top = buttonEnd + 4;
 		int bottom = this.left.getBottom() - 4;
-		// the same dark panel as the lists either side
-		graphics.fill(x, this.left.getY(), x + this.layout.infoWidth(), this.left.getBottom(), 0x55000000);
+		// the same dark panel as the lists either side, around the button: it is drawn already and would look disabled
+		graphics.fill(x, this.left.getY(), right, button, PANEL);
+		graphics.fill(x, button, x + 4, buttonEnd, PANEL);
+		graphics.fill(right - 4, button, right, buttonEnd, PANEL);
+		graphics.fill(x, buttonEnd, right, this.left.getBottom(), PANEL);
 		this.screen.infoPanel.extractRenderState(graphics, x + 4, top, this.layout.infoWidth() - 8, bottom - top);
 	}
 

@@ -28,6 +28,7 @@ import net.minecraft.util.StringRepresentable;
 import raccoonman.reterraforged.client.data.RTFTranslationKeys;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen;
+import raccoonman.reterraforged.client.gui.screen.presetconfig.MapStyles;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetEditorPage;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetListPage;
@@ -280,6 +281,7 @@ public final class RTFWidgetTest {
 	private static int undone;
 	private static int redone;
 	private static boolean mapSaved;
+	private static int mapWait;
 
 	// everything the test changed taken back and made again: the same preset
 	private static void history(Minecraft mc) {
@@ -287,7 +289,16 @@ public final class RTFWidgetTest {
 		if (!mapSaved) {
 			press(mc, PresetEditorPage.GUI_BUTTON_SAVE_MAP);
 			mapSaved = true;
-			wait = 100;
+			return;
+		}
+		// made in the background: a few seconds, longer on a busy computer
+		if (mapWait >= 0) {
+			String[] maps = mc.gameDirectory.toPath().resolve("screenshots").toFile().list((folder, name) -> name.endsWith("-" + MapStyles.current().name().toLowerCase(Locale.ROOT) + ".png"));
+			if ((maps == null || maps.length == 0) && ++mapWait < 2400) return;
+			if (maps == null || maps.length == 0) RTFGuiTest.fail("no picture of the map after Save map");
+			else RTFGuiTest.log("Save map: {} after {} ticks", maps[0], mapWait);
+			mapWait = -1;
+			wait = 20;
 			return;
 		}
 		for (int i = 0; i < 4; i++) {
@@ -367,7 +378,7 @@ public final class RTFWidgetTest {
 					use(mc, widget, 0.8);
 					sub = 3;
 					wait = 2;
-				} else if (widget instanceof CycleButton<?> cycle && !Objects.equals(cycle.getValue(), cycleStart) && ++cycleClicks < 12) {
+				} else if (widget instanceof CycleButton<?> cycle && !Objects.equals(cycle.getValue(), cycleStart) && ++cycleClicks < 16) {
 					// a switch goes round all its values back to the first one, so what it switches off is used too
 					use(mc, widget, 0.5);
 					wait = 2;

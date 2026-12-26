@@ -162,6 +162,10 @@ The mod only affects new worlds created with its preset. It does not change an e
   - **Find seed** ([#57](https://github.com/Vladeezyy/reterraforged/issues/57)): looks for seeds with a big continent, an archipelago, mountains by the sea, a river in a desert, a lone island or a volcano at the spawn, and shows up to six maps to choose from.
 - **Endless Continent has rivers everywhere** (0.0.43, generation version 4, [#70](https://github.com/Vladeezyy/reterraforged/issues/70)): the land is divided into basins, and the rivers of each flow to a lake in its middle. Before, all rivers of the world were short stubs at 0, 0. Existing worlds keep theirs.
 - **`/reterraforged info` copies the full report** (0.0.43, [#63](https://github.com/Vladeezyy/reterraforged/issues/63)): click `[Copy to Clipboard]` under the lines in the chat.
+- **Map styles on the preset screen**: the maps of the preset list, the settings pages and the seed finder in the look of
+  JourneyMap or Xaero's maps (top block colors, woods, bare rock, snow and frozen seas, lit slopes), as a relief map, or as
+  Biome types. The look of the installed map mod is picked at the start, JourneyMap's without one; a button switches between
+  them. The maps are drawn by ReTerraForged itself, no map mod is needed.
 - **Biomes mode of the preset preview** (0.0.39): the map shows the vanilla biome each place's climate picks, with its
   name under the mouse, so the climate sliders' effect is visible before the world is made.
 - **Structures:** spacing, separation and salt for every structure set, or disable it. Villages and other surface
