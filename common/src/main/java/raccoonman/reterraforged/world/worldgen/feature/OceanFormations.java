@@ -1,9 +1,12 @@
 package raccoonman.reterraforged.world.worldgen.feature;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
 /**
  * Where the sea stacks and the ice floes are (#51), from the seed and the place alone: every chunk works out the same
@@ -12,26 +15,53 @@ import raccoonman.reterraforged.world.worldgen.cell.Cell;
  */
 public final class OceanFormations {
 	// sea stacks: at most one group of up to four in each square of this size
-	private static final int GROUP_GRID = 144;
-	private static final int GROUP_RADIUS = 30;
+	private static final int GROUP_GRID = 112;
+	private static final int GROUP_RADIUS = 26;
 	private static final int MAX_STACKS = 4;
-	private static final float NEEDLES = 0.5F;
-	// the share of the squares with a group at an amount of 1, before the coast is looked at
-	private static final float GROUP_CHANCE = 0.33F;
+	private static final float SPIRES = 0.4F;
+	// the share of the squares with a group at an amount of 1 where the coast is steep, before it is looked at; off a low
+	// coast only this share of those, and only stumps
+	private static final float GROUP_CHANCE = 0.6F, LOW_COAST = 0.12F;
 	private static final float SANDSTONE_FROM = 0.55F;
 	private static final int MIN_WATER = 3, MAX_WATER = 45;
-	// the land a group stands off: one of eight directions has it at one of these distances
-	private static final int[] LAND_DISTANCES = { 56, 104 };
-	// ice: all of the sheet up to vanilla's frozen climate, none from COLD_END on (within the cold oceans)
+	// how far off the land a group may stand, asked in eight directions, and how far behind the shore the cliff is asked for
+	private static final int[] LAND_DISTANCES = { 18, 30, 44, 60, 78 };
+	private static final int[] CLIFF_DISTANCES = { 6, 14, 24, 38 };
+	private static final int MIN_CLIFF = 9;
+	// ice: the climate of the snowy land, and the end of the cold one next to it
 	private static final float FROZEN_END = -0.45F, COLD_END = -0.28F;
-	private static final int FIELD_SCALE = 420;
-	private static final int ICE_MIN_WATER = 5;
+	// no floe in a sea warmer than this, however near the snow
+	private static final float WARM_SEA = 0.0F;
+	// the sheet along the snowy coasts reaches this far out, from the smallest amount to 1
+	private static final float MIN_REACH = 180.0F, MAX_REACH = 760.0F;
+	// the squares the land is asked in, and the ones the nearness of the snow is worked out for
+	private static final int LAND_GRID = 96, NEAR_GRID = 48;
+	// the packs that drift out in the cold seas
+	private static final int FIELD_SCALE = 260;
+	private static final float PACKS = 0.34F;
+	private static final int ICE_MIN_WATER = 2;
 
 	private OceanFormations() {
 	}
 
 	/** An ice floe: how far its edge lies back from the crack's middle, its thickness above and below the water. */
 	public record Floe(float x, float z, float inset, int above, int below) {
+	}
+
+	/** What several chunks ask for: the groups of stacks, the snowy land and how near it is. One for each world (GeneratorContext). */
+	public static final class Cache {
+		private static final int MAX_GROUPS = 512, MAX_POINTS = 1 << 16;
+		private final ConcurrentHashMap<Long, SeaStack[]> groups = new ConcurrentHashMap<>();
+		private final ConcurrentHashMap<Long, Float> land = new ConcurrentHashMap<>(), near = new ConcurrentHashMap<>();
+
+		// emptied when full: what is needed again is worked out again, the same
+		private static <T> T put(ConcurrentHashMap<Long, T> map, int max, long key, T value) {
+			if (map.size() >= max) {
+				map.clear();
+			}
+			map.put(key, value);
+			return value;
+		}
 	}
 
 	// adds the stacks that may reach into the square of blocks
@@ -41,7 +71,6 @@ public final class OceanFormations {
 		}
 		int seed = ctx.seed.root() + 51_001;
 		int reach = GROUP_RADIUS + SeaStack.REACH;
-		Cell cell = null;
 		for (int gx = Math.floorDiv(minX - reach, GROUP_GRID); gx <= Math.floorDiv(maxX + reach, GROUP_GRID); gx++) {
 			for (int gz = Math.floorDiv(minZ - reach, GROUP_GRID); gz <= Math.floorDiv(maxZ + reach, GROUP_GRID); gz++) {
 				int h = hash(seed, gx, gz);
@@ -53,18 +82,13 @@ public final class OceanFormations {
 				if (middleX + reach < minX || middleX - reach > maxX || middleZ + reach < minZ || middleZ - reach > maxZ) {
 					continue;
 				}
-				if (cell == null) {
-					cell = new Cell();
+				long key = PosUtil.pack(gx, gz);
+				SeaStack[] group = ctx.oceanFormations.groups.get(key);
+				if (group == null) {
+					group = Cache.put(ctx.oceanFormations.groups, Cache.MAX_GROUPS, key, group(ctx, h, middleX, middleZ, maxHeight));
 				}
-				if (!nearLand(ctx, cell, middleX, middleZ)) {
-					continue;
-				}
-				// half of the places have a needle, alone or with a lower one beside it
-				boolean needles = unit(hash(h, 5, 0)) < NEEDLES;
-				int count = needles ? unit(hash(h, 3, 0)) < 0.75F ? 1 : 2 : 1 + (int) (unit(hash(h, 3, 0)) * MAX_STACKS);
-				for (int i = 0; i < count; i++) {
-					SeaStack stack = stack(ctx, cell, hash(h, 4, i), middleX, middleZ, i, maxHeight, needles);
-					if (stack != null && stack.x + SeaStack.REACH >= minX && stack.x - SeaStack.REACH <= maxX && stack.z + SeaStack.REACH >= minZ && stack.z - SeaStack.REACH <= maxZ) {
+				for (SeaStack stack : group) {
+					if (stack.x + SeaStack.REACH >= minX && stack.x - SeaStack.REACH <= maxX && stack.z + SeaStack.REACH >= minZ && stack.z - SeaStack.REACH <= maxZ) {
 						stacks.add(stack);
 					}
 				}
@@ -72,7 +96,31 @@ public final class OceanFormations {
 		}
 	}
 
-	private static SeaStack stack(GeneratorContext ctx, Cell cell, int h, int middleX, int middleZ, int index, int maxHeight, boolean needle) {
+	// the stacks of a group: what the sea has left of the cliff beside them, about as high as it
+	private static SeaStack[] group(GeneratorContext ctx, int h, int middleX, int middleZ, int maxHeight) {
+		Cell cell = new Cell();
+		int cliff = cliff(ctx, cell, middleX, middleZ);
+		boolean steep = cliff >= MIN_CLIFF;
+		if (cliff < 0 || !steep && unit(hash(h, 6, 0)) >= LOW_COAST) {
+			return NO_STACKS;
+		}
+		// some places have a slim spire, alone or with a lower one beside it
+		boolean spires = unit(hash(h, 5, 0)) < SPIRES;
+		int count = !steep ? 1 + (int) (unit(hash(h, 3, 0)) * 2.0F) : spires ? unit(hash(h, 3, 0)) < 0.6F ? 1 : 2 : 1 + (int) (unit(hash(h, 3, 0)) * MAX_STACKS);
+		List<SeaStack> stacks = new ArrayList<>(count);
+		for (int i = 0; i < count; i++) {
+			SeaStack stack = stack(ctx, cell, hash(h, 4, i), middleX, middleZ, i, Math.min(maxHeight, steep ? cliff : 9), spires);
+			// one in the place of another would be a lump
+			if (stack != null && stacks.stream().noneMatch((other) -> Math.hypot(stack.x - other.x, stack.z - other.z) < stack.radius + other.radius)) {
+				stacks.add(stack);
+			}
+		}
+		return stacks.toArray(SeaStack[]::new);
+	}
+
+	private static final SeaStack[] NO_STACKS = new SeaStack[0];
+
+	private static SeaStack stack(GeneratorContext ctx, Cell cell, int h, int middleX, int middleZ, int index, int top, boolean spire) {
 		double angle = unit(hash(h, 1, 0)) * Math.PI * 2.0D;
 		float distance = index == 0 ? 0.0F : 12.0F + unit(hash(h, 2, 0)) * (GROUP_RADIUS - 12.0F);
 		float x = middleX + (float) Math.cos(angle) * distance;
@@ -82,39 +130,96 @@ public final class OceanFormations {
 			return null;
 		}
 		float size = unit(hash(h, 4, 0));
-		// the first of a group is the tallest
-		float share = (index == 0 ? 0.65F : 0.28F) + unit(hash(h, 5, 0)) * 0.35F;
-		int height = Math.max(5, Math.round(maxHeight * share));
+		// the first of a group is as high as the cliff, give or take a little, the others are worn down further
+		float share = (index == 0 ? 0.85F : 0.4F) + unit(hash(h, 5, 0)) * (index == 0 ? 0.3F : 0.5F);
+		int height = Math.max(5, Math.round(top * share));
 		// low ones are plain teeth: there is no room for an arch or a flat top
 		float pick = unit(hash(h, 3, 0));
-		int kind = needle ? SeaStack.NEEDLE : height < 14 || pick < 0.34F ? SeaStack.FANG : pick < 0.6F ? SeaStack.CROWN : pick < 0.78F ? SeaStack.ARCH : SeaStack.TABLE;
-		float radius = switch (kind) {
+		int kind = spire || height < 12 || pick < 0.4F ? SeaStack.FANG : pick < 0.7F ? SeaStack.CROWN : pick < 0.9F ? SeaStack.ARCH : SeaStack.TABLE;
+		float radius = spire ? 2.6F + height * (0.055F + size * 0.02F) : switch (kind) {
 			case SeaStack.CROWN -> 7.5F + size * 3.5F;
 			case SeaStack.TABLE -> 7.0F + size * 4.0F;
 			default -> 5.5F + size * 3.5F;
 		} * Math.min(1.25F, 0.5F + height / 70.0F);
-		if (needle) {
-			radius = 1.0F + height * (0.08F + size * 0.025F);
-		}
 		// a group is of one rock: sandstone off the hot coasts, else grey stone or a dark one
 		int rock = cell.temperature > SANDSTONE_FROM ? SeaStack.SANDSTONE : unit(hash(middleX, middleZ, 5)) < 0.6F ? SeaStack.STONE : SeaStack.BASALT;
-		return new SeaStack(x, z, radius, height, kind, rock, h);
+		return new SeaStack(x, z, Math.min(radius, 13.0F), height, kind, rock, h);
 	}
 
-	private static boolean nearLand(GeneratorContext ctx, Cell cell, int x, int z) {
+	// how high, in blocks above the sea, the land stands behind the shore nearest to the place; -1 where the place is not in
+	// the sea or no shore is near
+	private static int cliff(GeneratorContext ctx, Cell cell, int x, int z) {
 		if (waterDepth(ctx, cell, x, z) < MIN_WATER) {
-			return false;
+			return -1;
 		}
 		for (int distance : LAND_DISTANCES) {
+			int highest = -1;
 			for (int i = 0; i < 8; i++) {
 				double angle = i * Math.PI / 4.0D;
-				ctx.lookup.applyCell(cell.reset(), x + (int) (Math.cos(angle) * distance), z + (int) (Math.sin(angle) * distance), false);
-				if (cell.height > ctx.levels.water) {
-					return true;
+				float dirX = (float) Math.cos(angle), dirZ = (float) Math.sin(angle);
+				if (above(ctx, cell, x + dirX * distance, z + dirZ * distance) <= 0) {
+					continue;
+				}
+				for (int behind : CLIFF_DISTANCES) {
+					highest = Math.max(highest, above(ctx, cell, x + dirX * (distance + behind), z + dirZ * (distance + behind)));
+				}
+			}
+			if (highest >= 0) {
+				return highest;
+			}
+		}
+		return -1;
+	}
+
+	private static int above(GeneratorContext ctx, Cell cell, float x, float z) {
+		ctx.lookup.applyCell(cell.reset(), (int) Math.floor(x), (int) Math.floor(z), false);
+		return ctx.levels.scale(cell.height) - ctx.levels.waterY;
+	}
+
+	// how near the snowy land is: 1 at its shore, down to 0 at the reach, the same between the chunks
+	private static float snowNear(GeneratorContext ctx, float x, float z, float reach) {
+		float gx = x / NEAR_GRID, gz = z / NEAR_GRID;
+		int x0 = (int) Math.floor(gx), z0 = (int) Math.floor(gz);
+		float fx = gx - x0, fz = gz - z0;
+		float north = snowNearPoint(ctx, x0, z0, reach) * (1.0F - fx) + snowNearPoint(ctx, x0 + 1, z0, reach) * fx;
+		float south = snowNearPoint(ctx, x0, z0 + 1, reach) * (1.0F - fx) + snowNearPoint(ctx, x0 + 1, z0 + 1, reach) * fx;
+		return north * (1.0F - fz) + south * fz;
+	}
+
+	private static float snowNearPoint(GeneratorContext ctx, int gx, int gz, float reach) {
+		long key = PosUtil.pack(gx, gz);
+		Float known = ctx.oceanFormations.near.get(key);
+		if (known != null) {
+			return known;
+		}
+		float x = gx * NEAR_GRID, z = gz * NEAR_GRID, nearest = 0.0F;
+		for (int lx = (int) Math.floor((x - reach) / LAND_GRID); lx <= (int) Math.floor((x + reach) / LAND_GRID); lx++) {
+			for (int lz = (int) Math.floor((z - reach) / LAND_GRID); lz <= (int) Math.floor((z + reach) / LAND_GRID); lz++) {
+				float dx = (lx + 0.5F) * LAND_GRID - x, dz = (lz + 0.5F) * LAND_GRID - z;
+				float near = 1.0F - Math.max(0.0F, (float) Math.sqrt(dx * dx + dz * dz) - LAND_GRID * 0.7F) / reach;
+				if (near > nearest) {
+					nearest = Math.max(nearest, near * snow(ctx, lx, lz));
 				}
 			}
 		}
-		return false;
+		return Cache.put(ctx.oceanFormations.near, Cache.MAX_POINTS, key, nearest);
+	}
+
+	// 1 for a square of snowy land, less where it is only cold, 0 for the sea and warmer land
+	private static float snow(GeneratorContext ctx, int lx, int lz) {
+		long key = PosUtil.pack(lx, lz);
+		Float known = ctx.oceanFormations.land.get(key);
+		if (known != null) {
+			return known;
+		}
+		Cell cell = new Cell();
+		ctx.lookup.applyCell(cell, lx * LAND_GRID + LAND_GRID / 2, lz * LAND_GRID + LAND_GRID / 2, true);
+		float snow = cell.height <= ctx.levels.water ? 0.0F : cold(cell.temperature);
+		return Cache.put(ctx.oceanFormations.land, Cache.MAX_POINTS, key, snow);
+	}
+
+	private static float cold(float temperature) {
+		return Math.max(0.0F, Math.min(1.0F, (COLD_END - temperature) / (COLD_END - FROZEN_END)));
 	}
 
 	// blocks of sea water over the ground, 0 on land and in rivers, lakes and wetlands
@@ -204,22 +309,24 @@ public final class OceanFormations {
 		private Floe make(int index) {
 			float x = this.xs[index], z = this.zs[index];
 			int h = hash(this.seed + 7, this.minX + index % this.width, this.minZ + index / this.width);
-			// fields of ice and open water between them, ragged at their borders
-			float field = field(this.fieldSeed, x / FIELD_SCALE, z / FIELD_SCALE) + (unit(hash(h, 1, 0)) - 0.5F) * 0.24F;
-			float share = this.coverage * 1.24F - 0.12F;
-			if (field >= share) {
+			float sheet = snowNear(this.ctx, x, z, MIN_REACH + (MAX_REACH - MIN_REACH) * Math.min(1.0F, this.coverage));
+			// packs of ice and open water between them, ragged at their borders
+			float pack = this.coverage * PACKS - field(this.fieldSeed, x / FIELD_SCALE, z / FIELD_SCALE) + (unit(hash(h, 1, 0)) - 0.5F) * 0.1F;
+			if (sheet <= 0.0F && pack <= 0.0F || waterDepth(this.ctx, this.cell, (int) Math.floor(x), (int) Math.floor(z)) < ICE_MIN_WATER) {
 				return NONE;
 			}
-			if (waterDepth(this.ctx, this.cell, (int) Math.floor(x), (int) Math.floor(z)) < ICE_MIN_WATER) {
+			float temperature = this.cell.temperature;
+			// closed at the snowy shore, then the cracks widen and more and more floes are missing
+			float room = temperature < WARM_SEA ? sheet * 1.7F : 0.0F;
+			if (unit(hash(h, 4, 0)) >= room * 1.6F) {
+				room = 0.0F;
+			}
+			// the packs only on the seas that are cold themselves
+			room = Math.min(1.0F, Math.max(room, pack * 5.0F * cold(temperature)));
+			if (room <= 0.06F) {
 				return NONE;
 			}
-			float cold = Math.min(1.0F, (COLD_END - this.cell.temperature) / (COLD_END - FROZEN_END));
-			if (cold <= 0.0F || field >= share * cold) {
-				return NONE;
-			}
-			// smaller floes farther from the frozen sea and at the border of a field
-			float room = Math.min(1.0F, (share * cold - field) * 4.0F);
-			float inset = 0.8F + unit(hash(h, 2, 0)) * 1.4F + (1.0F - room) * this.size * 0.16F;
+			float inset = 0.6F + unit(hash(h, 2, 0)) * 1.2F + (1.0F - room) * this.size * 0.27F;
 			int above = 1 + Math.round(unit(hash(h, 3, 0)) * Math.min(4.0F, 1.0F + this.size / 20.0F));
 			return new Floe(x, z, inset, above, 2 + above);
 		}

@@ -70,6 +70,9 @@ public class RiverWarp {
     }
     
     
+    /** The farthest getOffset moves a column: the largest scale and the largest wiggle */
+    static final float MAX_SWAY = 175.0F + 45.0F;
+
     public static RiverWarp create(float lower, float upper, Random random) {
         float scale = 125.0F + random.nextInt(50);
         float frequency = 5.0E-4F + random.nextFloat() * 5.0E-4F;

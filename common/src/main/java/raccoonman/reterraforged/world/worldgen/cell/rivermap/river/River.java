@@ -1,5 +1,7 @@
 package raccoonman.reterraforged.world.worldgen.cell.rivermap.river;
 
+import org.jetbrains.annotations.Nullable;
+
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.noise.module.Line;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
@@ -29,6 +31,9 @@ public class River {
     public final float minZ;
     public final float maxX;
     public final float maxZ;
+    // #73: the way it takes beside the straight line (RiverRouter); null: along it
+    @Nullable
+    public RiverBend bend;
     
     public River(float x1, float z1, float x2, float z2) {
         this(x1, z1, x2, z2, 275.0F);
@@ -61,6 +66,11 @@ public class River {
     
     public float getAngle() {
         return (float) Math.atan2(this.dx, this.dz);
+    }
+    
+    /** How far a column is moved back, across the line, at t along it (Network.carve) */
+    public float bendAt(float t) {
+        return this.bend == null ? 0.0F : this.bend.at(t);
     }
     
     public long pos(float distance) {

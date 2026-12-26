@@ -30,6 +30,9 @@ public class RiverCarver implements Comparable<RiverCarver> {
     public final RiverWarp warp;
     public final RiverConfig config;
     public CurveFunction valleyCurve;
+    // #73: through a plateau, its valley is a canyon (RiverRouter)
+    private boolean canyon;
+    private final float canyonDepth;
     // false: as wide at the sea as inland, in a delta (#68)
     public final boolean estuary;
     
@@ -48,6 +51,7 @@ public class RiverCarver implements Comparable<RiverCarver> {
         this.valleySlope = config.valleySlope;
         this.valleyReach2 = valleyReach * valleyReach;
         this.valleyFollowsMeanders = config.valleyFollowsMeanders;
+        this.canyonDepth = levels.scale(24);
         this.river = river;
         this.warp = warp;
         this.config = config;
@@ -71,8 +75,9 @@ public class RiverCarver implements Comparable<RiverCarver> {
         float pd2 = this.getDistance2(px, pz, pt);
         // 0.0.6: the valley follows both the meandering river (x, z) and the straight line it meanders around (px, pz),
         // so where the river meanders away a dry valley floor stays beside it
-        float valleyD2 = this.valleyFollowsMeanders ? d2 : Math.min(d2, pd2);
-        if (this.valleySlope > 0.0F) {
+        // a canyon has the river's own walls only
+        float valleyD2 = this.valleyFollowsMeanders || this.canyon ? d2 : Math.min(d2, pd2);
+        if (this.valleySlope > 0.0F && !this.canyon) {
             this.limitSlope(cell, t, valleyD2);
         }
         float valleyAlpha = this.getDistanceAlpha(pt, valleyD2, this.valleyWidth);
@@ -80,7 +85,13 @@ public class RiverCarver implements Comparable<RiverCarver> {
             return;
         }
         float bankHeight = this.getScaledSize(t, this.banksDepth);
-        valleyAlpha = this.valleyCurve.apply(valleyAlpha);
+        if (this.canyon) {
+            // a canyon where the ground is high, the usual valley where it is low
+            float high = NoiseUtil.clamp((cell.height - bankHeight) / this.canyonDepth - 0.5F, 0.0F, 1.0F);
+            valleyAlpha = NoiseUtil.lerp(this.valleyCurve.apply(valleyAlpha), canyon(valleyAlpha), high * high * (3.0F - 2.0F * high));
+        } else {
+            valleyAlpha = this.valleyCurve.apply(valleyAlpha);
+        }
         cell.riverMask = Math.min(cell.riverMask, 1.0F - valleyAlpha);
         cell.height = Math.min(NoiseUtil.lerp(cell.height, bankHeight, valleyAlpha), cell.height);
         float mouthModifier = this.estuary ? getMouthModifier(cell) : 1.0F;
@@ -135,11 +146,37 @@ public class RiverCarver implements Comparable<RiverCarver> {
         settings.valleySize = this.valleySize;
         settings.valleyCurve = this.valleyCurve;
         settings.estuary = false;
-        return new RiverCarver(this.river, this.warp, this.config, settings, levels);
+        RiverCarver carver = new RiverCarver(this.river, this.warp, this.config, settings, levels);
+        carver.canyon = this.canyon;
+        return carver;
+    }
+
+    // before the river map is in use
+    void makeCanyon() {
+        this.canyon = true;
+    }
+
+    // a canyon's side: three walls with ledges between them. The curve gets 1 at the river and 0 at the rim, falling with
+    // the squared distance, and gives how much of the ground above the banks is gone
+    private static float canyon(float alpha) {
+        float out = NoiseUtil.sqrt(Math.max(0.0F, 1.0F - alpha));
+        float height = 0.38F * wall(out, 0.13F) + 0.34F * wall(out, 0.24F) + 0.28F * wall(out, 0.37F);
+        return (1.0F - height) * (1.0F - 0.1F * out);
+    }
+
+    // 0 below the wall, 1 above it
+    private static float wall(float out, float at) {
+        float t = NoiseUtil.clamp((out - at) / 0.045F, 0.0F, 1.0F);
+        return t * t * (3.0F - 2.0F * t);
     }
 
     public float bankRadius() {
         return (float) Math.sqrt(this.banksWidth.max());
+    }
+
+    /** How far from its line it carves at most, its sway included */
+    float reach() {
+        return 275.0F * 1.5F + this.extraBounds() + RiverWarp.MAX_SWAY;
     }
 
     public float extraBounds() {
