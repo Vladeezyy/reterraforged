@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import org.jetbrains.annotations.Nullable;
+
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.Rivermap;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.gen.GenWarp;
@@ -12,6 +14,7 @@ import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.Network;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.River;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverCarver;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverConfig;
+import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverRouter;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverWarp;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil.Vec2f;
@@ -34,9 +37,10 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 		GenWarp warp = GenWarp.make((int) id, this.continentScale);
 		List<Network> networks = new ArrayList<>(32);
 		List<Network.Builder> roots = new ArrayList<>(16);
+		RiverRouter router = this.router();
 		for (Island island : this.continent.getSource().getIslands()) {
-			this.generateRoots(this.continent.getSource(), island, random, warp, roots);
-			this.placeSeparateLakes(roots);
+			this.generateRoots(this.continent.getSource(), island, random, warp, roots, router);
+			this.placeSeparateLakes(roots, router);
 			for (Network.Builder river : roots) {
 				networks.add(river.build());
 			}
@@ -45,7 +49,7 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 		return new Rivermap(x, z, networks.toArray(Network[]::new), warp);
 	}
 
-	private void generateRoots(FancyContinent continent, Island island, Random random, GenWarp warp, List<Network.Builder> roots) {
+	private void generateRoots(FancyContinent continent, Island island, Random random, GenWarp warp, List<Network.Builder> roots, @Nullable RiverRouter router) {
 		Segment[] segments = island.getSegments();
 		int lineCount = Math.max(1, 8 - island.getId());
 		int endCount = Math.max(4, 12 - island.getId());
@@ -53,15 +57,15 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 			boolean end = i == 0 || i == segments.length - 1;
 			Segment segment = segments[i];
 			int riverCount = end ? (lineCount - 1) : lineCount;
-			this.collectSegmentRoots(continent, island, segment, riverCount, random, warp, roots);
+			this.collectSegmentRoots(continent, island, segment, riverCount, random, warp, roots, router);
 		}
 		Segment first = segments[0];
-		this.collectPointRoots(continent, island, first.a, first.scaleA, endCount, random, warp, roots);
+		this.collectPointRoots(continent, island, first.a, first.scaleA, endCount, random, warp, roots, router);
 		Segment last = segments[segments.length - 1];
-		this.collectPointRoots(continent, island, last.b, last.scaleB, endCount, random, warp, roots);
+		this.collectPointRoots(continent, island, last.b, last.scaleB, endCount, random, warp, roots, router);
 	}
 
-	private void collectSegmentRoots(FancyContinent continent, Island island, Segment segment, int count, Random random, GenWarp warp, List<Network.Builder> roots) {
+	private void collectSegmentRoots(FancyContinent continent, Island island, Segment segment, int count, Random random, GenWarp warp, List<Network.Builder> roots, @Nullable RiverRouter router) {
 		float dx = segment.dx;
 		float dy = segment.dy;
 		float nx = dy / segment.length;
@@ -86,12 +90,12 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 				float y1 = startZ + dir * dirZ * radius * startPad;
 				float x2 = startX + dirX * radius * scale;
 				float y2 = startZ + dirZ * radius * scale;
-				this.addRoot(x1, y1, x2, y2, this.main, random, warp, roots);
+				this.addRoot(x1, y1, x2, y2, this.main, random, warp, roots, router);
 			}
 		}
 	}
 
-	private void collectPointRoots(FancyContinent continent, Island island, Vec2f vec, float radiusScale, int count, Random random, GenWarp warp, List<Network.Builder> roots) {
+	private void collectPointRoots(FancyContinent continent, Island island, Vec2f vec, float radiusScale, int count, Random random, GenWarp warp, List<Network.Builder> roots, @Nullable RiverRouter router) {
 		float yawStep = 6.2831855f / count;
 		float radius = island.coast() * radiusScale;
 		for (int i = 0; i < count; ++i) {
@@ -106,15 +110,15 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 				float endX = vec.x() + dx * radius * scale;
 				float endZ = vec.y() + dz * radius * scale;
 				if (continent.getEdgeValue(endX, endZ, seed) <= 0.1F) {
-					this.addRoot(startX, startZ, endX, endZ, this.main, random, warp, roots);
+					this.addRoot(startX, startZ, endX, endZ, this.main, random, warp, roots, router);
 				}
 			}
 		}
 	}
 
-	private void addRoot(float x1, float z1, float x2, float z2, RiverConfig config, Random random, GenWarp warp, List<Network.Builder> roots) {
+	private void addRoot(float x1, float z1, float x2, float z2, RiverConfig config, Random random, GenWarp warp, List<Network.Builder> roots, @Nullable RiverRouter router) {
 		River river = new River(x1 / this.freq, z1 / this.freq, x2 / this.freq, z2 / this.freq);
-		if (this.riverOverlaps(river, null, roots)) {
+		if (router == null ? this.riverOverlaps(river, null, roots) : router.crosses(river, null)) {
 			return;
 		}
 		RiverCarver.Settings settings = this.valleySettings(random);
@@ -126,7 +130,10 @@ public class FancyRiverGenerator extends BaseRiverGenerator<FancyContinentGenera
 		Network.Builder network = Network.builder(carver);
 		network.sizeScale = sizeScale;
 		roots.add(network);
-		this.generateForks(network, River.FORK_SPACING, this.fork, random, warp, roots, 0);
+		if (router != null) {
+			router.routeRoots(List.of(network));
+		}
+		this.generateForks(network, River.FORK_SPACING, this.fork, random, warp, roots, 0, router);
 		this.generateWetlands(network, random);
 	}
 

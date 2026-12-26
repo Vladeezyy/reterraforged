@@ -39,8 +39,17 @@ public final class RTFTileBench {
 					ms[i] = (t1 - t0) / 1.0E6;
 				}
 			}
+			// and tiles beside each other, as a player's world makes them: the river map is there already
+			double[] near = new double[tiles];
+			int side = (int) Math.ceil(Math.sqrt(tiles));
+			for (int i = -1; i < tiles; i++) {
+				long t0 = System.nanoTime();
+				context.generator.generate(400 + Math.max(i, 0) % side * 3, 100 + Math.max(i, 0) / side * 3).join();
+				if (i >= 0) near[i] = (System.nanoTime() - t0) / 1.0E6;
+			}
+			Arrays.sort(near);
 			Arrays.sort(ms);
-			String r = String.format(Locale.ROOT, "[RTF tilebench] %d tiles: median %.1f ms, fastest %.1f ms per tile", tiles, ms[tiles / 2], ms[0]);
+			String r = String.format(Locale.ROOT, "[RTF tilebench] %d tiles: median %.1f ms, fastest %.1f ms per tile; tiles beside each other: median %.1f ms, mean %.1f ms", tiles, ms[tiles / 2], ms[0], near[tiles / 2], Arrays.stream(near).average().orElse(0.0));
 			RTFCommon.LOGGER.info(r);
 		}, "RTF tilebench");
 		thread.setDaemon(true);
