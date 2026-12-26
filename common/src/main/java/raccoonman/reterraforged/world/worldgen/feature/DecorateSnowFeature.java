@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import org.jetbrains.annotations.Nullable;
+import raccoonman.reterraforged.tags.RTFBlockTags;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
@@ -209,6 +210,10 @@ public record DecorateSnowFeature(Config config) implements Feature {
      */
     private static void erodeColumn(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, Cell cell, int surfaceY, int worldX, int worldZ, boolean aboveSnowLine, ErodeFeature.Config erodeConfig, Noise rand, int seaLevel) {
         pos.set(worldX, surfaceY, worldZ);
+        // a biome mod's own grass is still there on any slope (#74): only rock sheds its snow
+        if (isUnerodedSoil(chunk.getBlockState(pos))) {
+            return;
+        }
         // steep rock above the snow line sheds its snow like a cold biome's
         if(aboveSnowLine || level.getBiome(pos).value().getTemperature(pos, seaLevel) <= 0.25) {
             float var = -ColumnDecorator.sampleNoise(worldX, worldZ, 16, 0);
@@ -273,6 +278,11 @@ public record DecorateSnowFeature(Config config) implements Feature {
                 }
             }
         }
+    }
+
+    // grass (it can be snowy) that ErodeFeature does not turn to rock: another mod's, not in the erodible tag
+    private static boolean isUnerodedSoil(BlockState state) {
+        return state.hasProperty(GrassBlock.SNOWY) && !state.is(RTFBlockTags.ERODIBLE);
     }
 
     private static boolean snowErosion(ErodeFeature.Config erodeConfig, float x, float z, float steepness, float height) {

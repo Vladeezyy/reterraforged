@@ -211,6 +211,9 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_DELTA_SIZE = resolve("gui.slider.deltaSize");
 	public static final String GUI_SLIDER_DELTA_ARMS = resolve("gui.slider.deltaArms");
 	public static final String GUI_SLIDER_CONNECTED_RIVERS = resolve("gui.slider.connectedRivers");
+	public static final String GUI_SLIDER_RIVERS_AROUND_MOUNTAINS = resolve("gui.slider.riversAroundMountains");
+	public static final String GUI_SLIDER_RIVER_CURVES = resolve("gui.slider.riverCurves");
+	public static final String GUI_SLIDER_PLATEAU_CANYONS = resolve("gui.slider.plateauCanyons");
 	public static final String GUI_SLIDER_LAKE_SEPARATE_CHANCE = resolve("gui.slider.lake.separateChance");
 	public static final String GUI_SLIDER_RIVER_BED_DEPTH = resolve("gui.slider.river.bedDepth");
 	public static final String GUI_SLIDER_RIVER_MIN_BANK_HEIGHT = resolve("gui.slider.river.minBankHeight");
@@ -254,6 +257,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_DUNE_HEIGHT = resolve("gui.slider.duneHeight");
 	public static final String GUI_SLIDER_DRY_RIVERS = resolve("gui.slider.dryRivers");
 	public static final String GUI_SLIDER_FJORDS = resolve("gui.slider.fjords");
+	public static final String GUI_SLIDER_COASTAL_CLIFFS = resolve("gui.slider.coastalCliffs");
 	public static final String GUI_SLIDER_SHINGLE_BEACHES = resolve("gui.slider.shingleBeaches");
 	public static final String GUI_SLIDER_BLACK_BEACHES = resolve("gui.slider.blackBeaches");
 	public static final String GUI_SLIDER_SEA_STACKS = resolve("gui.slider.seaStacks");

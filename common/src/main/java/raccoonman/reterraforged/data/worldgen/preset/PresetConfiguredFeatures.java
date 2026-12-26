@@ -59,6 +59,7 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<Feature> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<Feature> SWAMP_SURFACE = createKey("swamp_surface");
 	public static final ResourceKey<Feature> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<Feature> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<Feature> WINDFALL = createKey("windfall");
 	public static final ResourceKey<Feature> BOULDERS = createKey("boulders");
 	public static final ResourceKey<Feature> BEACHES = createKey("beaches");
@@ -133,8 +134,11 @@ public class PresetConfiguredFeatures {
 		if(miscellaneous.hasBeaches()) {
 			ctx.register(BEACHES, new BeachesFeature(new BeachesFeature.Config(miscellaneous.shingleBeaches, miscellaneous.blackBeaches)));
 		}
-		if(miscellaneous.hasOceanFormations()) {
-			ctx.register(OCEAN_FORMATIONS, new OceanFormationsFeature(new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, miscellaneous.iceSheets, miscellaneous.iceSheetSize)));
+		if(miscellaneous.iceSheets > 0.0F) {
+			ctx.register(ICE_SHEETS, new OceanFormationsFeature(new OceanFormationsFeature.Config(0.0F, miscellaneous.seaStackHeight, miscellaneous.iceSheets, miscellaneous.iceSheetSize)));
+		}
+		if(miscellaneous.seaStacks > 0.0F) {
+			ctx.register(OCEAN_FORMATIONS, new OceanFormationsFeature(new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, 0.0F, miscellaneous.iceSheetSize)));
 		}
 
 		ctx.register(SWAMP_SURFACE, new SwampSurfaceFeature(new SwampSurfaceFeature.Config(Blocks.CLAY.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.DIRT.defaultBlockState(), preset.world().properties.generationFixes)));

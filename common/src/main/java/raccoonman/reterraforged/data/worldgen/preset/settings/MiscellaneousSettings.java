@@ -72,14 +72,17 @@ public class MiscellaneousSettings {
 		Codec.FLOAT.optionalFieldOf("dryRivers", 0.0F).forGetter((s) -> s.dryRivers),
 		Codec.FLOAT.optionalFieldOf("shingleBeaches", 0.0F).forGetter((s) -> s.shingleBeaches),
 		Codec.FLOAT.optionalFieldOf("blackBeaches", 0.0F).forGetter((s) -> s.blackBeaches),
-		Codec.FLOAT.optionalFieldOf("fjords", 0.0F).forGetter((s) -> s.fjords)
-	).apply(instance, (settings, dunes, duneHeight, dryRivers, shingleBeaches, blackBeaches, fjords) -> {
+		Codec.FLOAT.optionalFieldOf("fjords", 0.0F).forGetter((s) -> s.fjords),
+		// added in 0.0.45 (#51)
+		Codec.FLOAT.optionalFieldOf("coastalCliffs", 0.0F).forGetter((s) -> s.coastalCliffs)
+	).apply(instance, (settings, dunes, duneHeight, dryRivers, shingleBeaches, blackBeaches, fjords, coastalCliffs) -> {
 		settings.dunes = dunes;
 		settings.duneHeight = duneHeight;
 		settings.dryRivers = dryRivers;
 		settings.shingleBeaches = shingleBeaches;
 		settings.blackBeaches = blackBeaches;
 		settings.fjords = fjords;
+		settings.coastalCliffs = coastalCliffs;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -109,8 +112,9 @@ public class MiscellaneousSettings {
 	public float plantDensity = 1.0F;
 	// cacti, saguaros, Joshua trees and dead bushes, apart from the trees and plants (#54)
 	public float desertPlantDensity = 1.0F;
-	// #51 (OceanFormations): how many groups of sea stacks stand off the coasts (1 the usual amount, 0 none) and how high
-	// the tallest are; the share of the frozen seas under split ice sheets (0 none, 1 all) and how wide a floe is, in blocks
+	// #51 (OceanFormations): how many groups of sea stacks stand off the steep coasts (1 the usual amount, 0 none) and how
+	// high they are at most (as high as the cliff beside them); how far the split ice reaches from the snowy coasts and how
+	// much drifts out in the cold seas (0 none, 1 the most) and how wide a floe is, in blocks
 	public float seaStacks = 0.0F;
 	public int seaStackHeight = DEFAULT_SEA_STACK_HEIGHT;
 	public float iceSheets = 0.0F;
@@ -128,6 +132,8 @@ public class MiscellaneousSettings {
 	public float blackBeaches = 0.0F;
 	// Fjords (#69): the share of the places on the cold coasts that have one
 	public float fjords = 0.0F;
+	// CoastalCliffs (#51): the share of the continents' coasts that are cliffs
+	public float coastalCliffs = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -210,15 +216,12 @@ public class MiscellaneousSettings {
 		copy.shingleBeaches = this.shingleBeaches;
 		copy.blackBeaches = this.blackBeaches;
 		copy.fjords = this.fjords;
+		copy.coastalCliffs = this.coastalCliffs;
 		return copy;
 	}
 
 	public boolean hasBeaches() {
 		return this.shingleBeaches > 0.0F || this.blackBeaches > 0.0F;
-	}
-
-	public boolean hasOceanFormations() {
-		return this.seaStacks > 0.0F || this.iceSheets > 0.0F;
 	}
 
 	/**

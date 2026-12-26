@@ -140,6 +140,9 @@ public final class RiverCurrent {
 		River river = carver.river;
 		RiverWarp warp = carver.warp;
 		float t = Line.distanceOnLine(x, z, river.x1, river.z1, river.x2, river.z2);
+		float bend = river.bendAt(t);
+		x -= river.normX * bend;
+		z -= river.normZ * bend;
 		if (warp.test(t)) {
 			long offset = warp.getOffset(x, z, t, river);
 			x += PosUtil.unpackLeftf(offset);
@@ -177,6 +180,9 @@ public final class RiverCurrent {
 			river = network.riverCarver().river;
 			RiverWarp warp = network.riverCarver().warp;
 			t = Line.distanceOnLine(x, z, river.x1, river.z1, river.x2, river.z2);
+			float bend = river.bendAt(t);
+			x -= river.normX * bend;
+			z -= river.normZ * bend;
 			if (warp.test(t)) {
 				long offset = warp.getOffset(x, z, t, river);
 				x += PosUtil.unpackLeftf(offset);

@@ -11,9 +11,8 @@ public final class SeaStack {
 	public static final int AIR = 0, WET = 1, LOW = 2, MIDDLE = 3, HIGH = 4, LAYER = 5, RUBBLE = 6;
 	/** What a stack is made of. */
 	public static final int STONE = 0, BASALT = 1, SANDSTONE = 2;
-	/** The kinds: a bent tooth, a ring of peaks, a tooth with a leaning one against it, a blunt one with soil on top, and a
-	 * slim needle of upright columns, plain and alone in the water. */
-	public static final int FANG = 0, CROWN = 1, ARCH = 2, TABLE = 3, NEEDLE = 4;
+	/** The kinds: a bent tooth, a ring of peaks, a tooth with a leaning one against it and a blunt one with soil on top. */
+	public static final int FANG = 0, CROWN = 1, ARCH = 2, TABLE = 3;
 	// how far a stack reaches from its middle
 	public static final int REACH = 30;
 	private static final int DEPTH = 50;
@@ -57,8 +56,6 @@ public final class SeaStack {
 		float lean = Math.min(height * 0.22F, 7.0F) * (0.35F + random(4) * 0.65F);
 
 		switch (kind) {
-			case NEEDLE -> {
-			}
 			case FANG -> {
 				this.add(0.0F, 0.0F, radius, height, wayX * lean, wayZ * lean, 1.7F, 0.8F + random(5) * 0.25F, false);
 				// lower ones on its back and sides
@@ -104,7 +101,7 @@ public final class SeaStack {
 			}
 		}
 		// teeth of the reef around it
-		int teeth = kind == NEEDLE ? 0 : 1 + (int) (random(8) * 2.99F);
+		int teeth = 1 + (int) (random(8) * 2.99F);
 		for (int i = 0; i < teeth && this.blades < MAX_BLADES; i++) {
 			double angle = random(50 + i) * Math.PI * 2.0D;
 			float away = Math.min(REACH - 7.0F, radius * 1.5F + 3.0F + random(60 + i) * 6.0F);
@@ -181,9 +178,6 @@ public final class SeaStack {
 		if (above > this.height || above < -DEPTH || !this.reaches(blockX, blockZ)) {
 			return AIR;
 		}
-		if (this.kind == NEEDLE) {
-			return above <= this.needle(blockX, blockZ) ? this.needleRock(blockX, above, blockZ) : AIR;
-		}
 		float nearest = 1000.0F;
 		float relief = Float.NaN;
 		boolean solid = false;
@@ -217,30 +211,6 @@ public final class SeaStack {
 			}
 		}
 		return AIR;
-	}
-
-	// the top of the needle's column here: upright columns, each broken off at its own height, lower farther out
-	private int needle(int blockX, int blockZ) {
-		float dx = blockX + 0.5F - this.x, dz = blockZ + 0.5F - this.z;
-		// a little longer one way, not quite round
-		float along = dx * this.dipX + dz * this.dipZ;
-		float dip = (float) Math.sqrt(this.dipX * this.dipX + this.dipZ * this.dipZ);
-		float far = (float) Math.sqrt(dx * dx + dz * dz - 0.22F * along * along / (dip * dip));
-		float out = far / this.radius + (value(this.seed + 45, blockX / 3.0F, 0.0F, blockZ / 3.0F) - 0.5F) * 0.16F;
-		if (out >= 1.0F) {
-			// steep down to the sea floor
-			return -1 - Math.round((out - 1.0F) * this.radius * 5.0F + unit(hash(this.seed + 47, blockX, blockZ)) * 4.0F);
-		}
-		// columns one or two blocks wide
-		float broken = unit(hash(this.seed + 46, floor((blockX + blockZ * 0.5F) / 2.0F), blockZ)) * 0.6F + unit(hash(this.seed + 47, blockX, blockZ)) * 0.4F;
-		float top = 1.0F - (float) Math.pow(Math.max(0.0F, out), 1.3F);
-		return Math.max(1, Math.round(this.height * Math.min(1.0F, top + (broken - 0.62F) * 0.34F * Math.min(1.0F, out * 3.0F))));
-	}
-
-	// one rock, a shade darker in patches near the water
-	private int needleRock(int blockX, int above, int blockZ) {
-		float patch = value(this.seed + 48, blockX / 3.0F, above / 8.0F, blockZ / 3.0F);
-		return above <= 0 ? LOW : patch < 0.3F - above / (float) this.height * 0.3F ? LOW : patch > 0.72F ? HIGH : MIDDLE;
 	}
 
 	// blocks from the blade's faces, negative inside
@@ -335,7 +305,7 @@ public final class SeaStack {
 
 	/** Whether moss or soil takes hold here, for a block with nothing above it. */
 	public boolean green(int blockX, int above, int blockZ) {
-		return this.kind != NEEDLE && above > 5 && value(this.seed + 41, blockX / 6.0F, above / 6.0F, blockZ / 6.0F) > (this.kind == TABLE && above > this.height * 0.75F ? 0.1F : 0.58F);
+		return above > 5 && value(this.seed + 41, blockX / 6.0F, above / 6.0F, blockZ / 6.0F) > (this.kind == TABLE && above > this.height * 0.75F ? 0.1F : 0.58F);
 	}
 
 	// smooth noise in 0 to 1

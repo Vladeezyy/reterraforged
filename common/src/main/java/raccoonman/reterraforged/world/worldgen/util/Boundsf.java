@@ -20,8 +20,9 @@ public record Boundsf(float minX, float minY, float maxX, float maxY) {
         public Builder() {
             this.minX = Float.MAX_VALUE;
             this.minY = Float.MAX_VALUE;
-            this.maxX = Float.MIN_VALUE;
-            this.maxY = Float.MIN_VALUE;
+            // not MIN_VALUE, the smallest positive number: every box of negative coordinates reached to 0
+            this.maxX = -Float.MAX_VALUE;
+            this.maxY = -Float.MAX_VALUE;
         }
         
         public void record(float x, float y) {

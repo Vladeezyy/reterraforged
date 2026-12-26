@@ -33,6 +33,9 @@ class RiverSettingsPage extends PresetEditorPage {
 	private Slider branchAmount;
 	private Slider sizeVariance;
 	private Slider connectedRivers;
+	private Slider aroundMountains;
+	private Slider curves;
+	private Slider canyons;
 	private Slider deltaChance;
 	private Slider deltaSize;
 	private Slider deltaArms;
@@ -156,6 +159,24 @@ class RiverSettingsPage extends PresetEditorPage {
 			return value;
 		});
 		
+		// #73: the way the rivers take
+		RiverSettings.Course course = river.course;
+		this.aroundMountains = PresetWidgets.createFloatSlider(course.aroundMountains, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_RIVERS_AROUND_MOUNTAINS, (slider, value) -> {
+			course.aroundMountains = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.curves = PresetWidgets.createFloatSlider(course.curves, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_RIVER_CURVES, (slider, value) -> {
+			course.curves = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.canyons = PresetWidgets.createFloatSlider(course.canyons, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_PLATEAU_CANYONS, (slider, value) -> {
+			course.canyons = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+
 		RiverSettings.Delta delta = river.deltas;
 		this.deltaChance = PresetWidgets.createFloatSlider(delta.chance, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DELTA_CHANCE, (slider, value) -> {
 			delta.chance = (float) slider.scaleValue(value);
@@ -292,6 +313,9 @@ class RiverSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.branchAmount);
 		this.left.addWidget(this.sizeVariance);
 		this.left.addWidget(this.connectedRivers);
+		this.left.addWidget(this.aroundMountains);
+		this.left.addWidget(this.curves);
+		this.left.addWidget(this.canyons);
 		this.left.addWidget(this.deltaChance);
 		this.left.addWidget(this.deltaSize);
 		this.left.addWidget(this.deltaArms);
