@@ -29,6 +29,8 @@ public final class Fjords {
 	private static final int MIN_LENGTH = 320, MAX_LENGTH = 1150;
 	// how far a fjord goes on out in the sea, the width of its sides and of the land that slopes down behind them
 	private static final float OUT = 150.0F, SIDE = 105.0F, BACK = 190.0F;
+	// how far out the water before a fjord still counts as its own (near)
+	private static final float MOUTH = 60.0F;
 	private static final float WIDEST = 40.0F, BEND = 95.0F;
 	private static final int REACH = (int) (MAX_LENGTH + OUT + SIDE + BACK + BEND) / CELL + 1;
 
@@ -152,6 +154,18 @@ public final class Fjords {
 			cell.terrain = TerrainType.MOUNTAINS_1;
 			cell.erosion = Erosion.LEVEL_1.mid();
 		}
+	}
+
+	/** Whether the place is in a fjord, from the sea before its mouth to its head, or closer than this to its water: no open sea (#75) */
+	public boolean near(float x, float z, float distance) {
+		for (Fjord fjord : this.around(NoiseUtil.floor(x) >> AREA_BITS, NoiseUtil.floor(z) >> AREA_BITS)) {
+			float dx = x - fjord.x, dz = z - fjord.z;
+			float along = dx * fjord.dirX + dz * fjord.dirZ;
+			if (along > -MOUTH - distance && along < fjord.length + distance && fjord.across(along, dz * fjord.dirX - dx * fjord.dirZ) < fjord.half * 1.15F + distance) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static <T> void put(ConcurrentHashMap<Long, T> map, int max, long key, T value) {

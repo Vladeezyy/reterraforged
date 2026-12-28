@@ -20,6 +20,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.MiscellaneousSetti
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.Fjords;
 import raccoonman.reterraforged.world.worldgen.feature.OceanFormations;
 import raccoonman.reterraforged.world.worldgen.feature.SeaStack;
 
@@ -60,6 +61,16 @@ public final class RTFOceanFormationsTest {
 			OceanFormations.stacks(ctx, settings.seaStacks, settings.seaStackHeight, -radius, -radius, radius, radius, stacks);
 			int tallest = stacks.stream().mapToInt(s -> s.height).max().orElse(0);
 			out.append(String.format(Locale.ROOT, " stacks=%d (%.2f per km2, %d with a flat top, tallest %d)", stacks.size(), stacks.size() * 1.0e6 / (4.0 * radius * radius), stacks.stream().filter(s -> s.kind == SeaStack.TABLE).count(), tallest));
+			for (int kind = 0; kind < KINDS.length; kind++) {
+				int wanted = kind;
+				out.append(String.format(Locale.ROOT, " %ss=%d", KINDS[kind], stacks.stream().filter(s -> s.kind == wanted).count()));
+			}
+			// the walls of a fjord are cliffs, but it is no open sea (#75)
+			Fjords fjords = ctx.lookup.getHeightmap().fjords();
+			long inFjords = fjords == null ? 0 : stacks.stream().filter(s -> fjords.near(s.x, s.z, 0.0F)).count();
+			if (inFjords > 0) {
+				failures.add(inFjords + " stacks in fjords");
+			}
 			if (stacks.isEmpty()) {
 				failures.add("no stacks");
 			} else {
