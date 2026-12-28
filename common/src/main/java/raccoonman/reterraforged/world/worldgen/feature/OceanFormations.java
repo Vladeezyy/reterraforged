@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.Fjords;
 import raccoonman.reterraforged.world.worldgen.util.PosUtil;
 
 /**
@@ -18,14 +19,22 @@ public final class OceanFormations {
 	private static final int GROUP_GRID = 112;
 	private static final int GROUP_RADIUS = 26;
 	private static final int MAX_STACKS = 4;
-	private static final float SPIRES = 0.4F;
+	// the share of the groups that are slim spires, and of the other high stacks with a flat top: right in front of a cliff
+	// flat ones, as high as the land they were cut off from; further out the sea has left only pointed ones (#75)
+	private static final float NEAR_SPIRES = 0.2F, SPIRES = 0.45F, FAR_SPIRES = 0.65F;
+	private static final float NEAR_TABLES = 0.65F, TABLES = 0.08F;
 	// the share of the squares with a group at an amount of 1 where the coast is steep, before it is looked at; off a low
 	// coast only this share of those, and only stumps
 	private static final float GROUP_CHANCE = 0.6F, LOW_COAST = 0.12F;
 	private static final float SANDSTONE_FROM = 0.55F;
 	private static final int MIN_WATER = 3, MAX_WATER = 45;
 	// how far off the land a group may stand, asked in eight directions, and how far behind the shore the cliff is asked for
-	private static final int[] LAND_DISTANCES = { 18, 30, 44, 60, 78 };
+	private static final int[] LAND_DISTANCES = { 18, 30, 44, 60, 78, 105, 135 };
+	// up to here a group stands right in front of the cliff; from FAR on only this share of the groups is left
+	private static final int NEAR = 44, FAR = 100;
+	private static final float FAR_COAST = 0.3F;
+	// no stack closer than this to a fjord's water: its walls are cliffs, but it is no open sea (#75)
+	private static final float FJORD_DISTANCE = 12.0F;
 	private static final int[] CLIFF_DISTANCES = { 6, 14, 24, 38 };
 	private static final int MIN_CLIFF = 9;
 	// ice: the climate of the snowy land, and the end of the cold one next to it
@@ -99,17 +108,22 @@ public final class OceanFormations {
 	// the stacks of a group: what the sea has left of the cliff beside them, about as high as it
 	private static SeaStack[] group(GeneratorContext ctx, int h, int middleX, int middleZ, int maxHeight) {
 		Cell cell = new Cell();
-		int cliff = cliff(ctx, cell, middleX, middleZ);
-		boolean steep = cliff >= MIN_CLIFF;
-		if (cliff < 0 || !steep && unit(hash(h, 6, 0)) >= LOW_COAST) {
+		Coast coast = coast(ctx, cell, middleX, middleZ);
+		if (coast == null) {
+			return NO_STACKS;
+		}
+		int cliff = coast.cliff;
+		boolean steep = cliff >= MIN_CLIFF, near = coast.distance <= NEAR, far = coast.distance >= FAR;
+		if (unit(hash(h, 6, 0)) >= (steep ? 1.0F : LOW_COAST) * (far ? FAR_COAST : 1.0F)) {
 			return NO_STACKS;
 		}
 		// some places have a slim spire, alone or with a lower one beside it
-		boolean spires = unit(hash(h, 5, 0)) < SPIRES;
+		boolean spires = unit(hash(h, 5, 0)) < (near ? NEAR_SPIRES : far ? FAR_SPIRES : SPIRES);
+		float tables = near ? NEAR_TABLES : far ? 0.0F : TABLES;
 		int count = !steep ? 1 + (int) (unit(hash(h, 3, 0)) * 2.0F) : spires ? unit(hash(h, 3, 0)) < 0.6F ? 1 : 2 : 1 + (int) (unit(hash(h, 3, 0)) * MAX_STACKS);
 		List<SeaStack> stacks = new ArrayList<>(count);
 		for (int i = 0; i < count; i++) {
-			SeaStack stack = stack(ctx, cell, hash(h, 4, i), middleX, middleZ, i, Math.min(maxHeight, steep ? cliff : 9), spires);
+			SeaStack stack = stack(ctx, cell, hash(h, 4, i), middleX, middleZ, i, Math.min(maxHeight, steep ? cliff : 9), spires, tables);
 			// one in the place of another would be a lump
 			if (stack != null && stacks.stream().noneMatch((other) -> Math.hypot(stack.x - other.x, stack.z - other.z) < stack.radius + other.radius)) {
 				stacks.add(stack);
@@ -120,12 +134,12 @@ public final class OceanFormations {
 
 	private static final SeaStack[] NO_STACKS = new SeaStack[0];
 
-	private static SeaStack stack(GeneratorContext ctx, Cell cell, int h, int middleX, int middleZ, int index, int top, boolean spire) {
+	private static SeaStack stack(GeneratorContext ctx, Cell cell, int h, int middleX, int middleZ, int index, int top, boolean spire, float tables) {
 		double angle = unit(hash(h, 1, 0)) * Math.PI * 2.0D;
 		float distance = index == 0 ? 0.0F : 12.0F + unit(hash(h, 2, 0)) * (GROUP_RADIUS - 12.0F);
 		float x = middleX + (float) Math.cos(angle) * distance;
 		float z = middleZ + (float) Math.sin(angle) * distance;
-		int water = waterDepth(ctx, cell, (int) Math.floor(x), (int) Math.floor(z));
+		int water = openSea(ctx, cell, (int) Math.floor(x), (int) Math.floor(z));
 		if (water < MIN_WATER || water > MAX_WATER) {
 			return null;
 		}
@@ -134,8 +148,8 @@ public final class OceanFormations {
 		float share = (index == 0 ? 0.85F : 0.4F) + unit(hash(h, 5, 0)) * (index == 0 ? 0.3F : 0.5F);
 		int height = Math.max(5, Math.round(top * share));
 		// low ones are plain teeth: there is no room for an arch or a flat top
-		float pick = unit(hash(h, 3, 0));
-		int kind = spire || height < 12 || pick < 0.4F ? SeaStack.FANG : pick < 0.7F ? SeaStack.CROWN : pick < 0.9F ? SeaStack.ARCH : SeaStack.TABLE;
+		float pick = unit(hash(h, 3, 0)), pointed = (pick - tables) / (1.0F - tables);
+		int kind = spire || height < 12 ? SeaStack.FANG : pick < tables ? SeaStack.TABLE : pointed < 0.45F ? SeaStack.FANG : pointed < 0.78F ? SeaStack.CROWN : SeaStack.ARCH;
 		float radius = spire ? 2.6F + height * (0.055F + size * 0.02F) : switch (kind) {
 			case SeaStack.CROWN -> 7.5F + size * 3.5F;
 			case SeaStack.TABLE -> 7.0F + size * 4.0F;
@@ -146,11 +160,16 @@ public final class OceanFormations {
 		return new SeaStack(x, z, Math.min(radius, 13.0F), height, kind, rock, h);
 	}
 
-	// how high, in blocks above the sea, the land stands behind the shore nearest to the place; -1 where the place is not in
-	// the sea or no shore is near
-	private static int cliff(GeneratorContext ctx, Cell cell, int x, int z) {
-		if (waterDepth(ctx, cell, x, z) < MIN_WATER) {
-			return -1;
+	// how far the shore nearest to a place is, and how high, in blocks above the sea, the land behind it stands
+	private record Coast(int distance, int cliff) {
+	}
+
+	// null where the place is not in the open sea or no shore is near
+	private static Coast coast(GeneratorContext ctx, Cell cell, int x, int z) {
+		int water = openSea(ctx, cell, x, z);
+		// too deep out there for the shore to be asked for
+		if (water < MIN_WATER || water > MAX_WATER) {
+			return null;
 		}
 		for (int distance : LAND_DISTANCES) {
 			int highest = -1;
@@ -165,10 +184,10 @@ public final class OceanFormations {
 				}
 			}
 			if (highest >= 0) {
-				return highest;
+				return new Coast(distance, highest);
 			}
 		}
-		return -1;
+		return null;
 	}
 
 	private static int above(GeneratorContext ctx, Cell cell, float x, float z) {
@@ -220,6 +239,12 @@ public final class OceanFormations {
 
 	private static float cold(float temperature) {
 		return Math.max(0.0F, Math.min(1.0F, (COLD_END - temperature) / (COLD_END - FROZEN_END)));
+	}
+
+	// waterDepth, 0 in the fjords too
+	private static int openSea(GeneratorContext ctx, Cell cell, int x, int z) {
+		Fjords fjords = ctx.lookup.getHeightmap().fjords();
+		return fjords != null && fjords.near(x, z, FJORD_DISTANCE) ? 0 : waterDepth(ctx, cell, x, z);
 	}
 
 	// blocks of sea water over the ground, 0 on land and in rivers, lakes and wetlands
