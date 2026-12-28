@@ -915,7 +915,7 @@ base -12288 -6144 63 minecraft:beach
 base -12288 -5632 21 minecraft:deep_ocean
 base -12288 -5120 27 minecraft:deep_cold_ocean
 base -12288 -4608 41 minecraft:cold_ocean
-base -12288 -4096 91 minecraft:grove
+base -12288 -4096 91 minecraft:old_growth_spruce_taiga
 base -12288 -3584 105 minecraft:plains
 base -12288 -3072 93 minecraft:forest
 base -12288 -2560 101 minecraft:taiga
@@ -965,7 +965,7 @@ base -11776 -13824 36 minecraft:deep_ocean
 base -11776 -13312 28 minecraft:deep_ocean
 base -11776 -12800 38 minecraft:deep_ocean
 base -11776 -12288 34 minecraft:deep_ocean
-base -11776 -11776 92 minecraft:grove
+base -11776 -11776 92 minecraft:forest
 base -11776 -11264 99 minecraft:windswept_hills
 base -11776 -10752 68 minecraft:snowy_taiga
 base -11776 -10240 82 minecraft:snowy_plains
@@ -4228,7 +4228,7 @@ base 13824 -7168 65 minecraft:swamp
 base 13824 -6656 99 minecraft:plains
 base 13824 -6144 76 minecraft:savanna
 base 13824 -5632 101 minecraft:wooded_badlands
-base 13824 -5120 95 minecraft:savanna_plateau
+base 13824 -5120 95 minecraft:savanna
 base 13824 -4608 34 minecraft:ocean
 base 13824 -4096 33 minecraft:deep_cold_ocean
 base 13824 -3584 23 minecraft:deep_cold_ocean
