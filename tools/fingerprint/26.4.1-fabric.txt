@@ -183,8 +183,8 @@ full 150 -150 f360ec8b1b8d1ea0
 fullblocks 150 -150 air@0=5 air@1=476 air@10=4096 air@11=4096 air@12=4096 air@13=4096 air@14=4096 air@15=4096 air@16=4096 air@17=4096 air@18=4096 air@19=4096 air@2=37 air@20=4096 air@21=4096 air@22=4096 air@23=4096 air@3=449 air@7=256 air@8=4096 air@9=4096 andesite@4=1005 andesite@5=970 bedrock@0=768 copper_ore@4=16 copper_ore@5=49 deepslate@0=2788 deepslate@1=3127 deepslate@2=3784 deepslate@3=3605 deepslate@4=1142 deepslate_copper_ore@3=2 deepslate_diamond_ore@0=30 deepslate_diamond_ore@1=4 deepslate_diamond_ore@2=1 deepslate_gold_ore@1=6 deepslate_gold_ore@3=21 deepslate_iron_ore@0=1 deepslate_iron_ore@1=3 deepslate_iron_ore@2=15 deepslate_iron_ore@3=8 deepslate_iron_ore@4=6 deepslate_lapis_ore@1=10 deepslate_lapis_ore@2=5 deepslate_lapis_ore@3=1 deepslate_redstone_ore@0=12 deepslate_redstone_ore@1=6 deepslate_redstone_ore@2=4 deepslate_redstone_ore@3=8 diorite@4=625 diorite@5=163 glow_lichen@3=2 granite@4=998 granite@5=118 gravel@5=256 iron_ore@4=35 iron_ore@5=1 lapis_ore@4=4 lava@0=93 seagrass@5=4 stone@4=264 stone@5=1334 tall_seagrass@5=52 tuff@0=399 tuff@1=464 tuff@2=250 water@4=1 water@5=1149 water@6=4096 water@7=3840
 full 150 -149 8889ebf92dee5ce2
 fullblocks 150 -149 air@0=284 air@1=226 air@10=4096 air@11=4096 air@12=4096 air@13=4096 air@14=4096 air@15=4096 air@16=4096 air@17=4096 air@18=4096 air@19=4096 air@20=4096 air@21=4096 air@22=4096 air@23=4096 air@3=326 air@4=22 air@7=256 air@8=4096 air@9=4096 andesite@4=998 andesite@5=995 bedrock@0=740 coal_ore@4=22 coal_ore@5=10 copper_ore@4=8 copper_ore@5=10 deepslate@0=2099 deepslate@1=3607 deepslate@2=3805 deepslate@3=3304 deepslate@4=1004 deepslate_diamond_ore@0=7 deepslate_diamond_ore@1=6 deepslate_diamond_ore@2=6 deepslate_gold_ore@2=20 deepslate_gold_ore@3=2 deepslate_iron_ore@2=2 deepslate_iron_ore@3=14 deepslate_iron_ore@4=12 deepslate_lapis_ore@1=9 deepslate_lapis_ore@2=5 deepslate_lapis_ore@3=1 deepslate_lapis_ore@4=5 deepslate_redstone_ore@0=10 deepslate_redstone_ore@1=13 deepslate_redstone_ore@2=8 deepslate_redstone_ore@3=6 diorite@4=542 diorite@5=673 glow_lichen@0=2 gold_ore@4=6 granite@4=891 granite@5=259 gravel@5=253 iron_ore@4=15 iron_ore@5=11 lapis_ore@4=2 lapis_ore@5=3 lava@0=380 seagrass@5=1 seagrass@6=3 stone@4=250 stone@5=1480 tall_seagrass@5=21 tall_seagrass@6=23 tuff@0=574 tuff@1=235 tuff@2=250 tuff@3=443 water@4=319 water@5=380 water@6=4070 water@7=3840
-full 150 -148 1bb7702acce8ee6c
-fullblocks 150 -148 air@0=188 air@1=179 air@10=4096 air@11=4096 air@12=4096 air@13=4096 air@14=4096 air@15=4096 air@16=4096 air@17=4096 air@18=4096 air@19=4096 air@20=4096 air@21=4096 air@22=4096 air@23=4096 air@3=775 air@4=160 air@7=254 air@8=4096 air@9=4096 andesite@4=1022 andesite@5=945 bedrock@0=785 blue_ice@7=7 calcite@1=3 copper_ore@4=7 copper_ore@5=5 deepslate@0=2251 deepslate@1=3821 deepslate@2=3923 deepslate@3=3108 deepslate@4=929 deepslate_copper_ore@3=1 deepslate_copper_ore@4=14 deepslate_diamond_ore@0=7 deepslate_diamond_ore@1=11 deepslate_diamond_ore@2=12 deepslate_gold_ore@0=3 deepslate_gold_ore@2=8 deepslate_gold_ore@3=18 deepslate_iron_ore@2=6 deepslate_iron_ore@3=11 deepslate_iron_ore@4=2 deepslate_lapis_ore@3=8 deepslate_lapis_ore@4=2 deepslate_redstone_ore@0=17 deepslate_redstone_ore@1=17 deepslate_redstone_ore@2=10 diorite@4=652 diorite@5=284 glow_lichen@0=2 granite@4=892 granite@5=433 gravel@5=231 iron_ore@4=6 iron_ore@5=33 lava@0=318 packed_ice@0=13 packed_ice@1=36 packed_ice@2=52 seagrass@5=10 stone@4=267 stone@5=1427 tall_seagrass@5=44 tuff@0=512 tuff@1=29 tuff@2=85 tuff@3=175 tuff@4=136 water@4=7 water@5=684 water@6=4096 water@7=3835
+full 150 -148 b0c387cf560db975
+fullblocks 150 -148 air@0=188 air@1=179 air@10=4096 air@11=4096 air@12=4096 air@13=4096 air@14=4096 air@15=4096 air@16=4096 air@17=4096 air@18=4096 air@19=4096 air@20=4096 air@21=4096 air@22=4096 air@23=4096 air@3=775 air@4=160 air@7=254 air@8=4096 air@9=4096 andesite@4=1022 andesite@5=945 bedrock@0=785 blue_ice@7=7 copper_ore@4=7 copper_ore@5=5 deepslate@0=2251 deepslate@1=3860 deepslate@2=3975 deepslate@3=3108 deepslate@4=929 deepslate_copper_ore@3=1 deepslate_copper_ore@4=14 deepslate_diamond_ore@0=7 deepslate_diamond_ore@1=11 deepslate_diamond_ore@2=12 deepslate_gold_ore@0=3 deepslate_gold_ore@2=8 deepslate_gold_ore@3=18 deepslate_iron_ore@2=6 deepslate_iron_ore@3=11 deepslate_iron_ore@4=2 deepslate_lapis_ore@3=8 deepslate_lapis_ore@4=2 deepslate_redstone_ore@0=17 deepslate_redstone_ore@1=17 deepslate_redstone_ore@2=10 diorite@4=652 diorite@5=284 glow_lichen@0=2 granite@4=892 granite@5=433 gravel@5=231 iron_ore@4=6 iron_ore@5=33 lava@0=318 packed_ice@0=13 seagrass@5=10 stone@4=267 stone@5=1427 tall_seagrass@5=44 tuff@0=512 tuff@1=29 tuff@2=85 tuff@3=175 tuff@4=136 water@4=7 water@5=684 water@6=4096 water@7=3835
 full 150 -147 78060ca8b2b03a56
 fullblocks 150 -147 air@0=11 air@10=4096 air@11=4096 air@12=4096 air@13=4096 air@14=4096 air@15=4096 air@16=4096 air@17=4096 air@18=4096 air@19=4096 air@20=4096 air@21=4096 air@22=4096 air@23=4096 air@3=60 air@7=256 air@8=4096 air@9=4096 andesite@4=1010 andesite@5=918 bedrock@0=785 copper_ore@4=5 copper_ore@5=22 deepslate@0=2797 deepslate@1=4067 deepslate@2=3888 deepslate@3=3646 deepslate@4=1104 deepslate_copper_ore@3=9 deepslate_copper_ore@4=10 deepslate_diamond_ore@0=4 deepslate_diamond_ore@1=16 deepslate_diamond_ore@2=4 deepslate_diamond_ore@4=4 deepslate_gold_ore@0=7 deepslate_gold_ore@2=5 deepslate_gold_ore@3=7 deepslate_iron_ore@0=3 deepslate_iron_ore@3=10 deepslate_iron_ore@4=1 deepslate_lapis_ore@1=2 deepslate_lapis_ore@2=9 deepslate_lapis_ore@4=7 deepslate_redstone_ore@0=16 deepslate_redstone_ore@1=11 deepslate_redstone_ore@3=11 deepslate_redstone_ore@4=3 diorite@4=602 diorite@5=479 gold_ore@4=7 granite@4=1045 granite@5=306 gravel@5=256 iron_ore@4=14 iron_ore@5=19 lapis_ore@4=3 lapis_ore@5=6 lava@0=36 redstone_ore@4=1 seagrass@5=6 stone@4=268 stone@5=1483 tall_seagrass@5=61 tall_seagrass@6=1 tuff@0=437 tuff@2=190 tuff@3=353 tuff@4=12 water@5=540 water@6=4095 water@7=3840
 full 151 -150 833ccb7596824d8e
@@ -915,7 +915,7 @@ base -12288 -6144 63 minecraft:beach
 base -12288 -5632 21 minecraft:deep_ocean
 base -12288 -5120 27 minecraft:deep_cold_ocean
 base -12288 -4608 41 minecraft:cold_ocean
-base -12288 -4096 91 minecraft:grove
+base -12288 -4096 91 minecraft:old_growth_spruce_taiga
 base -12288 -3584 105 minecraft:plains
 base -12288 -3072 93 minecraft:forest
 base -12288 -2560 101 minecraft:taiga
@@ -965,7 +965,7 @@ base -11776 -13824 36 minecraft:deep_ocean
 base -11776 -13312 28 minecraft:deep_ocean
 base -11776 -12800 38 minecraft:deep_ocean
 base -11776 -12288 34 minecraft:deep_ocean
-base -11776 -11776 92 minecraft:grove
+base -11776 -11776 92 minecraft:forest
 base -11776 -11264 99 minecraft:windswept_hills
 base -11776 -10752 68 minecraft:snowy_taiga
 base -11776 -10240 82 minecraft:snowy_plains
@@ -4228,7 +4228,7 @@ base 13824 -7168 65 minecraft:swamp
 base 13824 -6656 99 minecraft:plains
 base 13824 -6144 76 minecraft:savanna
 base 13824 -5632 101 minecraft:wooded_badlands
-base 13824 -5120 95 minecraft:savanna_plateau
+base 13824 -5120 95 minecraft:savanna
 base 13824 -4608 34 minecraft:ocean
 base 13824 -4096 33 minecraft:deep_cold_ocean
 base 13824 -3584 23 minecraft:deep_cold_ocean
