@@ -461,7 +461,9 @@ public final class RTFSelfTest {
 		check("overworld uses the ReTerraForged generator", rtf);
 		check("the density sliders act in the overworld", raccoonman.reterraforged.world.worldgen.feature.placement.DensityFilter.scalesIn(level.getChunkSource().randomState(), level.registryAccess()));
 		if (rtf) {
-			String low = lowPeaks(((RTFRandomState) (Object) level.getChunkSource().randomState()).generatorContext());
+			GeneratorContext ctx = ((RTFRandomState) (Object) level.getChunkSource().randomState()).generatorContext();
+			// a world made before generation version 5 keeps them
+			String low = ctx.lookup.getHeightmap().lowGroundBiomes() ? lowPeaks(ctx) : "";
 			check("no climate of the peaks on low ground" + low, low.isEmpty());
 		}
 		// the preset's biome modifiers are applied: the forest has the mod's trees instead of vanilla's (on NeoForge
