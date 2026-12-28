@@ -46,6 +46,9 @@ import raccoonman.reterraforged.world.worldgen.util.Seed;
 
 public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns, float badlandsRegions, boolean biomeBalance, float lowlandGroves, @org.jetbrains.annotations.Nullable AltitudeBiomes altitudeBiomes, @org.jetbrains.annotations.Nullable Fjords fjords, @org.jetbrains.annotations.Nullable CoastalCliffs coastalCliffs) {
 
+	// in blocks above the sea, with the beach noise (lowerMountainBiomes)
+	private static final int LOW_GROUND = 18, PEAK_GROUND = 36;
+
 	// a block column as a tile's cell before its filters (TileGenerator, WorldLookup): the terrain, the rivers and the
 	// climate. farColumns (generation version 1): a column a float does not hold is interpolated (FarColumns)
 	public void applyColumn(Cell cell, int x, int z, boolean applyClimate) {
@@ -151,6 +154,7 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 			cell.erosion = Erosion.LEVEL_4.mid();
 			cell.weirdness = Weirdness.MID_SLICE_NORMAL_DESCENDING.mid();
 		}
+		this.lowerMountainBiomes(cell);
 		float riverValleyThreshold = 0.675F;
         if(cell.riverMask < riverValleyThreshold && !isIslandTerrain(cell)) {
         	cell.erosion = 0.445F;
@@ -210,6 +214,23 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         if (this.altitudeBiomes != null) {
         	this.altitudeBiomes.apply(cell, x, z);
         }
+	}
+
+	// The mountains' climate comes from their own noises (Populators, Fjords). A coast or a valley lowers the ground after
+	// that, and it kept the climate of the peaks: frozen peaks a few blocks above the sea (#74). So the slice of the biome
+	// table is limited by the height, the erosion stays (the deep dark is under it): up to LOW_GROUND blocks above the sea the
+	// lowest slice, the ordinary biomes of the climate; up to PEAK_GROUND the middle one, plateaus and slopes but no peaks.
+	// The beach noise (0 to 5 blocks), already in the cell, keeps the borders from being contour lines.
+	private void lowerMountainBiomes(Cell cell) {
+		if (cell.erosion >= Erosion.LEVEL_1.max() || cell.terrain.isVolcano()) {
+			return;
+		}
+		float height = cell.height + cell.beachNoise;
+		if (height >= this.levels.water(PEAK_GROUND)) {
+			return;
+		}
+		float limit = (height < this.levels.water(LOW_GROUND) ? Weirdness.LOW_SLICE_NORMAL_DESCENDING : Weirdness.MID_SLICE_NORMAL_DESCENDING).mid();
+		cell.weirdness = NoiseUtil.clamp(cell.weirdness, limit, -limit);
 	}
 
 	// flat or rolling land above the sea of a Lowland Groves region: the climate of the cherry groves in vanilla's
