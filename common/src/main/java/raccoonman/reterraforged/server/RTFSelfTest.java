@@ -50,7 +50,11 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
 import raccoonman.reterraforged.data.worldgen.preset.settings.StructureSettings;
 import raccoonman.reterraforged.server.stress.RTFEffectTest;
 import raccoonman.reterraforged.server.stress.RTFStressTest;
+import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
+import raccoonman.reterraforged.world.worldgen.biome.Erosion;
+import raccoonman.reterraforged.world.worldgen.biome.Weirdness;
+import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.climate.LatitudeTemperature;
 import raccoonman.reterraforged.world.worldgen.feature.template.SaplingTrees;
 import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature;
@@ -388,6 +392,24 @@ public final class RTFSelfTest {
 		return coldestDesert <= 1.0F && coldestDesert - warmestTemperate > 0.09F ? "" : " (deserts from " + coldestDesert + ", temperate up to " + warmestTemperate + ")";
 	}
 
+	// the ground less than 30 blocks above the sea with the climate of the biome table's peaks (#74), empty without any
+	private static String lowPeaks(GeneratorContext ctx) {
+		Cell cell = new Cell();
+		int found = 0;
+		String first = "";
+		for (int x = -6000; x <= 6000; x += 60) {
+			for (int z = -6000; z <= 6000; z += 60) {
+				ctx.lookup.applyCell(cell.reset(), x, z, true);
+				int above = ctx.levels.scale(cell.height) - ctx.levels.waterY;
+				float slice = Math.abs(cell.weirdness);
+				if (above > 0 && above < 30 && cell.erosion < Erosion.LEVEL_1.max() && slice > Weirdness.PEAK_VARIANT.min() && slice < Weirdness.PEAK_VARIANT.max() && !cell.terrain.isVolcano() && found++ == 0) {
+					first = x + "," + z + " +" + above + " " + cell.terrain.getName();
+				}
+			}
+		}
+		return found == 0 ? "" : " (" + found + " places, " + first + ")";
+	}
+
 	private void check(String name, boolean ok) {
 		this.checks++;
 		if (!ok) this.failed.add(name);
@@ -439,6 +461,10 @@ public final class RTFSelfTest {
 		boolean rtf = (Object) level.getChunkSource().randomState() instanceof RTFRandomState s && s.generatorContext() != null;
 		check("overworld uses the ReTerraForged generator", rtf);
 		check("the density sliders act in the overworld", raccoonman.reterraforged.world.worldgen.feature.placement.DensityFilter.scalesIn(level.getChunkSource().randomState(), level.registryAccess()));
+		if (rtf) {
+			String low = lowPeaks(((RTFRandomState) (Object) level.getChunkSource().randomState()).generatorContext());
+			check("no climate of the peaks on low ground" + low, low.isEmpty());
+		}
 		// the preset's biome modifiers are applied: the forest has the mod's trees instead of vanilla's (on NeoForge
 		// they were left out of the preset datapack, and every tree was vanilla)
 		List<String> features = level.registryAccess().registryOrThrow(Registries.BIOME).get(Biomes.FOREST).getGenerationSettings().features().stream()
