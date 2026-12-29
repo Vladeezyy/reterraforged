@@ -150,8 +150,17 @@ public record ErodeFeature(Config config) implements Feature {
             }
             return;
         }
+        if (volcanic && cell.terrain == TerrainType.VOLCANO_CRATER) {
+            crater(chunk, cell, pos, surfaceY);
+            return;
+        }
 		
         BlockState top = chunk.getBlockState(pos);
+        if (volcanic && (cell.terrain == TerrainType.VOLCANO_CONE || cell.terrain == TerrainType.VOLCANO_SLOPE) && top.is(RTFBlockTags.ROCK)) {
+            // the bare rock of the mountain biomes on the high part of the cone, and at its edge on the slope below
+            erodeRock(config, true, chunk, cell, pos, surfaceY);
+            return;
+        }
         if(top.is(RTFBlockTags.ERODIBLE)) {
             BlockState material = getMaterial(config, rand, cell, pos, top, generator instanceof NoiseBasedChunkGenerator noiseChunkGenerator ? noiseChunkGenerator.generatorSettings().value().defaultBlock() : Blocks.STONE.defaultBlockState());
             if (material != top) {
@@ -180,12 +189,24 @@ public record ErodeFeature(Config config) implements Feature {
     // the rock of its cone and magma and blackstone in its crater. 0 (presets saved before 0.0.20, when the setting did
     // nothing): none
     private static boolean isActiveVolcano(Config config, Cell cell) {
-        if (config.volcanoSurface() <= 0.0F || (cell.terrain != TerrainType.VOLCANO && cell.terrain != TerrainType.VOLCANO_PIPE)) {
+        if (config.volcanoSurface() <= 0.0F || !cell.terrain.isVolcano()) {
             return false;
         }
         long hash = (long) Math.floor(cell.terrainRegionCenterX) * 73856093L ^ (long) Math.floor(cell.terrainRegionCenterZ) * 19349663L;
         hash = (hash ^ (hash >>> 29)) * 0x9E3779B97F4A7C15L;
         return Math.floorMod(hash >>> 11, 10000L) / 10000.0F < config.volcanoSurface();
+    }
+
+    // the whole bowl (generation version 6): blackstone and basalt, and magma in patches, most of it on the floor
+    private static void crater(ChunkAccess chunk, Cell cell, BlockPos.MutableBlockPos pos, int y) {
+        int x = pos.getX();
+        int z = pos.getZ();
+        float patch = ColumnDecorator.sampleNoise(x * 9.0F, z * 9.0F, 1.0F, 0.0F);
+        BlockState rock = ColumnDecorator.sampleNoise(z * 7.0F, x * 7.0F, 1.0F, 0.0F) > 0.55F ? Blocks.BASALT.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+        ColumnDecorator.replaceSolid(chunk, pos.setY(y), patch > 0.5F + 0.25F * Math.min(1.0F, cell.gradient) ? Blocks.MAGMA_BLOCK.defaultBlockState() : rock);
+        for (int dy = 1; dy < 4; dy++) {
+            ColumnDecorator.replaceSolid(chunk, pos.setY(y - dy), rock);
+        }
     }
 
     private static void volcanicCrater(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int y) {

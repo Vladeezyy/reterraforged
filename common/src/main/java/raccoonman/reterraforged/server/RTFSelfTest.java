@@ -247,7 +247,11 @@ public final class RTFSelfTest {
 			String result = RTFBiomeShare.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "step"), IntegerArgumentType.getInteger(ctx, "radius"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		})))).then(Commands.literal("highground").executes(ctx -> {
+		})))).then(Commands.literal("volcanoes").executes(ctx -> {
+			String result = RTFVolcanoTest.run(ctx.getSource().getServer(), 6);
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		})).then(Commands.literal("highground").executes(ctx -> {
 			String result = RTFHighGround.run(ctx.getSource().getServer(), 24);
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;

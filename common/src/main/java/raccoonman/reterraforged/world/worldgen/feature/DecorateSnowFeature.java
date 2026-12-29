@@ -219,7 +219,7 @@ public record DecorateSnowFeature(Config config) implements Feature {
             float var = -ColumnDecorator.sampleNoise(worldX, worldZ, 16, 0);
             float hNoise = rand.compute(worldX, worldZ, 4) * erodeConfig.heightModifier();
             float sNoise = rand.compute(worldX, worldZ, 5) * erodeConfig.slopeModifier();
-            float vModifier = cell.terrain == TerrainType.VOLCANO ? 0.15F : 0F;
+            float vModifier = cell.terrain == TerrainType.VOLCANO || cell.terrain == TerrainType.VOLCANO_SLOPE ? 0.15F : 0F;
             float height = cell.height + var + hNoise + vModifier;
             float steepness = cell.gradient + var + sNoise + vModifier;
             if (snowErosion(erodeConfig, worldX, worldZ, steepness, height)) {
