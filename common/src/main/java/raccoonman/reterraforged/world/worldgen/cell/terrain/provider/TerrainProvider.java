@@ -24,8 +24,8 @@ import raccoonman.reterraforged.world.worldgen.util.Seed;
 
 public class TerrainProvider {
 
-    // plateauBiomes: ClimateSettings.plateauBiomes; biomeBalance: generation version 3
-    public static List<CellPopulator> generateTerrain(Seed seed, TerrainSettings settings, RegionConfig config, Levels levels, HolderGetter<Noise> noiseLookup, float plateauBiomes, boolean biomeBalance) {
+    // plateauBiomes: ClimateSettings.plateauBiomes; biomeBalance: generation version 3; wholeCone: generation version 6
+    public static List<CellPopulator> generateTerrain(Seed seed, TerrainSettings settings, RegionConfig config, Levels levels, HolderGetter<Noise> noiseLookup, float plateauBiomes, boolean biomeBalance, boolean wholeCone) {
     	TerrainSettings.General general = settings.general;
     	float verticalScale = general.globalVerticalScale;
     	boolean fancyMountains = general.fancyMountains;
@@ -52,7 +52,7 @@ public class TerrainProvider {
         unmixable.add(Populators.makeMountains(terrainSeed, ground, settings.mountains, 1.0F, verticalScale, fancyMountains, legacyMountainScaling).sized(settings.mountains.size));
         unmixable.add(Populators.makeMountains2(terrainSeed, ground, settings.mountains, verticalScale, fancyMountains, legacyMountainScaling).sized(settings.mountains.size));
         unmixable.add(Populators.makeMountains3(terrainSeed, ground, settings.mountains, verticalScale, fancyMountains, legacyMountainScaling).sized(settings.mountains.size));
-        unmixable.add(new VolcanoPopulator(terrainSeed, config, levels, sized(settings.volcano)));
+        unmixable.add(new VolcanoPopulator(terrainSeed, config, levels, sized(settings.volcano), wholeCone));
 
         List<TerrainPopulator> mixed = combine(mixable, (t1, t2) -> {
         	return combine(t1, t2, terrainSeed, levels, config.scale() / 2);

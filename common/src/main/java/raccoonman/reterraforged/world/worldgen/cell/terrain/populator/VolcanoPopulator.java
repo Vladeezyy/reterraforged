@@ -18,6 +18,9 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
 public class VolcanoPopulator implements CellPopulator, WeightedPopulator {
+    // how far from the rim (0) to the middle (1) the crater's surface begins
+    private static final float CRATER = 0.3F;
+
     private final Noise cone;
     private final Noise height;
     private final Noise lowlands;
@@ -32,11 +35,14 @@ public class VolcanoPopulator implements CellPopulator, WeightedPopulator {
     private final float weight;
     private final float baseScale;
     private final float verticalScale;
+    private final boolean wholeCone;
     
     // the volcano terrain settings: weight, and since they did nothing before, base scale (the ground under it),
     // vertical scale (the cone's height) and horizontal scale (the cone's and the lowlands' size); at 1 a volcano is
     // the same as before
-    public VolcanoPopulator(Seed seed, RegionConfig region, Levels levels, TerrainSettings.Terrain settings) {
+    // wholeCone (generation version 6, #76): the cone above the foot and the crater have their own terrain types; before,
+    // they kept the type of flat land, all but the very middle of the crater, and so had no volcanic surface
+    public VolcanoPopulator(Seed seed, RegionConfig region, Levels levels, TerrainSettings.Terrain settings, boolean wholeCone) {
         float h = Math.max(0.01F, settings.horizontalScale);
         boolean scaled = settings.horizontalScale != 1.0F;
         float midpoint = 0.3F;
@@ -80,6 +86,7 @@ public class VolcanoPopulator implements CellPopulator, WeightedPopulator {
         this.weight = settings.weight;
         this.baseScale = settings.baseScale;
         this.verticalScale = settings.verticalScale;
+        this.wholeCone = wholeCone;
     }
     
     public float weight() {
@@ -98,7 +105,9 @@ public class VolcanoPopulator implements CellPopulator, WeightedPopulator {
             float delta = (value - maxHeight) * steepnessModifier;
             float range = limit - maxHeight;
             float alpha = delta / range;
-            if (alpha > 0.925F) {
+            if (this.wholeCone) {
+                cell.terrain = alpha > CRATER ? TerrainType.VOLCANO_CRATER : TerrainType.VOLCANO_CONE;
+            } else if (alpha > 0.925F) {
                 cell.terrain = this.inner;
             }
             value = maxHeight - maxHeight / 5.0F * alpha;
@@ -108,7 +117,9 @@ public class VolcanoPopulator implements CellPopulator, WeightedPopulator {
         } else if (value < this.blendUpper) {
             float alpha2 = 1.0F - (value - this.blendLower) / this.blendRange;
             value += this.lowlands.compute(x, z, 0) * alpha2;
-            cell.terrain = this.outer;
+            cell.terrain = this.wholeCone ? TerrainType.VOLCANO_SLOPE : this.outer;
+        } else if (this.wholeCone) {
+            cell.terrain = TerrainType.VOLCANO_CONE;
         }
         cell.height = this.bias * this.baseScale + value * this.verticalScale;
     }
@@ -116,6 +127,8 @@ public class VolcanoPopulator implements CellPopulator, WeightedPopulator {
     public static void modifyVolcanoType(Cell cell, Levels levels) {
         if (cell.terrain == TerrainType.VOLCANO_PIPE && (cell.height < levels.water || cell.riverMask < 0.85F)) {
             cell.terrain = TerrainType.VOLCANO;
+        } else if (cell.terrain == TerrainType.VOLCANO_CRATER && (cell.height < levels.water || cell.riverMask < 0.85F)) {
+            cell.terrain = TerrainType.VOLCANO_CONE;
         }
     }
 }
