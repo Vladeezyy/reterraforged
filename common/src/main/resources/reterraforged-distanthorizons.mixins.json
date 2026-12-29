@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"plugin": "raccoonman.reterraforged.mixin.plugin.DistantHorizonsMixinPlugin",
+	"package": "raccoonman.reterraforged.mixin.distanthorizons",
+	"minVersion": "0.8",
+	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+		"MixinRoughSurfaceHeightFinder",
+		"MixinRoughSurfaceBlockRequest"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

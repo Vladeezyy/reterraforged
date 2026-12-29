@@ -6,6 +6,7 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.Filte
 
 // as in ReTerraForged 0.0.6: the gradient is 1 at most
 public record Steepness(int radius, float scaler, float waterLevel) implements Filter, Visitor {
+	public static final float SCALER = 10.0F;
 
 	@Override
 	public void apply(Filterable cellMap, int seedX, int seedZ, int iterations) {
@@ -31,6 +32,22 @@ public record Steepness(int radius, float scaler, float waterLevel) implements F
 		cell.gradient = Math.min(1.0F, totalHeightDif * this.scaler);
 	}
 	
+	/**
+	 * The gradient apply gives (radius 1, WorldFilters' scale) on an even slope through a place and its neighbours at x + 1
+	 * and z + 1, for land without a tile.
+	 */
+	public static float ofSlope(float height, float east, float south, Levels levels) {
+		float dx = Math.max(east, levels.water) - height;
+		float dz = Math.max(south, levels.water) - height;
+		float total = 0.0F;
+		for (int z = -1; z <= 2; ++z) {
+			for (int x = -1; x <= 2; ++x) {
+				total += Math.abs(dx * x + dz * z);
+			}
+		}
+		return Math.min(1.0F, total * SCALER);
+	}
+
 	public static Steepness make(int radius, float scaler, Levels levels) {
 		return new Steepness(radius, scaler, levels.water);
 	}
