@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.server.RTFMinecraftServer;
-import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature.Config;
+import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature.Config;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.DecoratorConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorator;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorators;
@@ -33,9 +33,14 @@ import raccoonman.reterraforged.world.worldgen.feature.template.template.Dimensi
 import raccoonman.reterraforged.world.worldgen.feature.template.template.FeatureTemplate;
 import raccoonman.reterraforged.world.worldgen.feature.template.template.TemplateContext;
 
-public class TemplateFeature extends Feature<Config<?>> {
+/**
+ * Trees and huge mushrooms from templates (the registry name stays "template"). "Tree" in the class name matters: Distant
+ * Horizons 3.5+ grows its far trees from the biomes' features and knows another mod's tree only by the word in the name of
+ * its Feature class; as TemplateFeature none of ours was there, and every forest of the preset was bare in the distance.
+ */
+public class TemplateTreeFeature extends Feature<Config<?>> {
 
-	public TemplateFeature(Codec<Config<?>> codec) {
+	public TemplateTreeFeature(Codec<Config<?>> codec) {
 		super(codec);
 	}
 
