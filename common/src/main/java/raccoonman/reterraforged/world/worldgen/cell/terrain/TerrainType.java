@@ -38,6 +38,11 @@ public class TerrainType {
     public static final Terrain ISLAND_MOUNTAINS = registerMountain("island_mountains", TerrainCategory.ISLAND);
     // last: the numbers of the others stay the same
     public static final Terrain DELTA = registerDelta("delta", TerrainCategory.WETLAND);
+    // generation version 6 (#76), a volcano from its foot (VOLCANO) up: its lower slope, the cone above that and the crater
+    // inside the rim (instead of VOLCANO_PIPE)
+    public static final Terrain VOLCANO_SLOPE = registerVolcano("volcano_slope", TerrainCategory.HIGHLAND);
+    public static final Terrain VOLCANO_CONE = registerVolcano("volcano_cone", TerrainCategory.HIGHLAND);
+    public static final Terrain VOLCANO_CRATER = registerVolcano("volcano_crater", TerrainCategory.HIGHLAND);
 
     public static void forEach(Consumer<Terrain> action) {
         TerrainType.REGISTRY.forEach(action);
