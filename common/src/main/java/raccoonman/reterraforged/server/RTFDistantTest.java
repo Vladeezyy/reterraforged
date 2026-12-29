@@ -42,7 +42,7 @@ public final class RTFDistantTest {
 	private RTFDistantTest() {
 	}
 
-	private record Column(int ground, BlockState top, boolean water, boolean leaves) {
+	private record Column(int ground, BlockState top, boolean water, boolean leaves, boolean snow) {
 	}
 
 	public static String run(MinecraftServer server, int areas) {
@@ -104,7 +104,7 @@ public final class RTFDistantTest {
 		for (int x = 0; x < AREA; x += 4) for (int z = 0; z < AREA; z += 4) {
 			Cell cell = new Cell();
 			context.lookup.applyCell(cell, area[0] + x, area[1] + z, tile, false);
-			columns.put(ChunkPos.asLong(area[0] + x, area[1] + z), new Column(context.levels.scale(cell.height), Blocks.STONE.defaultBlockState(), cell.height <= context.levels.water, false));
+			columns.put(ChunkPos.asLong(area[0] + x, area[1] + z), new Column(context.levels.scale(cell.height), Blocks.STONE.defaultBlockState(), cell.height <= context.levels.water, false, false));
 		}
 		return columns;
 	}
@@ -169,7 +169,7 @@ public final class RTFDistantTest {
 		if (fars.isEmpty()) return "[RTF distant] " + name + " none";
 		List<Integer> offs = new ArrayList<>();
 		Map<String, Integer> tops = new HashMap<>();
-		int n = 0, water = 0, sameTop = 0, leavesReal = 0, leavesFar = 0;
+		int n = 0, water = 0, sameTop = 0, leavesReal = 0, leavesFar = 0, snowReal = 0, snowFar = 0, snowWrong = 0;
 		long signed = 0;
 		for (var entry : fars.entrySet()) {
 			Column real = reals.get(entry.getKey()), far = entry.getValue();
@@ -179,7 +179,11 @@ public final class RTFDistantTest {
 			if (far.water != real.water) water++;
 			if (far.leaves) leavesFar++;
 			if (real.leaves) leavesReal++;
-			if (far.top.getBlock() == real.top.getBlock()) {
+			if (far.snow) snowFar++;
+			if (real.snow) snowReal++;
+			if (far.snow != real.snow) snowWrong++;
+			// under snow the ground is not seen
+			if (far.top.getBlock() == real.top.getBlock() || far.snow && real.snow) {
 				sameTop++;
 			} else {
 				tops.merge(name(real.top) + "->" + name(far.top), 1, Integer::sum);
@@ -191,9 +195,9 @@ public final class RTFDistantTest {
 		int all = n;
 		tops.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(8)
 			.forEach((e) -> wrong.append(String.format(Locale.ROOT, " %s %.1f%%", e.getKey(), 100.0 * e.getValue() / all)));
-		return String.format(Locale.ROOT, "[RTF distant] %s at %d %d columns=%d height off mean=%.2f signed=%.2f p50=%d p95=%d max=%d over4=%.1f%% water wrong=%.1f%% top right=%.1f%% leaves real=%.1f%% far=%.1f%% | wrong tops:%s",
+		return String.format(Locale.ROOT, "[RTF distant] %s at %d %d columns=%d height off mean=%.2f signed=%.2f p50=%d p95=%d max=%d over4=%.1f%% water wrong=%.1f%% top right=%.1f%% leaves real=%.1f%% far=%.1f%% snow real=%.1f%% far=%.1f%% wrong=%.1f%% | wrong tops:%s",
 			name, area[0], area[1], n, offs.stream().mapToInt(Integer::intValue).average().orElse(0), signed / (double) n, offs.get(n / 2), offs.get(n * 95 / 100), offs.get(n - 1),
-			100.0 * over4 / n, 100.0 * water / n, 100.0 * sameTop / n, 100.0 * leavesReal / n, 100.0 * leavesFar / n, wrong);
+			100.0 * over4 / n, 100.0 * water / n, 100.0 * sameTop / n, 100.0 * leavesReal / n, 100.0 * leavesFar / n, 100.0 * snowReal / n, 100.0 * snowFar / n, 100.0 * snowWrong / n, wrong);
 	}
 
 	// the area's columns in built chunks, all asked for at once: built side by side instead of one after the other
@@ -222,20 +226,21 @@ public final class RTFDistantTest {
 	private static Column real(ServerLevel level, int x, int z) {
 		ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15), z);
-		boolean water = false, leaves = false;
+		boolean water = false, leaves = false, snow = false;
 		while (pos.getY() > level.getMinBuildHeight()) {
 			BlockState state = chunk.getBlockState(pos);
 			water |= state.getFluidState().is(FluidTags.WATER) || state.is(Blocks.ICE);
 			leaves |= state.is(BlockTags.LEAVES);
-			if (!state.isAir() && !cover(state)) return new Column(pos.getY(), state, water, leaves);
+			snow |= state.is(BlockTags.SNOW);
+			if (!state.isAir() && !cover(state)) return new Column(pos.getY(), state, water, leaves, snow);
 			pos.move(0, -1, 0);
 		}
-		return new Column(pos.getY(), Blocks.AIR.defaultBlockState(), water, leaves);
+		return new Column(pos.getY(), Blocks.AIR.defaultBlockState(), water, leaves, snow);
 	}
 
 	// DH's points: heights above the world's floor, top first
 	private static Column far(ServerLevel level, List<?> points) throws Exception {
-		boolean water = false, leaves = false;
+		boolean water = false, leaves = false, snow = false;
 		int highest = Integer.MIN_VALUE;
 		BlockState top = Blocks.AIR.defaultBlockState();
 		for (Object point : points) {
@@ -244,12 +249,13 @@ public final class RTFDistantTest {
 			if (!(raw instanceof BlockState state) || state.isAir()) continue;
 			water |= state.getFluidState().is(FluidTags.WATER) || state.is(Blocks.ICE);
 			leaves |= state.is(BlockTags.LEAVES);
+			snow |= state.is(BlockTags.SNOW);
 			int y = point.getClass().getField("topYBlockPos").getInt(point);
 			if (!cover(state) && y > highest) {
 				highest = y;
 				top = state;
 			}
 		}
-		return new Column(highest == Integer.MIN_VALUE ? level.getMinBuildHeight() : highest + level.getMinBuildHeight() - 1, top, water, leaves);
+		return new Column(highest == Integer.MIN_VALUE ? level.getMinBuildHeight() : highest + level.getMinBuildHeight() - 1, top, water, leaves, snow);
 	}
 }
