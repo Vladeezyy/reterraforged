@@ -38,6 +38,8 @@
 # also by the height above the sea (#52).
 # SNOWSLOPE=<spots> snow on steep cold ground on chunk edges against inside ("rtf snowslope", run/snowslope-<loader>/).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
+# VOLCANOES=1 with PRESET=set:miscellaneous().volcanoBiomeUsage=1;terrain().volcano.weight=5: what the volcanoes are made of, by their
+# parts and height ("rtf volcanoes", #76).
 # SURFACEMAPS="<biome> ..." ("<biome>/steep": its steepest place) maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
 # GROUNDCOVER=1|"forest plains"|villages fallen trees and boulders in new chunks of several biomes, or of these ("rtf groundcover").
 # ORES=1 with PRESET=set:world().properties.worldDepth=256;world().properties.oresFollowDepth=true: the ores below y -64 ("rtf ores", #72).
@@ -469,6 +471,13 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF highground\] \(rtf\|FAIL\)' 1500
         grep -o 'RTF highground\] [rF].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
         cp "$dir/rtf-highground-rtf.txt" "run/highground-$loader.txt" 2>/dev/null
+    fi
+    # VOLCANOES=1: the blocks of the six nearest volcanoes ("rtf volcanoes", #76)
+    if [ -n "$VOLCANOES" ] && [ -z "$NOPRESET" ]; then
+        echo "rtf volcanoes" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF volcanoes\] \(PASS\|FAIL\)' 600
+        grep -o 'RTF volcanoes\] .*' "$dir/console.log" | cut -c1-200 | sed 's/^/  /'
+        grep -q 'RTF volcanoes\] PASS' "$dir/console.log" || FAILS=$((FAILS + 1))
     fi
     # SNOWSLOPE=<spots>: snow on steep ground of cold biomes on chunk edges against inside ("rtf snowslope"), the maps in
     # run/snowslope-<loader>/
