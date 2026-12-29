@@ -145,7 +145,12 @@ public final class RTFDistantTest {
 	private static boolean surfaceRules(Object generator) throws Exception {
 		var params = generator.getClass().getDeclaredField("genParams");
 		params.setAccessible(true);
-		var finder = params.getType().getDeclaredField("surfaceBlockFinder");
+		java.lang.reflect.Field finder;
+		try {
+			finder = params.getType().getDeclaredField("surfaceBlockFinder");
+		} catch (NoSuchFieldException e) {
+			return true; // DH 3.4 has no surface rules there
+		}
 		finder.setAccessible(true);
 		return (boolean) finder.getType().getMethod("isUsingSurfaceRules").invoke(finder.get(params.get(generator)));
 	}

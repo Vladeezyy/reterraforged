@@ -6,6 +6,7 @@ import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.service.MixinService;
 
 import raccoonman.reterraforged.platform.ModLoaderUtil;
 
@@ -14,6 +15,7 @@ import raccoonman.reterraforged.platform.ModLoaderUtil;
  * version whose classes changed only loses them (its far land is then as DH makes it) and the game starts all the same.
  */
 public class DistantHorizonsMixinPlugin implements IMixinConfigPlugin {
+	private static final String HEIGHT_FINDER = "com.seibel.distanthorizons.common.wrappers.worldGeneration.roughSurface.height.DhRoughSurfaceHeightFinder";
 
 	@Override
 	public void onLoad(String mixinPackage) {
@@ -26,16 +28,25 @@ public class DistantHorizonsMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return ModLoaderUtil.isLoaded("distanthorizons");
+		return true;
 	}
 
 	@Override
 	public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
 	}
 
+	// listed here and not in the config: a missing class (DH before 3.5) is then no warning in the log
 	@Override
 	public List<String> getMixins() {
-		return null;
+		return ModLoaderUtil.isLoaded("distanthorizons") && exists(HEIGHT_FINDER) ? List.of("MixinRoughSurfaceHeightFinder", "MixinRoughSurfaceBlockRequest") : null;
+	}
+
+	private static boolean exists(String name) {
+		try {
+			return MixinService.getService().getBytecodeProvider().getClassNode(name) != null;
+		} catch (Exception e) {
+			return false;
+		}
 	}
 
 	@Override
