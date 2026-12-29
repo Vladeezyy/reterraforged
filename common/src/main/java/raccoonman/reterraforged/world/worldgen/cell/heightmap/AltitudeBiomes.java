@@ -6,6 +6,8 @@ import raccoonman.reterraforged.world.worldgen.biome.Continentalness;
 import raccoonman.reterraforged.world.worldgen.biome.Erosion;
 import raccoonman.reterraforged.world.worldgen.biome.Weirdness;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.terrain.Terrain;
+import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
@@ -62,8 +64,13 @@ public final class AltitudeBiomes {
 		return new AltitudeBiomes(water + blocks * unit, water + blocks * SLOPE_FACTOR * unit, water + blocks * PEAK_FACTOR * unit, blocks / 7.0F * unit, noise);
 	}
 
+	// the high part of a volcano (VOLCANO_CONE and VOLCANO_CRATER, flat land before generation version 6) has them
+	private static boolean isVolcanoFoot(Terrain terrain) {
+		return terrain == TerrainType.VOLCANO || terrain == TerrainType.VOLCANO_SLOPE || terrain == TerrainType.VOLCANO_PIPE;
+	}
+
 	public void apply(Cell cell, float x, float z) {
-		if (cell.height < this.lowest || cell.terrain.isRiver() || cell.terrain.isLake() || cell.terrain.isWetland() || cell.terrain.isVolcano()) {
+		if (cell.height < this.lowest || cell.terrain.isRiver() || cell.terrain.isLake() || cell.terrain.isWetland() || isVolcanoFoot(cell.terrain)) {
 			return;
 		}
 		float height = cell.height + (NoiseUtil.clamp(this.noise.compute(x, z, 0), 0.0F, 1.0F) * 2.0F - 1.0F) * this.jitter;
