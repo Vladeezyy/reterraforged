@@ -38,6 +38,8 @@ public final class RTFDistantTest {
 	private static final int WIDTH = 64;
 	// blocks
 	private static final int AREA = 256;
+	// the thread's own time: the wall clock says more about what else runs on the machine
+	private static final java.lang.management.ThreadMXBean CPU = java.lang.management.ManagementFactory.getThreadMXBean();
 
 	private RTFDistantTest() {
 	}
@@ -80,9 +82,9 @@ public final class RTFDistantTest {
 				Map<Long, Column> far = new HashMap<>();
 				for (int x = Math.floorDiv(area[0], width); x * width < area[0] + AREA; x++) for (int z = Math.floorDiv(area[1], width); z * width < area[1] + AREA; z++) {
 					Object source = create.invoke(null, (long) encode.invoke(null, (byte) (detail + 6), x, z));
-					long t0 = System.nanoTime();
+					long t0 = CPU.getCurrentThreadCpuTime();
 					generate.invoke(generator, (x * width) >> 4, (z * width) >> 4, x, z, (byte) detail, source, mode, (Consumer<Object>) (done) -> {});
-					times.add(System.nanoTime() - t0);
+					times.add(CPU.getCurrentThreadCpuTime() - t0);
 					for (int cx = 0; cx < WIDTH; cx++) for (int cz = 0; cz < WIDTH; cz++) {
 						long at = ChunkPos.asLong(x * width + (cx << detail), z * width + (cz << detail));
 						if (real.containsKey(at)) far.put(at, far(level, (List<?>) column.invoke(source, cx, cz)));
@@ -111,7 +113,7 @@ public final class RTFDistantTest {
 
 	private static String timing(List<Long> times) {
 		times.sort(null);
-		return String.format(Locale.ROOT, " | ms/section=%.1f (%d sections)", times.get(times.size() / 2) / 1e6, times.size());
+		return String.format(Locale.ROOT, " | CPU ms/section=%.1f (%d sections)", times.get(times.size() / 2) / 1e6, times.size());
 	}
 
 	// squares of 16 x 16 chunks: the steepest land of 300 places first, then land as it comes (a vanilla world: as it comes)
