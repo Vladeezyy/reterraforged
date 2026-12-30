@@ -52,7 +52,7 @@ import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceModifier;
 import raccoonman.reterraforged.world.worldgen.feature.chance.RTFChanceModifiers;
-import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature;
+import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.DecoratorConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorator;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TreeContext;
@@ -296,11 +296,11 @@ public class PresetConfiguredFeatures {
 	}
 
 	
-	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates) {
+	private static TemplateTreeFeature.Config<?> makeTree(float variety, List<Identifier> templates) {
 		return makeTree(variety, templates, 3);
 	}
 
-	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates, int baseExtension) {
+	private static TemplateTreeFeature.Config<?> makeTree(float variety, List<Identifier> templates, int baseExtension) {
 		return makeTree(variety, templates, ImmutableList.of(), baseExtension);
 	}
 	
@@ -328,8 +328,8 @@ public class PresetConfiguredFeatures {
 		return Holder.direct(new PlacedFeature(Holder.direct(new ConfiguredFeature<>(RTFFeatures.TEMPLATE, makeTree(variety, templates, decorators, 3))), ImmutableList.of(PlacementUtils.filteredByBlockSurvival(sapling))));
 	}
 
-	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, int baseExtension) {
-		return new TemplateFeature.Config<>(templates, TemplatePlacements.tree(), new PasteConfig(baseExtension, false, true, false, false), new DecoratorConfig<>(decorators, ImmutableMap.of()), variety);
+	private static TemplateTreeFeature.Config<?> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, int baseExtension) {
+		return new TemplateTreeFeature.Config<>(templates, TemplatePlacements.tree(), new PasteConfig(baseExtension, false, true, false, false), new DecoratorConfig<>(decorators, ImmutableMap.of()), variety);
 	}
 	
 	private static ChanceFeature.Config makeChance(ChanceFeature.Entry... entries) {

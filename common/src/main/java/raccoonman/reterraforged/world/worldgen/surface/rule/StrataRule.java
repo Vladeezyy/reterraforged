@@ -18,7 +18,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +25,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.SurfaceRules.Context;
 import raccoonman.reterraforged.RTFCommon;
-import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
@@ -174,7 +172,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		@Override
 		public BlockState tryApply(int x, int y, int z) {
         	if(this.lastUpdateXZ != this.surfaceContext.lastUpdateXZ) {
-        		this.initBuffer(x, z);
+        		this.initBuffer(x, y, z);
         		this.lastUpdateXZ = this.surfaceContext.lastUpdateXZ;
         	}
         	
@@ -193,7 +191,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
         	return last != null ? last.material() : null;
 		}
 		
-		private void initBuffer(int x, int z) {
+		private void initBuffer(int x, int y0, int z) {
         	this.layers = this.selectLayers(x, z);
 			int layerCount = this.layers.size();
 			
@@ -203,8 +201,11 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	        
             int localX = this.surfaceContext.blockX & 0xF;
             int localZ = this.surfaceContext.blockZ & 0xF;
-            int height = this.surfaceContext.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
-            this.plainAbove = this.soilOverStrata && this.underLevelSoil(localX, localZ, height) ? height - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
+            // no chunk: another mod asks for one column from the seed (Distant Horizons 3.5+), from its top down; an exception
+            // here made it give up the surface rules, and with them the far trees, for the whole world
+            boolean chunk = this.surfaceContext.chunk != null;
+            int height = chunk ? this.surfaceContext.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) : y0;
+            this.plainAbove = chunk && this.soilOverStrata && this.underLevelSoil(localX, localZ, height) ? height - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
 
             float sum = 0.0F;
             for(int i = 0; i < layerCount; i++) {
