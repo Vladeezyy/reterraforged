@@ -25,12 +25,14 @@
 package raccoonman.reterraforged.world.worldgen.feature.placement.poisson;
 
 import com.mojang.serialization.MapCodec;
+import org.jetbrains.annotations.Nullable;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 
 public class BiomeVariance implements Noise {
-    public static final BiomeVariance NONE = new BiomeVariance(null, 0.0F) {
+    public static final BiomeVariance NONE = new BiomeVariance((Tile.Chunk) null, 0.0F) {
 
     	@Override
         public float compute(float x, float y, int seed) {
@@ -45,17 +47,35 @@ public class BiomeVariance implements Noise {
 
     private final float fade;
     private final float range;
+    @Nullable
     private final Tile.Chunk chunk;
+    // without a tile: the cells of the places asked about
+    @Nullable
+    private final WorldLookup lookup;
 
     public BiomeVariance(Tile.Chunk chunk, float fade) {
+        this(chunk, null, fade);
+    }
+
+    public BiomeVariance(WorldLookup lookup, float fade) {
+        this(null, lookup, fade);
+    }
+
+    private BiomeVariance(@Nullable Tile.Chunk chunk, @Nullable WorldLookup lookup, float fade) {
         this.chunk = chunk;
+        this.lookup = lookup;
         this.fade = fade;
         this.range = fade - MIN_FADE;
     }
 
     @Override
 	public float compute(float x, float z, int seed) {
-        Cell cell = this.chunk.getCell((int) x, (int) z);
+        Cell cell;
+        if (this.lookup != null) {
+            this.lookup.applyCell(cell = new Cell(), (int) x, (int) z, true);
+        } else {
+            cell = this.chunk.getCell((int) x, (int) z);
+        }
         float edge = 0.02F + cell.biomeRegionEdge;
 
         if (edge >= this.fade) {

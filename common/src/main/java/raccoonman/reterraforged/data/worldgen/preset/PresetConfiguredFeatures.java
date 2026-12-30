@@ -47,7 +47,7 @@ import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceModifier;
 import raccoonman.reterraforged.world.worldgen.feature.chance.RTFChanceModifiers;
-import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature;
+import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.DecoratorConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorator;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TreeContext;
@@ -165,30 +165,30 @@ public class PresetConfiguredFeatures {
 			Holder<PlacedFeature> jungleHuge = placedFeatures.getOrThrow(PresetPlacedFeatures.JUNGLE_HUGE);
 			Holder<PlacedFeature> jungleBush = placedFeatures.getOrThrow(TreePlacements.JUNGLE_BUSH);
 
-			ctx.register(OAK_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_SMALL)));
-			ctx.register(MEADOW_TREE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_SMALL, beeNest(1.0F), 3)));
-			ctx.register(OAK_FOREST, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_FOREST)));
-			ctx.register(OAK_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.OAK_LARGE)));
-			ctx.register(BIRCH_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BIRCH_SMALL)));
-			ctx.register(BIRCH_FOREST, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BIRCH_FOREST)));
-			ctx.register(BIRCH_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BIRCH_LARGE)));
-			ctx.register(ACACIA_BUSH, new TemplateFeature(makeTree(variety, PresetTemplatePaths.ACACIA_BUSH, 2)));
-			ctx.register(ACACIA_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.ACACIA_SMALL)));
-			ctx.register(ACACIA_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.ACACIA_LARGE)));
-			ctx.register(DARK_OAK_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.DARK_OAK_SMALL)));
-			ctx.register(DARK_OAK_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.DARK_OAK_LARGE)));
-			ctx.register(HUGE_BROWN_MUSHROOM, new TemplateFeature(makeTree(variety, PresetTemplatePaths.BROWN_MUSHROOM, 0)));
-			ctx.register(HUGE_RED_MUSHROOM, new TemplateFeature(makeTree(variety, PresetTemplatePaths.RED_MUSHROOM)));
-			ctx.register(WILLOW_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.WILLOW_SMALL)));
-			ctx.register(WILLOW_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.WILLOW_LARGE)));
-			ctx.register(PINE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.PINE)));
-			ctx.register(SPRUCE_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.SPRUCE_SMALL)));
-			ctx.register(SPRUCE_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.SPRUCE_LARGE)));
-			ctx.register(REDWOOD_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.REDWOOD_LARGE)));
-			ctx.register(REDWOOD_HUGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.REDWOOD_HUGE)));
-			ctx.register(JUNGLE_SMALL, new TemplateFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_SMALL)));
-			ctx.register(JUNGLE_LARGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_LARGE)));
-			ctx.register(JUNGLE_HUGE, new TemplateFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_HUGE)));
+			ctx.register(OAK_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.OAK_SMALL)));
+			ctx.register(MEADOW_TREE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.OAK_SMALL, beeNest(1.0F), 3)));
+			ctx.register(OAK_FOREST, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.OAK_FOREST)));
+			ctx.register(OAK_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.OAK_LARGE)));
+			ctx.register(BIRCH_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.BIRCH_SMALL)));
+			ctx.register(BIRCH_FOREST, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.BIRCH_FOREST)));
+			ctx.register(BIRCH_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.BIRCH_LARGE)));
+			ctx.register(ACACIA_BUSH, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.ACACIA_BUSH, 2)));
+			ctx.register(ACACIA_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.ACACIA_SMALL)));
+			ctx.register(ACACIA_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.ACACIA_LARGE)));
+			ctx.register(DARK_OAK_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.DARK_OAK_SMALL)));
+			ctx.register(DARK_OAK_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.DARK_OAK_LARGE)));
+			ctx.register(HUGE_BROWN_MUSHROOM, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.BROWN_MUSHROOM, 0)));
+			ctx.register(HUGE_RED_MUSHROOM, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.RED_MUSHROOM)));
+			ctx.register(WILLOW_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.WILLOW_SMALL)));
+			ctx.register(WILLOW_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.WILLOW_LARGE)));
+			ctx.register(PINE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.PINE)));
+			ctx.register(SPRUCE_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.SPRUCE_SMALL)));
+			ctx.register(SPRUCE_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.SPRUCE_LARGE)));
+			ctx.register(REDWOOD_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.REDWOOD_LARGE)));
+			ctx.register(REDWOOD_HUGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.REDWOOD_HUGE)));
+			ctx.register(JUNGLE_SMALL, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_SMALL)));
+			ctx.register(JUNGLE_LARGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_LARGE)));
+			ctx.register(JUNGLE_HUGE, new TemplateTreeFeature(makeTree(variety, PresetTemplatePaths.JUNGLE_HUGE)));
 			
 			
 			// bee nests, as on the vanilla trees these replace (plains 5 %, flower forests 2 %, forests and birch
@@ -291,11 +291,11 @@ public class PresetConfiguredFeatures {
 	}
 
 	
-	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates) {
+	private static TemplateTreeFeature.Config<?> makeTree(float variety, List<Identifier> templates) {
 		return makeTree(variety, templates, 3);
 	}
 
-	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates, int baseExtension) {
+	private static TemplateTreeFeature.Config<?> makeTree(float variety, List<Identifier> templates, int baseExtension) {
 		return makeTree(variety, templates, ImmutableList.of(), baseExtension);
 	}
 	
@@ -320,11 +320,11 @@ public class PresetConfiguredFeatures {
 	}
 
 	private static Holder<PlacedFeature> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, Block sapling) {
-		return Holder.direct(new PlacedFeature(Holder.direct(new TemplateFeature(makeTree(variety, templates, decorators, 3))), ImmutableList.of(PlacementUtils.filteredByBlockSurvival(sapling))));
+		return Holder.direct(new PlacedFeature(Holder.direct(new TemplateTreeFeature(makeTree(variety, templates, decorators, 3))), ImmutableList.of(PlacementUtils.filteredByBlockSurvival(sapling))));
 	}
 
-	private static TemplateFeature.Config<?> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, int baseExtension) {
-		return new TemplateFeature.Config<>(templates, TemplatePlacements.tree(), new PasteConfig(baseExtension, false, true, false, false), new DecoratorConfig<>(decorators, ImmutableMap.of()), variety);
+	private static TemplateTreeFeature.Config<?> makeTree(float variety, List<Identifier> templates, List<TemplateDecorator<TreeContext>> decorators, int baseExtension) {
+		return new TemplateTreeFeature.Config<>(templates, TemplatePlacements.tree(), new PasteConfig(baseExtension, false, true, false, false), new DecoratorConfig<>(decorators, ImmutableMap.of()), variety);
 	}
 	
 	private static ChanceFeature.Config makeChance(ChanceFeature.Entry... entries) {

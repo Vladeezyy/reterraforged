@@ -65,10 +65,10 @@ public final class SaplingTrees {
 		}
 		// the world's own tree: a world made by an older version, or a datapack, may have none or another feature
 		Feature template = features.getValue(tree.templates().get(random.nextInt(tree.templates().size())));
-		if (!(template instanceof TemplateFeature templateFeature)) {
+		if (!(template instanceof TemplateTreeFeature templateFeature)) {
 			return null;
 		}
-		boolean placed = TemplateFeature.growSapling(serverLevel, random, pos, withoutBushes(templateFeature.config()), tree.twoByTwo(), tree.beeNest());
+		boolean placed = TemplateTreeFeature.growSapling(serverLevel, random, pos, withoutBushes(templateFeature.config()), tree.twoByTwo(), tree.beeNest());
 		if (placed) {
 			grown++;
 		}
@@ -76,9 +76,9 @@ public final class SaplingTrees {
 	}
 
 	// a sapling grows a tree, as Minecraft's: not one of the bushes 3 or 4 blocks high the small trees' lists have
-	private static <T extends TemplateContext> TemplateFeature.Config<T> withoutBushes(TemplateFeature.Config<T> config) {
+	private static <T extends TemplateContext> TemplateTreeFeature.Config<T> withoutBushes(TemplateTreeFeature.Config<T> config) {
 		List<Identifier> trees = config.templates().stream().filter((template) -> !template.getPath().contains("bush")).toList();
-		return trees.isEmpty() || trees.size() == config.templates().size() ? config : new TemplateFeature.Config<>(trees, config.placement(), config.paste(), config.decorator());
+		return trees.isEmpty() || trees.size() == config.templates().size() ? config : new TemplateTreeFeature.Config<>(trees, config.placement(), config.paste(), config.decorator());
 	}
 
 	private record Tree(boolean twoByTwo, float beeNest, List<ResourceKey<Feature>> templates) {

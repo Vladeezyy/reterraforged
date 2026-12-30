@@ -17,12 +17,11 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.server.RTFMinecraftServer;
-import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature.Config;
+import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature.Config;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.DecoratorConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorator;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TemplateDecorators;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TreeContext;
-import raccoonman.reterraforged.world.worldgen.feature.template.paste.Paste;
 import raccoonman.reterraforged.world.worldgen.feature.template.paste.PasteConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.paste.PasteType;
 import raccoonman.reterraforged.world.worldgen.feature.template.placement.TemplatePlacement;
@@ -31,12 +30,17 @@ import raccoonman.reterraforged.world.worldgen.feature.template.template.Feature
 import raccoonman.reterraforged.world.worldgen.feature.template.template.TemplateContext;
 import raccoonman.reterraforged.world.worldgen.feature.util.PlaceContext;
 
-public record TemplateFeature(Config<?> config) implements Feature {
-	public static final MapCodec<TemplateFeature> CODEC = Config.CODEC.fieldOf("config").xmap(TemplateFeature::new, TemplateFeature::config);
+/**
+ * Trees and huge mushrooms from templates (the registry name stays "template"). "Tree" in the class name matters: Distant
+ * Horizons 3.5+ grows its far trees from the biomes' features and knows another mod's tree only by the word in the name of
+ * its Feature class; as TemplateFeature none of ours was there, and every forest of the preset was bare in the distance.
+ */
+public record TemplateTreeFeature(Config<?> config) implements Feature {
+	public static final MapCodec<TemplateTreeFeature> CODEC = Config.CODEC.fieldOf("config").xmap(TemplateTreeFeature::new, TemplateTreeFeature::config);
 
 
 	@Override
-	public MapCodec<TemplateFeature> codec() {
+	public MapCodec<TemplateTreeFeature> codec() {
 		return CODEC;
 	}
 

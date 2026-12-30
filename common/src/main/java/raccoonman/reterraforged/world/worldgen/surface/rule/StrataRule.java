@@ -25,7 +25,7 @@ import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
 import org.jetbrains.annotations.Nullable;
 import raccoonman.reterraforged.mixin.MaterialRuleContextAccessor;
 import raccoonman.reterraforged.RTFCommon;
-import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
+import raccoonman.reterraforged.compat.distanthorizons.FarLand;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
@@ -57,7 +57,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	public RuleEvaluator compile(MaterialRuleContext ctx) {
 		MaterialRuleContextAccessor accessor = (MaterialRuleContextAccessor) (Object) ctx;
 		ChunkAccess chunk = RTFSurfaceSystem.BUILDING_CHUNK.get();
-		if(chunk != null && accessor.reterraforged$system() instanceof RTFSurfaceSystem rtfSurfaceSystem && (Object) accessor.reterraforged$randomState() instanceof RTFRandomState rtfRandomState && rtfRandomState.generatorContext() != null) {
+		// and one column at a time from the seed for Distant Horizons 3.5+, without a chunk
+		if((chunk != null || FarLand.compilingRules()) && accessor.reterraforged$system() instanceof RTFSurfaceSystem rtfSurfaceSystem && (Object) accessor.reterraforged$randomState() instanceof RTFRandomState rtfRandomState && rtfRandomState.generatorContext() != null) {
 			boolean soilOverStrata = rtfRandomState.generatorContext().preset.world().properties.fixes(SOIL_OVER_STRATA_VERSION);
 			return new Source(chunk, rtfRandomState.seed(this.selector.value()), rtfSurfaceSystem.getOrCreateStrata(this.name, this::generateStrata), soilOverStrata);
 		} else {
@@ -152,19 +153,22 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	}
 	
 	private class Source implements RuleEvaluator {
+		@Nullable
 		private ChunkAccess chunk;
 		private Noise selector;
 		private List<List<Layer>> strata;
 		private List<Layer> layers;
 		private float[] depthBuffer;
 		private int lastX, lastZ;
+		// the column's top without a chunk (Distant Horizons' far land)
+		private int farTop;
 		private boolean initialized;
 		private final boolean soilOverStrata;
 		// no strata above this y in the column (soilOverStrata)
 		private int plainAbove;
 		private final BlockPos.MutableBlockPos top = new BlockPos.MutableBlockPos();
 		
-		public Source(ChunkAccess chunk, Noise selector, List<List<Layer>> strata, boolean soilOverStrata) {
+		public Source(@Nullable ChunkAccess chunk, Noise selector, List<List<Layer>> strata, boolean soilOverStrata) {
 			this.chunk = chunk;
 			this.selector = selector;
 			this.strata = strata;
@@ -174,8 +178,9 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
         @Nullable
 		@Override
 		public BlockState tryApply(int x, int y, int z) {
-        	if(!this.initialized || this.lastX != x || this.lastZ != z) {
-        		this.initBuffer(x, z);
+        	// without a chunk y is the column's top the first time it is asked about, then goes down
+        	if(!this.initialized || this.lastX != x || this.lastZ != z || this.chunk == null && y >= this.farTop) {
+        		this.initBuffer(x, y, z);
         		this.lastX = x;
         		this.lastZ = z;
         		this.initialized = true;
@@ -196,7 +201,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
         	return last != null ? last.material() : null;
 		}
 		
-		private void initBuffer(int x, int z) {
+		private void initBuffer(int x, int topY, int z) {
+        	this.farTop = topY;
         	this.layers = this.selectLayers(x, z);
 			int layerCount = this.layers.size();
 			
@@ -206,8 +212,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	        
             int localX = x & 0xF;
             int localZ = z & 0xF;
-            int height = this.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
-            this.plainAbove = this.soilOverStrata && this.underLevelSoil(x, z, localX, localZ, height) ? height - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
+            int height = this.chunk != null ? this.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) : topY;
+            this.plainAbove = this.chunk != null && this.soilOverStrata && this.underLevelSoil(x, z, localX, localZ, height) ? height - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
 
             float sum = 0.0F;
             for(int i = 0; i < layerCount; i++) {
