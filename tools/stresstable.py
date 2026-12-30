@@ -11,8 +11,8 @@ PAGES = os.path.join(ROOT, 'common/src/main/java/raccoonman/reterraforged/client
 OUT = os.path.join(ROOT, 'common/src/main/java/raccoonman/reterraforged/server/stress/PresetStressTable.java')
 LIMITS_OUT = os.path.join(ROOT, 'common/src/main/java/raccoonman/reterraforged/data/worldgen/preset/settings/PresetLimitTable.java')
 
-# limits wider than the slider: values built-in presets use (Legacy Lite and Legacy Huge Biomes have -1 for the
-# island control points), so holding presets to the limits never changes a built-in one
+# limits wider than the slider: the built-in presets of TerraForged (up to 0.0.47) had -1 for the island control
+# points, and holding presets to the limits must not change the worlds made with them
 LIMIT_OVERRIDES = {
     'world().controlPoints.islandInland': ('-1.0F', None),
     'world().controlPoints.islandCoast': ('-1.0F', None),
