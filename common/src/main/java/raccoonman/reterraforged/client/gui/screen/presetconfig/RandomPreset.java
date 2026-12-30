@@ -16,8 +16,7 @@ final class RandomPreset {
 	}
 
 	static Preset make(RandomGenerator random) {
-		var modern = BuiltinPresets.ALL.stream().filter((builtin) -> !builtin.descriptionKey().equals(BuiltinPresets.LEGACY_DESCRIPTION)).toList();
-		Preset preset = modern.get(random.nextInt(modern.size())).factory().get().copy();
+		Preset preset = BuiltinPresets.ALL.get(random.nextInt(BuiltinPresets.ALL.size())).factory().get().copy();
 		vary(preset, random);
 		return preset;
 	}
@@ -28,8 +27,8 @@ final class RandomPreset {
 
 		var climate = preset.climate();
 		climate.biomeShape.biomeSize = round(scaled(climate.biomeShape.biomeSize, 0.6F, 1.8F, random), 5);
-		climate.temperature.bias = bias(random);
-		climate.moisture.bias = bias(random);
+		climate.temperature.bias = Math.max(-1.0F, Math.min(1.0F, hundredths(climate.temperature.bias + bias(random))));
+		climate.moisture.bias = Math.max(-1.0F, Math.min(1.0F, hundredths(climate.moisture.bias + bias(random))));
 
 		TerrainSettings terrain = preset.terrain();
 		terrain.general.terrainRegionSize = round(scaled(terrain.general.terrainRegionSize, 0.7F, 1.6F, random), 25);
