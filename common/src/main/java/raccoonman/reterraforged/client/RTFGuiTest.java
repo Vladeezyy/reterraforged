@@ -22,6 +22,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -194,8 +195,15 @@ public final class RTFGuiTest {
 					RenderMode style = MapStyles.current();
 					if (!stylesSeen.add(style)) fail("the map style button goes back to " + style + " after " + stylesSeen);
 					shoot(mc, "gui-preset-info-" + style.name().toLowerCase(Locale.ROOT));
+					AbstractWidget mapStyle = find(mc.screen, (w) -> w instanceof CycleButton<?> button && button.getValue() instanceof RenderMode);
+					if (mapStyle == null) {
+						fail("no map style button over the preset's map");
+						finish(mc);
+						return;
+					}
+					new ScreenNarrationCollector().update(mapStyle::updateNarration);
 					if (stylesSeen.size() < MapStyles.ALL.size()) {
-						if (!click(mc, (w) -> w instanceof CycleButton<?> button && button.getValue() instanceof RenderMode, 0.5)) fail("no map style button over the preset's map");
+						click(mc, mapStyle, 0.5);
 						infoWait = 0;
 						wait = 2;
 						if (MapStyles.current() != style) return;

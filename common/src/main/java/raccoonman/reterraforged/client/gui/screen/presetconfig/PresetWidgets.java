@@ -83,8 +83,9 @@ final class PresetWidgets {
 			return e instanceof Enum<?> value ? enumName(value) : Component.literal(name.apply(e));
 		};
 		if(text.isEmpty()) {
-			// not a setting of the preset (the preview's render mode)
-			CycleButton<T> button = CycleButton.<T>builder(valueName).withValues(values).withInitialValue(initial).withTooltip((e) -> tooltipOf(cycleTooltip(text, e))).displayOnlyValue().create(-1, -1, -1, -1, null, callback);
+			// displayOnlyValue hides the label on screen, but narration still uses it.
+			Component map = Component.translatable("item.minecraft.filled_map");
+			CycleButton<T> button = CycleButton.<T>builder(valueName).withValues(values).withInitialValue(initial).withTooltip((e) -> tooltipOf(cycleTooltip(text, e))).displayOnlyValue().create(-1, -1, -1, -1, map, callback);
 			button.setTooltip(tooltipOf(cycleTooltip(text, initial)));
 			return button;
 		}
