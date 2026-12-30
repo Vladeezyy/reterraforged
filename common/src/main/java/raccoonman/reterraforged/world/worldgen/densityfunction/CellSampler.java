@@ -46,6 +46,12 @@ public record CellSampler(Supplier<WorldLookup> deferredLookup, Field field) imp
 		return this.field.read(cell, worldLookup.getHeightmap());
 	}
 
+	// the thread's cell of the place, computed without its tile (outside structure generation), as compute reads it; only
+	// valid until the thread's next one
+	public static Cell cell(WorldLookup lookup, int blockX, int blockZ) {
+		return CELL.get().getAndUpdate(lookup, blockX, blockZ, true, WorldLookup.inStructureGeneration());
+	}
+
 	@Override
 	public double minValue() {
 		return 0.0F;
