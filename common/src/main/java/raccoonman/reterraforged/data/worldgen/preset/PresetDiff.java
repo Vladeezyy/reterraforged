@@ -98,19 +98,25 @@ public final class PresetDiff {
 		private static Map<String, Supplier<Preset>> make() {
 			Map<String, Supplier<Preset>> presets = new LinkedHashMap<>();
 			presets.put("Default", Presets::makeDefault);
-			presets.put("Archipelago", Presets::makeArchipelago);
-			presets.put("Wetlands", Presets::makeWetlands);
+			presets.put("Easy Start", Presets::makeEasyStart);
+			presets.put("Scenic", Presets::makeScenic);
+			presets.put("Realistic", Presets::makeRealistic);
+			presets.put("Vanilla Friendly", Presets::makeVanillaFriendly);
+			presets.put("High Fantasy", Presets::makeHighFantasy);
 			presets.put("Towering Peaks", Presets::makeToweringPeaks);
-			presets.put("Endless Continent", Presets::makeEndlessContinent);
-			presets.put("River Valleys", Presets::makeRiverValleys);
-			presets.put("Lush Wilds", Presets::makeLushWilds);
-			presets.put("Rolling Plains", Presets::makeRollingPlains);
 			presets.put("Rugged Highlands", Presets::makeRuggedHighlands);
-			presets.put("Beautiful", Presets::makeLegacyBeautiful);
-			presets.put("Huge Biomes", Presets::makeLegacyHugeBiomes);
-			presets.put("Lite", Presets::makeLegacyLite);
-			presets.put("Vanillaish", Presets::makeLegacyVanillaish);
-			// the Default of ReTerraForged 0.0.6, for its older worlds
+			presets.put("Rolling Plains", Presets::makeRollingPlains);
+			presets.put("River Valleys", Presets::makeRiverValleys);
+			presets.put("Wetlands", Presets::makeWetlands);
+			presets.put("Lush Wilds", Presets::makeLushWilds);
+			presets.put("Archipelago", Presets::makeArchipelago);
+			presets.put("Endless Continent", Presets::makeEndlessContinent);
+			presets.put("Frozen North", Presets::makeFrozenNorth);
+			presets.put("Desert Canyons", Presets::makeDesertCanyons);
+			presets.put("Vast Lands", Presets::makeVastLands);
+			presets.put("Lite", Presets::makeLite);
+			// the Default up to 0.0.47 and the one of ReTerraForged 0.0.6, for older worlds
+			presets.put("Default 0.0.47", Presets::makePlainDefault);
 			presets.put("Legacy Default", Presets::makeLegacyDefault);
 			return Collections.unmodifiableMap(presets);
 		}

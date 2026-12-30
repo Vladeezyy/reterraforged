@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 class PresetListLayoutTest {
-	// the widest Russian name ("TerraForged - Huge Biomes (старый)" with the marker), in GUI units
+	// a long name with the marker, in GUI units
 	private static final int NAMES = 200;
 
 	private static void check(PresetListLayout layout, int total) {

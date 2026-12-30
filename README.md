@@ -238,16 +238,28 @@ and the selected preset's settings.
   name under the mouse, so the climate sliders' effect is visible before the world is made.
 - **Structures:** spacing, separation and salt for every structure set, or disable it. Villages and other surface
   structures are not placed on mountains, as in 0.0.6.
-- **Presets:** the "Default" of ReTerraForged 0.0.6, eight presets added in 0.0.32, and the classic TerraForged presets
-  (Beautiful, Huge Biomes, Lite, Vanilla-ish). Each new preset is Default with a few settings changed:
-  - **Archipelago:** island groups off the coasts, some volcanic.
-  - **Wetlands:** wide swamps just above the sea, more lakes and wetlands.
-  - **Towering Peaks:** a higher world with more and taller mountains.
-  - **Endless Continent:** one land without oceans, with more rivers and lakes. Slower to generate: 16.6–16.9 ms per chunk against 12.5–13.2 for Default (1.21.1 NeoForge, 16 cores); the other seven are within 12.4–14.6.
-  - **River Valleys:** many rivers in wide, winding valleys, with gorges and lakes.
-  - **Lush Wilds:** denser forests, more grass and flowers.
-  - **Rolling Plains:** wide, gentle plains and steppes with few mountains.
-  - **Rugged Highlands:** plateaus, badlands, terraced hills and volcanoes instead of plains.
+- **Presets:** 18 of them, reworked after 0.0.47. New to the mod? Take Easy Start or Scenic and leave the settings alone.
+  Default is the balanced one for any pack and now has a modest amount of the newer details (cliffs, fjords, dunes, river
+  bends, fallen trees and more). The others are Default with other settings. Default generates about as fast as before,
+  Lite costs about a seventh less, Realistic and High Fantasy a quarter to a third more, the others at most a fifth more.
+  Worlds made before keep their preset.
+  - **Easy Start:** for a first world. Gentle hills, wide meadows, every biome nearer to the spawn.
+  - **Scenic:** for a first world with a view. Mountains, cliffs, canyons, fjords, volcanoes and islands close together.
+  - **Realistic:** big continents, real mountain ranges, a cold north and a hot south, snow and bare rock by height.
+  - **Vanilla Friendly:** gentler land and none of the mod's own decorations, for packs with other world generation mods.
+  - **High Fantasy:** steep plateaus, sea stacks, canyons, many volcanoes and cherry groves.
+  - **Towering Peaks:** the tallest mountains, up to about 260 blocks above the sea, with wide valleys.
+  - **Rugged Highlands:** plateaus, badlands, terraced hills, canyons and volcanoes. Little flat ground.
+  - **Rolling Plains:** the most room to build: three fifths of the land is flat.
+  - **River Valleys:** many winding rivers in wide valleys, with lakes and deltas.
+  - **Wetlands:** swamps just above the sea, deltas, more lakes.
+  - **Lush Wilds:** a wet climate, dense and varied forests.
+  - **Archipelago:** many big islands between broken continents, the spawn on an island.
+  - **Endless Continent:** one land without oceans.
+  - **Frozen North:** snowy plains, taiga, fjords and sea ice.
+  - **Desert Canyons:** dunes, dry river beds, badlands and canyons.
+  - **Vast Lands:** larger continents, biomes and mountains, for long journeys.
+  - **Lite:** the fastest to generate.
 - **11 languages:** English, Russian, Ukrainian, Chinese, German, French, Spanish, Portuguese (Brazil), Japanese, Korean,
   Polish.
 
@@ -1368,15 +1380,27 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
   а его название — под курсором, так что действие ползунков климата видно до создания мира.
 - **Структуры:** для каждого набора структур можно задать расстояние, разнос и salt или отключить его. Деревни и
   другие наземные структуры не ставятся на горы, как в 0.0.6.
-- **Пресеты:** «По умолчанию» из ReTerraForged 0.0.6, восемь пресетов, добавленных в 0.0.32, и классические пресеты TerraForged (Beautiful, Huge Biomes, Lite, Vanilla-ish). Каждый новый пресет — «По умолчанию» с несколькими изменёнными настройками:
-  - **Архипелаг:** группы островов у берегов, часть из них вулканические.
-  - **Болота:** широкие болота чуть выше моря, больше озёр и болот.
-  - **Высокие пики:** мир выше, с большим числом и более высокими горами.
-  - **Бесконечный континент:** одна суша без океанов, больше рек и озёр. Генерируется медленнее: 16,6–16,9 мс на чанк против 12,5–13,2 у «По умолчанию» (1.21.1 NeoForge, 16 ядер); остальные семь в пределах 12,4–14,6.
-  - **Речные долины:** много рек в широких извилистых долинах, с ущельями и озёрами.
-  - **Буйная зелень:** гуще леса, больше травы и цветов.
-  - **Пологие равнины:** широкие пологие равнины и степи, гор мало.
-  - **Суровое нагорье:** плато, бесплодные земли, террасные холмы и вулканы вместо равнин.
+- **Пресеты:** их 18, переработаны после 0.0.47. Впервые с модом? Берите «Лёгкий старт» или «Живописный» и не трогайте настройки.
+  «По умолчанию» — уравновешенный пресет для любой сборки, теперь в нём понемногу есть и новые детали (обрывы, фьорды, дюны, изгибы
+  рек, упавшие деревья и другое). Остальные — «По умолчанию» с другими настройками. По скорости «По умолчанию» такой же, как раньше, «Лёгкий» дешевле примерно на
+  седьмую часть, «Реалистичный» и «Высокое фэнтези» дороже на 25–30 %, остальные — не больше чем на пятую часть. Уже созданные миры сохраняют свой пресет.
+  - **Лёгкий старт:** для первого мира. Пологие холмы, широкие луга, все биомы ближе к месту появления.
+  - **Живописный:** для первого мира с видами. Горы, обрывы, каньоны, фьорды, вулканы и острова рядом.
+  - **Реалистичный:** большие континенты, настоящие горные хребты, холодный север и жаркий юг, снег и голая скала по высоте.
+  - **Почти ванильный:** рельеф мягче и без собственных украшений мода, для сборок с другими модами генерации.
+  - **Высокое фэнтези:** крутые плато, скалы в море, каньоны, много вулканов и вишнёвые рощи.
+  - **Высокие пики:** самые высокие горы, примерно до 260 блоков над морем, с широкими долинами.
+  - **Суровое нагорье:** плато, бесплодные земли, ступенчатые холмы, каньоны и вулканы. Ровной земли мало.
+  - **Пологие равнины:** больше всего места для построек: ровные три пятых суши.
+  - **Речные долины:** много извилистых рек в широких долинах, с озёрами и дельтами.
+  - **Болота:** болота чуть выше моря, дельты, больше озёр.
+  - **Буйная зелень:** влажный климат, густые и разные леса.
+  - **Архипелаг:** много больших островов между расколотыми материками, появление на острове.
+  - **Бесконечный континент:** одна суша без океанов.
+  - **Ледяной север:** снежные равнины, тайга, фьорды и лёд на море.
+  - **Пустынные каньоны:** дюны, сухие русла, бесплодные земли и каньоны.
+  - **Бескрайние земли:** континенты, биомы и горы крупнее, для долгих путешествий.
+  - **Лёгкий:** генерируется быстрее всех.
 - **11 языков:** русский, украинский, английский, китайский, немецкий, французский, испанский,
   португальский (Бразилия), японский, корейский, польский.
 

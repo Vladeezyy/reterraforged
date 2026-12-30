@@ -69,7 +69,7 @@ body:
     id: preset
     attributes:
       label: Preset and changed settings
-      description: Which preset (Default, Beautiful...) and which settings you changed on the preset screen. You can also attach the preset file or the exported datapack.
+      description: Which preset (Default, Easy Start...) and which settings you changed on the preset screen. You can also attach the preset file or the exported datapack.
   - type: input
     id: seed
     attributes:

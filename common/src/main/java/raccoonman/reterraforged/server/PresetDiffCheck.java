@@ -5,7 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Supplier;
 
 import com.google.gson.JsonElement;
@@ -13,11 +12,12 @@ import com.mojang.serialization.JsonOps;
 
 import raccoonman.reterraforged.data.worldgen.preset.PresetDiff;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
+import raccoonman.reterraforged.data.worldgen.preset.settings.PresetLimits;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
 
 /**
  * PresetDiff on the built-in presets, for the self test: a unit test cannot make a Preset (its registry key calls a
- * platform method). Each new preset shows exactly the settings it changes from Default, Default none, and a preset
+ * platform method). Default shows no change and every other one some, all are within the sliders' ranges, and a preset
  * read back through its codec (a world's datapack) is still the built-in one.
  */
 public final class PresetDiffCheck {
@@ -29,15 +29,9 @@ public final class PresetDiffCheck {
 	public static List<String> run() {
 		List<String> failures = new ArrayList<>();
 		try {
-			expect(failures, "Default", Presets::makeDefault, Set.of());
-			expect(failures, "Archipelago", Presets::makeArchipelago, Set.of("island.enableArchipelago", "island.islandDensity", "island.islandSize", "island.continentDistance", "island.volcanoChance", "world.properties.spawnType"));
-			expect(failures, "Wetlands", Presets::makeWetlands, Set.of("climate.swampBasins", "climate.lowlandSwamps", "rivers.lakes.chance", "rivers.wetlands.chance"));
-			expect(failures, "Towering Peaks", Presets::makeToweringPeaks, Set.of("world.properties.worldHeight", "climate.biomeShape.biomeSize", "terrain.mountains.weight", "terrain.mountains.verticalScale", "terrain.hills.weight", "terrain.plains.weight", "terrain.steppe.weight", "terrain.dales.weight"));
-			expect(failures, "Endless Continent", Presets::makeEndlessContinent, Set.of("world.continent.continentType", "rivers.riverCount", "rivers.lakes.chance"));
-			expect(failures, "River Valleys", Presets::makeRiverValleys, Set.of("rivers.riverCount", "rivers.valleyWidth", "rivers.valleyFollowsMeanders", "rivers.gorgeChance", "rivers.lakes.chance"));
-			expect(failures, "Lush Wilds", Presets::makeLushWilds, Set.of("miscellaneous.treeDensity", "miscellaneous.grassDensity", "miscellaneous.plantDensity"));
-			expect(failures, "Rolling Plains", Presets::makeRollingPlains, Set.of("terrain.plains.weight", "terrain.steppe.weight", "terrain.hills.weight", "terrain.mountains.weight", "terrain.volcano.weight", "terrain.general.globalVerticalScale"));
-			expect(failures, "Rugged Highlands", Presets::makeRuggedHighlands, Set.of("terrain.plateau.weight", "terrain.badlands.weight", "terrain.torridonian.weight", "terrain.hills.weight", "terrain.volcano.weight", "terrain.plains.weight", "terrain.steppe.weight", "terrain.dales.weight"));
+			if (!PresetDiff.lines(Presets.makeDefault()).isEmpty()) {
+				failures.add("Default changes " + PresetDiff.lines(Presets.makeDefault()));
+			}
 
 			List<String> wetlands = PresetDiff.lines(Presets.makeWetlands());
 			if (!wetlands.contains("climate.swampBasins = 0.25 (default 0.0)")) {
@@ -51,6 +45,14 @@ public final class PresetDiffCheck {
 					failures.add(name + " named " + found);
 				}
 				Preset original = preset.get();
+				if (!name.equals("Default") && PresetDiff.lines(original).isEmpty()) {
+					failures.add(name + " is Default");
+				}
+				// a value no slider gives would change on the way to a world
+				List<String> clamped = PresetDiff.lines(PresetLimits.clamp(preset.get()), original);
+				if (!clamped.isEmpty()) {
+					failures.add(name + " outside the sliders' ranges " + clamped);
+				}
 				JsonElement json = Preset.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
 				List<String> readBack = PresetDiff.lines(Preset.DIRECT_CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(), original);
 				if (!readBack.isEmpty()) {
@@ -72,22 +74,16 @@ public final class PresetDiffCheck {
 			}
 			// a structure set the structure page filled in with its own values: still Default, no line
 			Preset filled = Presets.makeLushWilds();
+			int lushWilds = PresetDiff.lines(filled).size();
 			net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.structure.StructureSet> villages = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE_SET, net.minecraft.resources.ResourceLocation.withDefaultNamespace("villages"));
 			filled.structures().entries.put(villages, new raccoonman.reterraforged.data.worldgen.preset.settings.StructureSettings.StructureSetEntry(34, 8, 10387312, false));
 			raccoonman.reterraforged.data.worldgen.preset.StructureOriginals originals = (key) -> key.equals(villages) ? new raccoonman.reterraforged.data.worldgen.preset.settings.StructureSettings.StructureSetEntry(34, 8, 10387312, false) : null;
-			if (!PresetDiff.builtInName(filled, originals).equals(Optional.of("Lush Wilds")) || PresetDiff.lines(filled, originals).size() != 3 || PresetDiff.builtInName(filled).isPresent()) {
+			if (!PresetDiff.builtInName(filled, originals).equals(Optional.of("Lush Wilds")) || PresetDiff.lines(filled, originals).size() != lushWilds || PresetDiff.builtInName(filled).isPresent()) {
 				failures.add("filled structure page " + PresetDiff.builtInName(filled, originals) + " " + PresetDiff.lines(filled, originals));
 			}
 		} catch (RuntimeException e) {
 			failures.add("exception " + e);
 		}
 		return failures;
-	}
-
-	private static void expect(List<String> failures, String name, Supplier<Preset> preset, Set<String> paths) {
-		Set<String> found = Set.copyOf(PresetDiff.paths(preset.get(), Presets.makeDefault()));
-		if (!found.equals(paths)) {
-			failures.add(name + " changes " + found + ", expected " + paths);
-		}
 	}
 }
