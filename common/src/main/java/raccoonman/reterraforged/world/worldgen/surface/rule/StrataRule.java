@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.material.rule.RuleEvaluator;
 import org.jetbrains.annotations.Nullable;
 import raccoonman.reterraforged.mixin.MaterialRuleContextAccessor;
 import raccoonman.reterraforged.RTFCommon;
+import raccoonman.reterraforged.compat.distanthorizons.FarLand;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
@@ -56,7 +57,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		MaterialRuleContextAccessor accessor = (MaterialRuleContextAccessor) (Object) ctx;
 		// 26.4: compiled as ChunkTerrainBuilder is made for the chunk (TerrainBuild); elsewhere the rule gives nothing
 		TerrainBuild build = TerrainBuild.current();
-		if(build != null && accessor.reterraforged$system() instanceof RTFSurfaceSystem rtfSurfaceSystem && (Object) accessor.reterraforged$randomState() instanceof RTFRandomState rtfRandomState && rtfRandomState.generatorContext() != null) {
+		// and one column at a time from the seed for Distant Horizons 3.5+, without a chunk
+		if((build != null || FarLand.compilingRules()) && accessor.reterraforged$system() instanceof RTFSurfaceSystem rtfSurfaceSystem && (Object) accessor.reterraforged$randomState() instanceof RTFRandomState rtfRandomState && rtfRandomState.generatorContext() != null) {
 			boolean soilOverStrata = rtfRandomState.generatorContext().preset.world().properties.fixes(SOIL_OVER_STRATA_VERSION);
 			return new Source(build, ctx, rtfRandomState.seed(this.selector.value()), rtfSurfaceSystem.getOrCreateStrata(this.name, this::generateStrata), soilOverStrata);
 		} else {
@@ -151,12 +153,15 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	}
 	
 	private class Source implements RuleEvaluator {
+		@Nullable
 		private final TerrainBuild build;
 		private Noise selector;
 		private List<List<Layer>> strata;
 		private List<Layer> layers;
 		private float[] depthBuffer;
 		private int lastX, lastZ;
+		// the column's top without a chunk (Distant Horizons' far land)
+		private int farTop;
 		private boolean initialized;
 		private final MaterialRuleContext context;
 		private final boolean soilOverStrata;
@@ -164,7 +169,7 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 		private int plainAbove;
 		private final BlockPos.MutableBlockPos top = new BlockPos.MutableBlockPos();
 		
-		public Source(TerrainBuild build, MaterialRuleContext context, Noise selector, List<List<Layer>> strata, boolean soilOverStrata) {
+		public Source(@Nullable TerrainBuild build, MaterialRuleContext context, Noise selector, List<List<Layer>> strata, boolean soilOverStrata) {
 			this.build = build;
 			this.context = context;
 			this.selector = selector;
@@ -175,8 +180,9 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
         @Nullable
 		@Override
 		public BlockState tryApply(int x, int y, int z) {
-        	if(!this.initialized || this.lastX != x || this.lastZ != z) {
-        		this.initBuffer(x, z);
+        	// without a chunk y is the column's top the first time it is asked about, then goes down
+        	if(!this.initialized || this.lastX != x || this.lastZ != z || this.build == null && y >= this.farTop) {
+        		this.initBuffer(x, y, z);
         		this.lastX = x;
         		this.lastZ = z;
         		this.initialized = true;
@@ -197,7 +203,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
         	return last != null ? last.material() : null;
 		}
 		
-		private void initBuffer(int x, int z) {
+		private void initBuffer(int x, int topY, int z) {
+        	this.farTop = topY;
         	this.layers = this.selectLayers(x, z);
 			int layerCount = this.layers.size();
 			
@@ -206,8 +213,8 @@ public record StrataRule(Identifier name, Holder<Noise> selector, List<Strata> s
 	        }
 	        
             // the top of the column being filled (the world surface heightmap of the noise before 26.4)
-            int height = this.build.columnTop;
-            this.plainAbove = this.soilOverStrata && this.underLevelSoil(x, z, height) ? height + 1 - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
+            int height = this.build != null ? this.build.columnTop : topY;
+            this.plainAbove = this.build != null && this.soilOverStrata && this.underLevelSoil(x, z, height) ? height + 1 - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
 
             float sum = 0.0F;
             for(int i = 0; i < layerCount; i++) {
