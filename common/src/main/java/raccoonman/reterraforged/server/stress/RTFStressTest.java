@@ -27,6 +27,7 @@ import net.minecraft.util.RandomSource;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.concurrent.cache.CacheManager;
 import raccoonman.reterraforged.config.PerformanceConfig;
+import raccoonman.reterraforged.data.worldgen.preset.PresetDiff;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
 import raccoonman.reterraforged.registries.RTFRegistries;
@@ -298,7 +299,7 @@ public final class RTFStressTest {
 		String name = switch (spec) {
 			case "min" -> "every setting at its minimum";
 			case "max" -> "every setting at its maximum";
-			// "preset:Legacy Beautiful": one of the built-in presets as it is
+			// "preset:Easy Start": one of the built-in presets as it is
 			default -> spec.startsWith("random:") ? "random #" + spec.substring(7) + " " : spec.startsWith("preset:") ? "preset " + spec.substring(7) : null;
 		};
 		if (name == null) {
@@ -311,19 +312,7 @@ public final class RTFStressTest {
 
 	private static List<Variant> variants(int randomCount) {
 		List<Variant> variants = new ArrayList<>();
-		variants.add(new Variant("preset Default", Presets::makeDefault, List.of()));
-		variants.add(new Variant("preset Archipelago", Presets::makeArchipelago, List.of()));
-		variants.add(new Variant("preset Wetlands", Presets::makeWetlands, List.of()));
-		variants.add(new Variant("preset Towering Peaks", Presets::makeToweringPeaks, List.of()));
-		variants.add(new Variant("preset Endless Continent", Presets::makeEndlessContinent, List.of()));
-		variants.add(new Variant("preset River Valleys", Presets::makeRiverValleys, List.of()));
-		variants.add(new Variant("preset Lush Wilds", Presets::makeLushWilds, List.of()));
-		variants.add(new Variant("preset Rolling Plains", Presets::makeRollingPlains, List.of()));
-		variants.add(new Variant("preset Rugged Highlands", Presets::makeRuggedHighlands, List.of()));
-		variants.add(new Variant("preset Legacy Vanillaish", Presets::makeLegacyVanillaish, List.of()));
-		variants.add(new Variant("preset Legacy Beautiful", Presets::makeLegacyBeautiful, List.of()));
-		variants.add(new Variant("preset Legacy Lite", Presets::makeLegacyLite, List.of()));
-		variants.add(new Variant("preset Legacy Huge Biomes", Presets::makeLegacyHugeBiomes, List.of()));
+		PresetDiff.builtIn().forEach((name, preset) -> variants.add(new Variant("preset " + name, preset, List.of())));
 		for (Setting<?> setting : PresetStressTable.SETTINGS) {
 			for (Object value : setting.extremes()) {
 				Change change = new Change(setting, value);
