@@ -14,7 +14,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -35,7 +34,9 @@ import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
+import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
+import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.Steepness;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature.Config;
 import raccoonman.reterraforged.world.worldgen.feature.util.PlaceContext;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
@@ -221,6 +222,38 @@ public record ErodeFeature(Config config) implements Feature {
         for (int y = from; y > to; y--) {
             column.replaceSolid(y, state);
         }
+    }
+
+    /**
+     * The top block of a column known only by its cell (far land, no chunk and no tile): what erodeColumn makes of top.
+     * The slope comes from two more cells, on ground that is not flat; the tile's sediment is not known, taken as none.
+     */
+    public static BlockState farGround(Config config, GeneratorContext context, Cell column, Holder<Biome> biome, int x, int z, BlockState top, boolean flat) {
+        if (column.terrain.isRiver() || column.terrain.isWetland() || biome.is(Biomes.WOODED_BADLANDS) || biome.is(Biomes.BADLANDS)) {
+            return top;
+        }
+        boolean volcanic = isActiveVolcano(config, column);
+        if (volcanic && (column.terrain == TerrainType.VOLCANO_PIPE || column.terrain == TerrainType.VOLCANO_CRATER)) {
+            return Blocks.BLACKSTONE.defaultBlockState();
+        }
+        BlockState rock = volcanic ? Blocks.BASALT.defaultBlockState() : Blocks.STONE.defaultBlockState();
+        if (volcanic && top.is(RTFBlockTags.ROCK)) {
+            return rock;
+        }
+        boolean sand = top.is(BlockTags.SAND) && (!biome.is(SANDY) || biome.is(BiomeTags.IS_BEACH));
+        if (!sand && !top.is(RTFBlockTags.ERODIBLE)) {
+            return top;
+        }
+        // a copy: the thread's cell is another place's after the next one
+        Cell cell = new Cell();
+        cell.copyFrom(column);
+        cell.gradient = flat ? 0.0F : Steepness.ofSlope(cell.height, CellSampler.cell(context.lookup, x + 1, z).height, CellSampler.cell(context.lookup, x, z + 1).height, context.levels);
+        Noise rand = rand(context);
+        if (sand) {
+            return steepness(config, rand, cell, x, z) > config.rockSteepness() ? rock : top;
+        }
+        BlockState material = getMaterial(config, rand, cell, x, z, top, Blocks.STONE.defaultBlockState());
+        return material != top && material.is(RTFBlockTags.ROCK) ? rock : material;
     }
 
     private static float steepness(Config config, Noise rand, Cell cell, int x, int z) {

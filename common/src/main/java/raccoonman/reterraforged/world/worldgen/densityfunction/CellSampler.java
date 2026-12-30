@@ -48,6 +48,12 @@ public final class CellSampler {
 		CELL.remove();
 	}
 
+	// the thread's cell of the place, computed without its tile (outside structure generation), as the samplers read it;
+	// only valid until the thread's next one
+	public static Cell cell(WorldLookup lookup, int blockX, int blockZ) {
+		return CELL.get().getAndUpdate(lookup, blockX, blockZ, true, WorldLookup.inStructureGeneration());
+	}
+
 	private static FakeWaterBiomeTarget refreshFakeWaterBiome(Cell cell, Heightmap heightmap) {
 		heightmap.fakeWaterBiomeResolver().apply(cell);
 		return cell.fakeWaterBiome;

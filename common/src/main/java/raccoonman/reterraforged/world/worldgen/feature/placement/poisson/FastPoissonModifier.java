@@ -10,9 +10,9 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -62,14 +62,15 @@ public class FastPoissonModifier implements PlacementModifier {
 
 	private Stream<BlockPos> getPositions(PlacementContext ctx, RandomSource random, BlockPos pos) {
 		WorldGenLevel level = ctx.level();
-		ChunkAccess chunk = ctx.level().getChunk(pos);
 		long levelSeed = level.getSeed();
 		int seed = (int) levelSeed + 234523;
-		ChunkPos chunkPos = chunk.getPos();
+		// not the level's chunk's: a level of another mod may have one empty chunk for all places (Distant Horizons 3.5's
+		// far trees all landed in the first chunk asked for)
+		ChunkPos chunkPos = ChunkPos.containing(pos);
         int chunkX = chunkPos.x();
         int chunkZ = chunkPos.z();
         FastPoisson poisson = FastPoisson.LOCAL_POISSON.get();
-        DensityNoise density = this.getDensityNoise(seed, chunkPos, level.getLevel().getChunkSource().randomState());
+        DensityNoise density = this.getDensityNoise(seed, chunkPos, level);
         FastPoissonContext poissonConfig = new FastPoissonContext(this.radius, this.jitter, this.scale, density);
         Stream.Builder<BlockPos> builder = Stream.builder();
         // another order for each chunk: with one order for all (0.0.6) the same places in the chunks came first, a pattern
@@ -93,13 +94,17 @@ public class FastPoissonModifier implements PlacementModifier {
 		return CODEC;
 	}
 
-	private DensityNoise getDensityNoise(int seed, ChunkPos chunkPos, RandomState randomState) {
+	private DensityNoise getDensityNoise(int seed, ChunkPos chunkPos, WorldGenLevel level) {
+		RandomState randomState = level.getLevel().getChunkSource().randomState();
 		BiomeVariance biomeVariance = BiomeVariance.NONE;
 		
 		if (this.biomeFade > BiomeVariance.MIN_FADE) {
 			if((Object) randomState instanceof RTFRandomState rtfRandomState) {
 				GeneratorContext generatorContext = rtfRandomState.generatorContext();
-				if(generatorContext != null && generatorContext.cache != null) {
+				if(generatorContext != null && !(level instanceof WorldGenRegion)) {
+					// no chunk is being generated (far trees): the cells alone, not a whole tile with its erosion
+					biomeVariance = new BiomeVariance(generatorContext.lookup, this.biomeFade);
+				} else if(generatorContext != null && generatorContext.cache != null) {
 					Tile.Chunk reader = generatorContext.cache.provideAtChunk(chunkPos.x(), chunkPos.z()).getChunkReader(chunkPos.x(), chunkPos.z());
 					if (reader != null) {
 						biomeVariance = new BiomeVariance(reader, this.biomeFade);

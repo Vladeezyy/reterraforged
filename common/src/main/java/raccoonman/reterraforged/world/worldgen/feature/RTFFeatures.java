@@ -5,13 +5,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import raccoonman.reterraforged.platform.RegistryUtil;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceFeature;
-import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature;
+import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature;
 
 // 26.3: a feature is its own configuration, these are the feature types
 public class RTFFeatures {
 	
 	public static void bootstrap() {
-		register("template", TemplateFeature.CODEC);
+		register("template", TemplateTreeFeature.CODEC);
 		register("bush", BushFeature.CODEC);
 		register("disk", DiskFeature.CODEC);
 		register("chance", ChanceFeature.CODEC);
