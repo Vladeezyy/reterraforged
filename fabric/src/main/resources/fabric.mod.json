@@ -37,6 +37,7 @@
   },
   "mixins": [
     "reterraforged-common.mixins.json",
+    "reterraforged-distanthorizons.mixins.json",
     "reterraforged-fabric.mixins.json"
   ],
   "icon": "logo.png"
