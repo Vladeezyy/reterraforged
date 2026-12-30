@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
@@ -21,6 +22,13 @@ public record ChanceFeature(Config config) implements Feature {
 	@Override
 	public MapCodec<ChanceFeature> codec() {
 		return CODEC;
+	}
+
+	// the features inside, as vanilla's selectors give them: mods look here for a biome's trees (Distant Horizons 3.5's
+	// far forests: birch, fir and redwood forests had none)
+	@Override
+	public Stream<Holder<Feature>> getSubFeatures() {
+		return this.config.entries().stream().flatMap((entry) -> entry.feature().value().getFeatures());
 	}
 
 	@Override
