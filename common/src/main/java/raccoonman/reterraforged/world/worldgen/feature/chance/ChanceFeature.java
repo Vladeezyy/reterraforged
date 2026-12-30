@@ -1,12 +1,14 @@
 package raccoonman.reterraforged.world.worldgen.feature.chance;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
@@ -59,5 +61,12 @@ public class ChanceFeature extends Feature<Config> {
 		public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Entry.CODEC.listOf().fieldOf("entries").forGetter(Config::entries)
 		).apply(instance, Config::new));
+
+		// the features inside, as vanilla's selectors give them: mods look here for a biome's trees (Distant Horizons 3.5's
+		// far forests: birch, fir and redwood forests had none)
+		@Override
+		public Stream<ConfiguredFeature<?, ?>> getFeatures() {
+			return this.entries.stream().flatMap((entry) -> entry.feature().value().getFeatures());
+		}
 	}
 }

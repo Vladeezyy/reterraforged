@@ -174,7 +174,7 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 		@Override
 		public BlockState tryApply(int x, int y, int z) {
         	if(this.lastUpdateXZ != this.surfaceContext.lastUpdateXZ) {
-        		this.initBuffer(x, z);
+        		this.initBuffer(x, y, z);
         		this.lastUpdateXZ = this.surfaceContext.lastUpdateXZ;
         	}
         	
@@ -193,7 +193,7 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
         	return last != null ? last.material() : null;
 		}
 		
-		private void initBuffer(int x, int z) {
+		private void initBuffer(int x, int y0, int z) {
         	this.layers = this.selectLayers(x, z);
 			int layerCount = this.layers.size();
 			
@@ -203,8 +203,11 @@ public record StrataRule(ResourceLocation name, Holder<Noise> selector, List<Str
 	        
             int localX = this.surfaceContext.blockX & 0xF;
             int localZ = this.surfaceContext.blockZ & 0xF;
-            int height = this.surfaceContext.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ);
-            this.plainAbove = this.soilOverStrata && this.underLevelSoil(localX, localZ, height) ? height - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
+            // no chunk: another mod asks for one column from the seed (Distant Horizons 3.5+), from its top down; an exception
+            // here made it give up the surface rules, and with them the far trees, for the whole world
+            boolean chunk = this.surfaceContext.chunk != null;
+            int height = chunk ? this.surfaceContext.chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, localX, localZ) : y0;
+            this.plainAbove = chunk && this.soilOverStrata && this.underLevelSoil(localX, localZ, height) ? height - SOIL_OVER_STRATA_DEPTH : Integer.MAX_VALUE;
 
             float sum = 0.0F;
             for(int i = 0; i < layerCount; i++) {

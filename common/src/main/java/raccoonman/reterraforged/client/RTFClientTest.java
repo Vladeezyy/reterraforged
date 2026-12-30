@@ -181,6 +181,7 @@ public final class RTFClientTest {
 					float[] spot = spots[i / 2];
 					if (i % 2 == 0) {
 						command(mc, String.format(java.util.Locale.ROOT, "tp @s %.1f %.1f %.1f %.1f %.1f", spot[0], spot[1], spot[2], spot[3], spot[4]));
+						distantHorizons();
 						next(500); // chunks around the new place are generated and rendered
 					} else {
 						// a tall world is generated more slowly: up to a minute more for the chunks in view, so that the picture
@@ -225,6 +226,23 @@ public final class RTFClientTest {
 			wait = 20;
 		}
 		flowPhase++;
+	}
+
+	// Distant Horizons 3.5.0 on macOS: its renderer fails on the first frame (a shader it does not make there) and turns
+	// itself off; without this the pictures have no far land. It has turned the failing part off by then
+	private static void distantHorizons() {
+		try {
+			Class<?> api = Class.forName("com.seibel.distanthorizons.core.api.internal.ClientApi");
+			var off = api.getDeclaredField("rendererDisabledBecauseOfExceptions");
+			off.setAccessible(true);
+			Object instance = api.getField("INSTANCE").get(null);
+			if (off.getBoolean(instance)) {
+				RTFCommon.LOGGER.info("[RTF clienttest] Distant Horizons had turned its renderer off, on again");
+				off.setBoolean(instance, false);
+			}
+		} catch (ReflectiveOperationException e) {
+			// not installed, or another version
+		}
 	}
 
 	private static int loadedChunks(Minecraft mc) {

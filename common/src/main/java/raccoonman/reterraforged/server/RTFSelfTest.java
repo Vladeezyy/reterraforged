@@ -57,7 +57,7 @@ import raccoonman.reterraforged.world.worldgen.biome.Weirdness;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.climate.LatitudeTemperature;
 import raccoonman.reterraforged.world.worldgen.feature.template.SaplingTrees;
-import raccoonman.reterraforged.world.worldgen.feature.template.TemplateFeature;
+import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature;
 import raccoonman.reterraforged.world.worldgen.feature.template.decorator.TreeContext;
 import raccoonman.reterraforged.world.worldgen.feature.template.paste.PasteConfig;
 import raccoonman.reterraforged.world.worldgen.feature.template.paste.PasteType;
@@ -87,6 +87,15 @@ public final class RTFSelfTest {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		if (!enabled()) return;
+		dispatcher.register(Commands.literal("rtf").requires(s -> s.hasPermission(4)).then(Commands.literal("distant").executes(ctx -> {
+			String result = RTFDistantTest.run(ctx.getSource().getServer(), 2);
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}).then(Commands.argument("areas", IntegerArgumentType.integer(1, 16)).executes(ctx -> {
+			String result = RTFDistantTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "areas"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}))));
 		dispatcher.register(Commands.literal("rtf").requires(s -> s.hasPermission(4)).then(Commands.literal("selftest").executes(ctx -> {
 			String result = new RTFSelfTest().run(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
@@ -748,7 +757,7 @@ public final class RTFSelfTest {
 			level.setBlock(root.below(2), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
 			level.setBlock(root.below(), underRoot, 2);
 			TemplatePlacement<TreeContext> generation = TemplatePlacements.tree();
-			TemplatePlacement<TreeContext> placement = sapling ? TemplateFeature.saplingPlacement(generation) : generation;
+			TemplatePlacement<TreeContext> placement = sapling ? TemplateTreeFeature.saplingPlacement(generation) : generation;
 			paste.get(rooted).apply(level, placement.createContext(), ground, Mirror.NONE, Rotation.NONE, placement, baseConfig);
 			if (!level.getBlockState(root).is(Blocks.OAK_LOG)) continue;
 			roots++;
