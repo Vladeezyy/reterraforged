@@ -134,7 +134,7 @@ public class MiscellaneousSettings {
 	public float fjords = 0.0F;
 	// CoastalCliffs (#51): the share of the continents' coasts that are cliffs
 	public float coastalCliffs = 0.0F;
-	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateFeature: a
+	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateTreeFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
 	public boolean vanillaSprings;

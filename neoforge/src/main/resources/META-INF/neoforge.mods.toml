@@ -6,6 +6,9 @@ license="LGPL-3.0-only"
     config = "reterraforged-common.mixins.json"
 
 [[mixins]]
+    config = "reterraforged-distanthorizons.mixins.json"
+
+[[mixins]]
     config = "reterraforged-neoforge.mixins.json"
 
 [[mods]]
