@@ -13,23 +13,26 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
  * is shown in: the screen keeps its edits under it (a player's file of the same shown name is another preset).
  */
 public final class BuiltinPresets {
-	// the four presets of the original TerraForged share one description
-	public static final String LEGACY_DESCRIPTION = RTFCommon.MOD_ID + ".gui.preset.legacy.description";
-
+	// first the ones to pick without a look at the settings, then one for each taste
 	public static final List<Builtin> ALL = List.of(
-		modern("default", RTFTranslationKeys.GUI_DEFAULT_PRESET_NAME, Presets::makeDefault),
-		modern("archipelago", RTFTranslationKeys.GUI_ARCHIPELAGO_PRESET_NAME, Presets::makeArchipelago),
-		modern("wetlands", RTFTranslationKeys.GUI_WETLANDS_PRESET_NAME, Presets::makeWetlands),
-		modern("toweringPeaks", RTFTranslationKeys.GUI_TOWERING_PEAKS_PRESET_NAME, Presets::makeToweringPeaks),
-		modern("endlessContinent", RTFTranslationKeys.GUI_ENDLESS_CONTINENT_PRESET_NAME, Presets::makeEndlessContinent),
-		modern("riverValleys", RTFTranslationKeys.GUI_RIVER_VALLEYS_PRESET_NAME, Presets::makeRiverValleys),
-		modern("lushWilds", RTFTranslationKeys.GUI_LUSH_WILDS_PRESET_NAME, Presets::makeLushWilds),
-		modern("rollingPlains", RTFTranslationKeys.GUI_ROLLING_PLAINS_PRESET_NAME, Presets::makeRollingPlains),
-		modern("ruggedHighlands", RTFTranslationKeys.GUI_RUGGED_HIGHLANDS_PRESET_NAME, Presets::makeRuggedHighlands),
-		legacy("beautiful", RTFTranslationKeys.GUI_BEAUTIFUL_PRESET_NAME, Presets::makeLegacyBeautiful),
-		legacy("hugeBiomes", RTFTranslationKeys.GUI_HUGE_BIOMES_PRESET_NAME, Presets::makeLegacyHugeBiomes),
-		legacy("lite", RTFTranslationKeys.GUI_LITE_PRESET_NAME, Presets::makeLegacyLite),
-		legacy("vanillaish", RTFTranslationKeys.GUI_VANILLAISH_PRESET_NAME, Presets::makeLegacyVanillaish)
+		builtin("default", RTFTranslationKeys.GUI_DEFAULT_PRESET_NAME, Presets::makeDefault),
+		builtin("easyStart", RTFTranslationKeys.GUI_EASY_START_PRESET_NAME, Presets::makeEasyStart),
+		builtin("scenic", RTFTranslationKeys.GUI_SCENIC_PRESET_NAME, Presets::makeScenic),
+		builtin("realistic", RTFTranslationKeys.GUI_REALISTIC_PRESET_NAME, Presets::makeRealistic),
+		builtin("vanillaFriendly", RTFTranslationKeys.GUI_VANILLA_FRIENDLY_PRESET_NAME, Presets::makeVanillaFriendly),
+		builtin("highFantasy", RTFTranslationKeys.GUI_HIGH_FANTASY_PRESET_NAME, Presets::makeHighFantasy),
+		builtin("toweringPeaks", RTFTranslationKeys.GUI_TOWERING_PEAKS_PRESET_NAME, Presets::makeToweringPeaks),
+		builtin("ruggedHighlands", RTFTranslationKeys.GUI_RUGGED_HIGHLANDS_PRESET_NAME, Presets::makeRuggedHighlands),
+		builtin("rollingPlains", RTFTranslationKeys.GUI_ROLLING_PLAINS_PRESET_NAME, Presets::makeRollingPlains),
+		builtin("riverValleys", RTFTranslationKeys.GUI_RIVER_VALLEYS_PRESET_NAME, Presets::makeRiverValleys),
+		builtin("wetlands", RTFTranslationKeys.GUI_WETLANDS_PRESET_NAME, Presets::makeWetlands),
+		builtin("lushWilds", RTFTranslationKeys.GUI_LUSH_WILDS_PRESET_NAME, Presets::makeLushWilds),
+		builtin("archipelago", RTFTranslationKeys.GUI_ARCHIPELAGO_PRESET_NAME, Presets::makeArchipelago),
+		builtin("endlessContinent", RTFTranslationKeys.GUI_ENDLESS_CONTINENT_PRESET_NAME, Presets::makeEndlessContinent),
+		builtin("frozenNorth", RTFTranslationKeys.GUI_FROZEN_NORTH_PRESET_NAME, Presets::makeFrozenNorth),
+		builtin("desertCanyons", RTFTranslationKeys.GUI_DESERT_CANYONS_PRESET_NAME, Presets::makeDesertCanyons),
+		builtin("vastLands", RTFTranslationKeys.GUI_VAST_LANDS_PRESET_NAME, Presets::makeVastLands),
+		builtin("lite", RTFTranslationKeys.GUI_LITE_PRESET_NAME, Presets::makeLite)
 	);
 
 	private BuiltinPresets() {
@@ -44,11 +47,7 @@ public final class BuiltinPresets {
 		return RTFCommon.MOD_ID + ".gui.preset." + id + ".description";
 	}
 
-	private static Builtin modern(String id, String nameKey, Supplier<Preset> factory) {
+	private static Builtin builtin(String id, String nameKey, Supplier<Preset> factory) {
 		return new Builtin(id, nameKey, descriptionKey(id), factory);
-	}
-
-	private static Builtin legacy(String id, String nameKey, Supplier<Preset> factory) {
-		return new Builtin(id, nameKey, LEGACY_DESCRIPTION, factory);
 	}
 }
