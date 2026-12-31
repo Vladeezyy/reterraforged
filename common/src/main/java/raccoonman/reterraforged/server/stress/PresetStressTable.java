@@ -127,6 +127,7 @@ final class PresetStressTable {
 		Setting.ofFloat("miscellaneous().boulders", 0.0F, MiscellaneousSettings.MAX_BOULDERS, (p, v) -> p.miscellaneous().boulders = v),
 		Setting.ofFloat("miscellaneous().fjords", 0.0F, 1.0F, (p, v) -> p.miscellaneous().fjords = v),
 		Setting.ofFloat("miscellaneous().coastalCliffs", 0.0F, 1.0F, (p, v) -> p.miscellaneous().coastalCliffs = v),
+		Setting.ofFloat("miscellaneous().beachWidth", 0.0F, 1.0F, (p, v) -> p.miscellaneous().beachWidth = v),
 		Setting.ofFloat("miscellaneous().shallowSeas", 0.0F, 1.0F, (p, v) -> p.miscellaneous().shallowSeas = v),
 		Setting.ofFloat("miscellaneous().oceanRidges", 0.0F, 1.0F, (p, v) -> p.miscellaneous().oceanRidges = v),
 		Setting.ofFloat("miscellaneous().atolls", 0.0F, 1.0F, (p, v) -> p.miscellaneous().atolls = v),

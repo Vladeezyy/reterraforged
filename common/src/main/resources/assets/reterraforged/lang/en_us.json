@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "How many fjords there are on cold coasts: long, deep and narrow arms of the sea between steep mountains. 0: none, 1: the most.",
   "reterraforged.gui.slider.coastalCliffs": "Coastal Cliffs",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "How much of the continents' coasts are cliffs that drop into the sea. Sea stacks stand mostly in front of them. 0: none, 1: nearly all.",
+  "reterraforged.gui.slider.beachWidth": "Beach Width",
+  "reterraforged.gui.slider.beachWidth.tooltip": "How wide the beaches are on the low coasts of the continents. Cliffs and steep shores stay. Structures that need a beach (buried treasure, shipwrecks, lighthouses of other mods) are more common with wider ones. 0: narrow, 1: the widest.",
   "reterraforged.gui.slider.shallowSeas": "Shallow Seas",
   "reterraforged.gui.slider.shallowSeas.tooltip": "The share of the open sea that is shallow: wide banks far from the coasts, with the life of a coastal sea. 0: none, all of it is deep.",
   "reterraforged.gui.slider.oceanRidges": "Ocean Ridges",

@@ -31,6 +31,7 @@
 # #38); ISLANDS_REF=<file> says what differs from that run (tools/compareislands.py). With SKIP_SELFTEST=1 SKIP_STRUCTURES=1 about 1 minute.
 # COASTS=1 what the shores are ("rtf coasts", #38, #40): coast biomes, beaches on steep shores, stony shores, sand on slopes in real
 # chunks at the steepest shores; in the vanilla export world too, the reference (run/coasts-<loader>-<rtf|vanilla>.txt).
+# BEACHES=<radius> how wide the beaches are, in the biomes of the chunks, and why the shores have none ("rtf beaches"), in both worlds.
 # STREAMSFLOW=1 the water of the rivers flows downstream ("rtf streamsflow", #47; MODS=streams-reflowing, or riverCurrent=on in
 # run/server-<loader>/config/reterraforged/rivers.conf): run/streamsflow-<loader>.txt.
 # TILECACHE=1 biomes, surface heights and the structure rule asked before and after the tile is cached must agree.
@@ -49,6 +50,7 @@
 # VOLCANOES=1 with PRESET=set:miscellaneous().volcanoBiomeUsage=1;terrain().volcano.weight=5: what the volcanoes are made of, by their
 # parts and height ("rtf volcanoes", #76).
 # SURFACEMAPS="<biome> ..." ("<biome>/steep": its steepest place) maps of the ground and trees from above where each biome is (run/surfacemap-<loader>/).
+# SURFACEMAP_AREA="<chunks> [<x> <z>]" how big (12) and where instead.
 # GROUNDCOVER=1|"forest plains"|villages fallen trees and boulders in new chunks of several biomes, or of these ("rtf groundcover").
 # ORES=1 with PRESET=set:world().properties.worldDepth=256;world().properties.oresFollowDepth=true: the ores below y -64 ("rtf ores", #72).
 # OCEANFORMS=1|<radius> sea stacks and ice floes against the blocks of built chunks ("rtf oceanforms", #51, run/oceanforms-<loader>-*.png).
@@ -248,6 +250,11 @@ for loader in $LOADERS; do
             grep -o 'RTF coasts\] [vF].*' "$dir/export.log" | tail -1 | cut -c1-1200 | sed 's/^/  /'
             cp "$dir/rtf-coasts-vanilla.txt" "run/coasts-$loader-vanilla.txt" 2>/dev/null
         fi
+        if [ -n "$BEACHES" ]; then
+            echo "rtf beaches $BEACHES" >> "$dir/console.in"
+            wait_for "$dir/export.log" 'RTF beaches\] \(vanilla\|FAIL\)' 600
+            grep -o 'RTF beaches\] [vF].*' "$dir/export.log" | tail -1 | sed 's/^/  /'
+        fi
     fi
     stop_server "$dir" export.log
     if [ ! -f "$dir/reterraforged-preset.zip" ]; then
@@ -359,7 +366,7 @@ for loader in $LOADERS; do
     if [ -n "$SURFACEMAPS" ]; then
         mkdir -p "run/surfacemap-$loader"
         for biome in $SURFACEMAPS; do
-            echo "rtf surfacemap $biome 12" >> "$dir/console.in"
+            echo "rtf surfacemap $biome ${SURFACEMAP_AREA:-12}" >> "$dir/console.in"
             wait_for "$dir/console.log" "RTF surfacemap\] [a-z]* $biome" 900
             grep -o "RTF surfacemap\] [a-z]* $biome.*" "$dir/console.log" | tail -1 | sed 's/^/  /'
             cp "$dir"/rtf-surfacemap-*-"${biome/:/_}".* "run/surfacemap-$loader/" 2>/dev/null
@@ -508,6 +515,12 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF coasts\] \(rtf\|FAIL\)' 900
         grep -o 'RTF coasts\] [rF].*' "$dir/console.log" | tail -1 | cut -c1-1200 | sed 's/^/  /'
         cp "$dir/rtf-coasts-rtf.txt" "run/coasts-$loader-rtf.txt" 2>/dev/null
+    fi
+    # BEACHES=<radius>: how wide the beaches are ("rtf beaches")
+    if [ -n "$BEACHES" ]; then
+        echo "rtf beaches $BEACHES" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF beaches\] \(rtf\|FAIL\)' 600
+        grep -o 'RTF beaches\] [rF].*' "$dir/console.log" | tail -1 | sed 's/^/  /'
     fi
     # TILEBENCH=<tiles>: the generator's time per tile ("rtf tilebench", RTFTileBench), without Minecraft's generation
     if [ -n "$TILEBENCH" ]; then

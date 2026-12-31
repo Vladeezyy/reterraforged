@@ -36,6 +36,8 @@ public class Presets {
 		preset.miscellaneous().shingleBeaches = 0.5F;
 		preset.miscellaneous().blackBeaches = 1.0F;
 		preset.miscellaneous().coastalCliffs = 0.3F;
+		// "rtf beaches": as common along the coast as in vanilla, 34 blocks wide (vanilla 42, 10 without)
+		preset.miscellaneous().beachWidth = 0.7F;
 		preset.miscellaneous().seaStacks = 0.6F;
 		preset.miscellaneous().iceSheets = 0.4F;
 		preset.miscellaneous().dunes = 0.35F;
@@ -191,6 +193,7 @@ public class Presets {
 		preset.miscellaneous().snowLine.variation = 20;
 		preset.miscellaneous().snowLine.peakDepth = 6;
 		preset.miscellaneous().coastalCliffs = 0.45F;
+		preset.miscellaneous().beachWidth = 0.5F;
 		preset.miscellaneous().fjords = 0.5F;
 		preset.miscellaneous().shingleBeaches = 0.7F;
 		preset.miscellaneous().dunes = 0.5F;
@@ -233,6 +236,7 @@ public class Presets {
 		preset.miscellaneous().shingleBeaches = 0.0F;
 		preset.miscellaneous().blackBeaches = 0.0F;
 		preset.miscellaneous().coastalCliffs = 0.0F;
+		preset.miscellaneous().beachWidth = 1.0F;
 		preset.miscellaneous().seaStacks = 0.0F;
 		preset.miscellaneous().iceSheets = 0.0F;
 		preset.miscellaneous().dunes = 0.0F;
@@ -281,6 +285,7 @@ public class Presets {
 		preset.rivers().course.curves = 0.5F;
 		preset.rivers().lakes.chance = 0.45F;
 		preset.miscellaneous().coastalCliffs = 0.6F;
+		preset.miscellaneous().beachWidth = 0.5F;
 		preset.miscellaneous().fjords = 0.7F;
 		preset.miscellaneous().seaStacks = 1.5F;
 		preset.miscellaneous().seaStackHeight = 80;
@@ -348,6 +353,7 @@ public class Presets {
 		preset.rivers().gorgeChance = 0.4F;
 		preset.rivers().lakes.chance = 0.4F;
 		preset.miscellaneous().coastalCliffs = 0.7F;
+		preset.miscellaneous().beachWidth = 0.35F;
 		preset.miscellaneous().seaStacks = 1.3F;
 		preset.miscellaneous().seaStackHeight = 60;
 		preset.miscellaneous().boulders = 1.4F;
@@ -380,6 +386,7 @@ public class Presets {
 		preset.rivers().lakes.chance = 0.4F;
 		preset.filters().smoothing.iterations = 2;
 		preset.miscellaneous().coastalCliffs = 0.0F;
+		preset.miscellaneous().beachWidth = 0.9F;
 		preset.miscellaneous().seaStacks = 0.0F;
 		preset.miscellaneous().fjords = 0.0F;
 		preset.miscellaneous().dunes = 0.2F;
