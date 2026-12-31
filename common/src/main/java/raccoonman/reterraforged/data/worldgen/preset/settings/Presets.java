@@ -43,9 +43,15 @@ public class Presets {
 		preset.miscellaneous().fjords = 0.2F;
 		preset.miscellaneous().treeVariety = 0.4F;
 		preset.miscellaneous().volcanoBiomeUsage = 1.0F;
-		// most of the sea is deep here (some 70 to 85 %, vanilla's 30 %), so nearly every place of the monuments' grid got one:
+		// the sea: a wider shelf, banks in the open sea, ridges and atolls ("rtf seafloor": half of the sea is deep, 77 % before)
+		preset.world().controlPoints.deepOcean = 0.05F;
+		preset.miscellaneous().shallowSeas = 0.35F;
+		preset.miscellaneous().oceanRidges = 0.6F;
+		preset.miscellaneous().atolls = 0.5F;
+		preset.miscellaneous().oases = 0.4F;
+		// there is more deep sea than in vanilla (a third of its sea), so nearly every place of the monuments' grid got one:
 		// three times vanilla's for the same sea (#80, "rtf monuments"). Vanilla's 32 and 5 chunks, its salt
-		preset.structures().entries.put(BuiltinStructureSets.OCEAN_MONUMENTS, new StructureSettings.StructureSetEntry(56, 9, 10387313, false));
+		preset.structures().entries.put(BuiltinStructureSets.OCEAN_MONUMENTS, new StructureSettings.StructureSetEntry(42, 7, 10387313, false));
 		return preset;
 	}
 
@@ -102,6 +108,7 @@ public class Presets {
 		preset.rivers().wetlands.chance = 0.4F;
 		preset.miscellaneous().coastalCliffs = 0.1F;
 		preset.miscellaneous().fjords = 0.0F;
+		preset.miscellaneous().oases = 0.5F;
 		return preset;
 	}
 
@@ -140,6 +147,10 @@ public class Presets {
 		preset.miscellaneous().snowLine.peakDepth = 5;
 		preset.miscellaneous().treeVariety = 0.7F;
 		preset.miscellaneous().plantDensity = 1.2F;
+		preset.miscellaneous().shallowSeas = 0.4F;
+		preset.miscellaneous().oceanRidges = 0.7F;
+		preset.miscellaneous().atolls = 0.9F;
+		preset.miscellaneous().oases = 0.8F;
 		return preset;
 	}
 
@@ -188,6 +199,11 @@ public class Presets {
 		preset.miscellaneous().fallenTrees = 1.0F;
 		preset.miscellaneous().treeVariety = 0.6F;
 		preset.miscellaneous().seaStacks = 0.8F;
+		preset.miscellaneous().shallowSeas = 0.25F;
+		// more of its sea is deep
+		preset.structures().entries.put(BuiltinStructureSets.OCEAN_MONUMENTS, new StructureSettings.StructureSetEntry(50, 8, 10387313, false));
+		preset.miscellaneous().oceanRidges = 0.9F;
+		preset.miscellaneous().oases = 0.3F;
 		return preset;
 	}
 
@@ -223,6 +239,10 @@ public class Presets {
 		preset.miscellaneous().dryRivers = 0.0F;
 		preset.miscellaneous().fjords = 0.0F;
 		preset.miscellaneous().treeVariety = 0.0F;
+		preset.miscellaneous().shallowSeas = 0.5F;
+		preset.miscellaneous().oceanRidges = 0.0F;
+		preset.miscellaneous().atolls = 0.0F;
+		preset.miscellaneous().oases = 0.0F;
 		return preset;
 	}
 
@@ -272,6 +292,9 @@ public class Presets {
 		// "rtf snowheights": about one in six of the warm mountains above the line keeps its snow
 		preset.miscellaneous().snowLine.warmRise = 40;
 		preset.miscellaneous().snowLine.peakDepth = 6;
+		preset.miscellaneous().oceanRidges = 1.0F;
+		preset.miscellaneous().atolls = 1.0F;
+		preset.miscellaneous().oases = 0.7F;
 		return preset;
 	}
 
@@ -449,6 +472,7 @@ public class Presets {
 		preset.miscellaneous().blackBeaches = 1.0F;
 		preset.miscellaneous().seaStacks = 1.2F;
 		preset.miscellaneous().coastalCliffs = 0.4F;
+		preset.miscellaneous().atolls = 1.0F;
 		return preset;
 	}
 
@@ -520,6 +544,7 @@ public class Presets {
 		preset.miscellaneous().iceSheets = 0.0F;
 		preset.miscellaneous().fjords = 0.0F;
 		preset.miscellaneous().boulders = 1.0F;
+		preset.miscellaneous().oases = 0.7F;
 		return preset;
 	}
 
@@ -567,6 +592,9 @@ public class Presets {
 		preset.miscellaneous().treeVariety = 0.0F;
 		preset.miscellaneous().dunes = 0.0F;
 		preset.miscellaneous().dryRivers = 0.0F;
+		preset.miscellaneous().oceanRidges = 0.0F;
+		preset.miscellaneous().atolls = 0.0F;
+		preset.miscellaneous().oases = 0.0F;
 		return preset;
 	}
 

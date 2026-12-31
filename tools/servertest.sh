@@ -40,6 +40,7 @@
 # SNOWCLIMATE="<x> <z>" with PRESET=preset:Realistic: snow by climate and height around that place ("rtf snowclimate", #79).
 # MONUMENTS=<radius> the ocean monuments against the ocean, in both worlds ("rtf monuments", #80).
 # SEAFLOOR="<radius> <preset>|<radius> <preset>..." the sea of presets (shelf, depths) and maps of it (run/server-<loader>/seafloor-*.png, "rtf seafloor").
+# PLACES="atoll oasis" the nearest one built: blocks, biomes, leaks, a map (run/server-<loader>/rtf-place-*.png, "rtf places").
 # SNOWLINE=1 with PRESET=set:miscellaneous().snowLine.enabled=true;...: the snow above the line ("rtf snowline", also in the self test).
 # SNOWHEIGHTS=1 how high the mountains of each climate are in the presets with a snow line ("rtf snowheights", #79).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
@@ -381,6 +382,12 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF seafloor\] preset:Lite radius 512' 600
         grep -o 'RTF seafloor\] .*' "$dir/console.log" | sed 's/^/  /' | grep -v 'radius 512:' | awk '!seen[$0]++'
     fi
+    # PLACES="atoll oasis": the nearest atoll and oasis built
+    for place in $PLACES; do
+        echo "rtf places $place" >> "$dir/console.in"
+        wait_for "$dir/console.log" "RTF places\\] $place" 300
+        grep -o "RTF places\\] $place.*" "$dir/console.log" | tail -1 | sed 's/^/  /'
+    done
     # SNOWLINE=1: the snow of the mountain highest above the preset's snow line
     if [ -n "$SNOWLINE" ]; then
         echo "rtf snowline" >> "$dir/console.in"

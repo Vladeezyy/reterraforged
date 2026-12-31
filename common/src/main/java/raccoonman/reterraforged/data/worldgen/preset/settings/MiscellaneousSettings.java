@@ -74,8 +74,13 @@ public class MiscellaneousSettings {
 		Codec.FLOAT.optionalFieldOf("blackBeaches", 0.0F).forGetter((s) -> s.blackBeaches),
 		Codec.FLOAT.optionalFieldOf("fjords", 0.0F).forGetter((s) -> s.fjords),
 		// added in 0.0.45 (#51)
-		Codec.FLOAT.optionalFieldOf("coastalCliffs", 0.0F).forGetter((s) -> s.coastalCliffs)
-	).apply(instance, (settings, dunes, duneHeight, dryRivers, shingleBeaches, blackBeaches, fjords, coastalCliffs) -> {
+		Codec.FLOAT.optionalFieldOf("coastalCliffs", 0.0F).forGetter((s) -> s.coastalCliffs),
+		// added in 0.0.49, 0 (none) for presets saved before
+		Codec.FLOAT.optionalFieldOf("shallowSeas", 0.0F).forGetter((s) -> s.shallowSeas),
+		Codec.FLOAT.optionalFieldOf("oceanRidges", 0.0F).forGetter((s) -> s.oceanRidges),
+		Codec.FLOAT.optionalFieldOf("atolls", 0.0F).forGetter((s) -> s.atolls),
+		Codec.FLOAT.optionalFieldOf("oases", 0.0F).forGetter((s) -> s.oases)
+	).apply(instance, (settings, dunes, duneHeight, dryRivers, shingleBeaches, blackBeaches, fjords, coastalCliffs, shallowSeas, oceanRidges, atolls, oases) -> {
 		settings.dunes = dunes;
 		settings.duneHeight = duneHeight;
 		settings.dryRivers = dryRivers;
@@ -83,6 +88,10 @@ public class MiscellaneousSettings {
 		settings.blackBeaches = blackBeaches;
 		settings.fjords = fjords;
 		settings.coastalCliffs = coastalCliffs;
+		settings.shallowSeas = shallowSeas;
+		settings.oceanRidges = oceanRidges;
+		settings.atolls = atolls;
+		settings.oases = oases;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -134,6 +143,13 @@ public class MiscellaneousSettings {
 	public float fjords = 0.0F;
 	// CoastalCliffs (#51): the share of the continents' coasts that are cliffs
 	public float coastalCliffs = 0.0F;
+	// SeaFloorPopulator: the share of the open sea that is shallow banks, of the ocean ridges that rise from its floor
+	public float shallowSeas = 0.0F;
+	public float oceanRidges = 0.0F;
+	// Atolls: the share of the places in the warm open seas that have one
+	public float atolls = 0.0F;
+	// Oases: the share of the places in the deserts that have one
+	public float oases = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateTreeFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -217,6 +233,10 @@ public class MiscellaneousSettings {
 		copy.blackBeaches = this.blackBeaches;
 		copy.fjords = this.fjords;
 		copy.coastalCliffs = this.coastalCliffs;
+		copy.shallowSeas = this.shallowSeas;
+		copy.oceanRidges = this.oceanRidges;
+		copy.atolls = this.atolls;
+		copy.oases = this.oases;
 		return copy;
 	}
 

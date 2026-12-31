@@ -350,6 +350,10 @@ public final class RTFSelfTest {
 			String result = RTFMonumentTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "radius"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
+		}))).then(Commands.literal("places").then(Commands.argument("kind", StringArgumentType.word()).executes(ctx -> {
+			String result = RTFPlacesTest.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "kind"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
 		}))).then(Commands.literal("seafloor").then(Commands.argument("radius", IntegerArgumentType.integer(512, 65536)).then(Commands.argument("preset", StringArgumentType.greedyString()).executes(ctx -> {
 			String result = RTFSeaFloorTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "radius"), StringArgumentType.getString(ctx, "preset"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);

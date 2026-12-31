@@ -54,7 +54,7 @@ public final class RTFSeaFloorTest {
 			IntStream.range(0, SIZE).parallel().forEach((a) -> {
 				Cell cell = new Cell();
 				for (int b = 0; b < SIZE; b++) {
-					ctx.lookup.applyCell(cell, Math.round((a - SIZE / 2) * step), Math.round((b - SIZE / 2) * step), true);
+					ctx.lookup.applyCell(cell.reset(), Math.round((a - SIZE / 2) * step), Math.round((b - SIZE / 2) * step), true);
 					y[a][b] = (short) levels.scale(cell.height);
 					kind[a][b] = (byte) (cell.terrain.isDeepOcean() ? 2 : cell.terrain.isShallowOcean() ? 1 : 0);
 					edge[a][b] = cell.continentEdge;
@@ -82,7 +82,7 @@ public final class RTFSeaFloorTest {
 				}
 			}
 			try {
-				ImageIO.write(image, "png", new File(server.getServerDirectory().toFile(), "seafloor-" + spec.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^(.{60}).*", "$1") + "-" + seed + ".png"));
+				ImageIO.write(image, "png", new File(server.getServerDirectory().toAbsolutePath().toFile(), "seafloor-" + spec.replaceAll("\\+set:.*", "-set").replace("preset:", "").replace(' ', '_') + "-" + radius + "-" + seed + ".png"));
 			} catch (java.io.IOException e) {
 				RTFCommon.LOGGER.error("[RTF seafloor] picture", e);
 			}
