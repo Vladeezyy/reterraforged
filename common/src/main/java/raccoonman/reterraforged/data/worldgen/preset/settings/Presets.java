@@ -131,6 +131,8 @@ public class Presets {
 		preset.miscellaneous().seaStacks = 1.0F;
 		preset.miscellaneous().snowLine.enabled = true;
 		preset.miscellaneous().snowLine.height = 185;
+		// "rtf snowheights": about one in six of the warm mountains above the line keeps its snow
+		preset.miscellaneous().snowLine.warmRise = 30;
 		preset.miscellaneous().snowLine.peakDepth = 5;
 		preset.miscellaneous().treeVariety = 0.7F;
 		preset.miscellaneous().plantDensity = 1.2F;
@@ -169,6 +171,8 @@ public class Presets {
 		preset.rivers().valleyFollowsMeanders = true;
 		preset.miscellaneous().snowLine.enabled = true;
 		preset.miscellaneous().snowLine.height = 215;
+		// "rtf snowheights": about one in six of the warm mountains above the line keeps its snow
+		preset.miscellaneous().snowLine.warmRise = 70;
 		preset.miscellaneous().snowLine.variation = 20;
 		preset.miscellaneous().snowLine.peakDepth = 6;
 		preset.miscellaneous().coastalCliffs = 0.45F;
@@ -261,6 +265,8 @@ public class Presets {
 		preset.miscellaneous().treeVariety = 1.0F;
 		preset.miscellaneous().snowLine.enabled = true;
 		preset.miscellaneous().snowLine.height = 230;
+		// "rtf snowheights": about one in six of the warm mountains above the line keeps its snow
+		preset.miscellaneous().snowLine.warmRise = 40;
 		preset.miscellaneous().snowLine.peakDepth = 6;
 		return preset;
 	}
@@ -287,6 +293,8 @@ public class Presets {
 		preset.rivers().course.aroundMountains = 0.9F;
 		preset.miscellaneous().snowLine.enabled = true;
 		preset.miscellaneous().snowLine.height = 235;
+		// "rtf snowheights": about one in six of the warm mountains above the line keeps its snow
+		preset.miscellaneous().snowLine.warmRise = 50;
 		preset.miscellaneous().snowLine.variation = 20;
 		preset.miscellaneous().snowLine.peakDepth = 8;
 		preset.miscellaneous().boulders = 1.2F;

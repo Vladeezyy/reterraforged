@@ -26,6 +26,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private CycleButton<Boolean> snowLine;
 	private Slider snowLineHeight;
 	private Slider snowLineVariation;
+	private Slider snowLineWarmRise;
 	private Slider snowLineDepth;
 	private Slider snowLinePeakDepth;
 	private Slider snowLineDepthRange;
@@ -120,6 +121,10 @@ public class MiscellaneousPage extends PresetEditorPage {
 		});
 		this.snowLineVariation = PresetWidgets.createIntSlider(snow.variation, 0, 64, RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_VARIATION, (slider, value) -> {
 			snow.variation = (int) slider.scaleValue(value);
+			return value;
+		});
+		this.snowLineWarmRise = PresetWidgets.createIntSlider(snow.warmRise, 0, MiscellaneousSettings.SnowLine.MAX_WARM_RISE, RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_WARM_RISE, (slider, value) -> {
+			snow.warmRise = (int) slider.scaleValue(value);
 			return value;
 		});
 		this.snowLineDepth = PresetWidgets.createIntSlider(snow.depth, 1, MiscellaneousSettings.SnowLine.MAX_DEPTH, RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_DEPTH, (slider, value) -> {
@@ -246,6 +251,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.snowLine);
 		this.left.addWidget(this.snowLineHeight);
 		this.left.addWidget(this.snowLineVariation);
+		this.left.addWidget(this.snowLineWarmRise);
 		this.left.addWidget(this.snowLineDepth);
 		this.left.addWidget(this.snowLinePeakDepth);
 		this.left.addWidget(this.snowLineDepthRange);

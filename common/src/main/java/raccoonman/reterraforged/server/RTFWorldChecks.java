@@ -291,7 +291,7 @@ public final class RTFWorldChecks {
 	}
 
 	// a preset with the snow line on (tools/servertest.sh PRESET=set:miscellaneous().snowLine.enabled=true;...): the
-	// ground of the highest mountain above the line is under snow whatever its biome (rtf snowline)
+	// ground of the mountain highest above the line of its climate is under snow (rtf snowline)
 	private static void snowLine(ServerLevel level, BiConsumer<String, Boolean> check) {
 		if (!((Object) level.getChunkSource().randomState() instanceof RTFRandomState s) || s.preset() == null || !s.preset().miscellaneous().snowLine.enabled) return;
 		RTFSnowLineTest.Result result = RTFSnowLineTest.sample(level, s.preset().miscellaneous().snowLine);
@@ -403,6 +403,8 @@ public final class RTFWorldChecks {
 			misc.addProperty("plainStoneErosion", true);
 			misc.addProperty("mountainBiomeUsage", 0.4F);
 			misc.addProperty("volcanoBiomeUsage", 0.4F);
+			// before Snow Line Rise in warm climates (#79): the same line in every climate
+			misc.getAsJsonObject("snowLine").remove("warmRise");
 			json.getAsJsonObject("rivers").remove("branchSizeFromMain");
 			json.getAsJsonObject("rivers").getAsJsonObject("lakes").addProperty("maxStartDistance", 0.03F);
 			json.getAsJsonObject("world").getAsJsonObject("controlPoints").addProperty("islandCoast", 0.1F);
@@ -411,8 +413,8 @@ public final class RTFWorldChecks {
 			// PresetMigration: the values that keep the world of such a preset as it was
 			boolean migrated = !old.miscellaneous().plainStoneErosion && old.miscellaneous().mountainBiomeUsage == 1.0F && old.miscellaneous().volcanoBiomeUsage == 0.0F
 				&& old.rivers().branchSizeFromMain && old.rivers().lakes.maxStartDistance == 0.0F && cp.islandCoast == WorldSettings.ControlPoints.DEFAULT_ISLAND_COAST && cp.islandInland == WorldSettings.ControlPoints.DEFAULT_ISLAND_INLAND;
-			ok = old.world().properties.lavaLevel == -54 && migrated;
-			why = "lavaLevel " + old.world().properties.lavaLevel + ", settings that did nothing " + (migrated ? "migrated" : "NOT migrated");
+			ok = old.world().properties.lavaLevel == -54 && migrated && old.miscellaneous().snowLine.warmRise == 0;
+			why = "lavaLevel " + old.world().properties.lavaLevel + ", snow line rise " + old.miscellaneous().snowLine.warmRise + ", settings that did nothing " + (migrated ? "migrated" : "NOT migrated");
 		} catch (Throwable t) {
 			ok = false;
 			why = t.toString();
