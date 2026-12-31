@@ -345,7 +345,11 @@ public final class RTFSelfTest {
 			String result = RTFSnowClimateTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "x"), IntegerArgumentType.getInteger(ctx, "z"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		})))).then(Commands.literal("snowheights").executes(ctx -> {
+		})))).then(Commands.literal("monuments").then(Commands.argument("radius", IntegerArgumentType.integer(512, 65536)).executes(ctx -> {
+			String result = RTFMonumentTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "radius"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}))).then(Commands.literal("snowheights").executes(ctx -> {
 			String result = RTFSnowClimateTest.heights(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
