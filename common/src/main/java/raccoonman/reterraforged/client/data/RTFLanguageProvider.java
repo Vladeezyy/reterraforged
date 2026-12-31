@@ -322,6 +322,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_BUTTON_SNOW_LINE, "Snow Line");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_HEIGHT, "Snow Line Height");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_VARIATION, "Snow Line Variation");
+			this.add(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_WARM_RISE, "Snow Line Rise (Warm)");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_DEPTH, "Snow Depth at the Line");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_PEAK_DEPTH, "Snow Depth on the Peaks");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_DEPTH_RANGE, "Snow Depth Growth");
@@ -566,6 +567,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_SNOW_LINE), "Snow on the ground above a height, whatever the biome: mountains in warm climates get snowy peaks. Off: snow only where the biome is cold (as in ReTerraForged 0.0.6).");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_HEIGHT), "The height above which the ground is snowy.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_VARIATION), "How far the snow line goes up and down, so its edge is not a straight line.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_WARM_RISE), "How many blocks higher the snow line lies in warm climates (savannas, jungles); in hot ones (deserts) half as much again. Lower mountains there stay without snow, very high ones get white peaks. 0: the same height in every climate.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_DEPTH), "How deep the snow is at the snow line, in layers (8 layers: a full block). 1: a thin layer.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_PEAK_DEPTH), "How deep the snow is high above the snow line (see Snow Depth Growth). More than at the line: the snow gets deeper towards the peaks; less: thinner.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SNOW_LINE_DEPTH_RANGE), "Over how many blocks above the snow line the snow goes from its depth at the line to its depth on the peaks.");

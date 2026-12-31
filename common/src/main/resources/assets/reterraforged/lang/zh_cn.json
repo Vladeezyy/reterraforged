@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "高于此高度的地面会被雪覆盖。",
   "reterraforged.gui.slider.snowLineVariation": "雪线浮动",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "雪线上下浮动的幅度，使边界不是一条直线。",
+  "reterraforged.gui.slider.snowLineWarmRise": "温暖气候雪线抬升",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "在温暖气候（热带草原、丛林）中雪线高出多少方块；在炎热气候（沙漠）中为其 1.5 倍。那里较低的山没有积雪，很高的山才有白色山顶。0：所有气候高度相同。",
   "reterraforged.gui.slider.snowLineDepth": "雪线处积雪深度",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "雪线处积雪的层数（8层为一整个方块）。1：薄薄一层。",
   "reterraforged.gui.slider.snowLinePeakDepth": "山顶积雪深度",

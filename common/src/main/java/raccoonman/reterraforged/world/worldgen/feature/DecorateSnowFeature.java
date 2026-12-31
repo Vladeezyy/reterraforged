@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import raccoonman.reterraforged.tags.RTFBlockTags;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
+import raccoonman.reterraforged.world.worldgen.biome.Temperature;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
@@ -72,9 +73,9 @@ public class DecorateSnowFeature extends Feature<Config> {
 					int scaledY = levels.scale(cell.height);
 					// before the snow line's snow: two layers and more are in the heightmap
 			        int surfaceY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-					// snowLine: the Y above which the ground gets snow whatever the biome, -1 (presets exported
+					// snowLine: the Y above which the ground gets snow, higher in warm climates, -1 (presets exported
 					// before 0.0.25): none; the layers it put on the column, 0 below the line
-					int snowLineLayers = config.snowLine() >= 0 ? placeSnowLine(level, chunk, pos, x, z, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), config, rand) : 0;
+					int snowLineLayers = config.snowLine() >= 0 ? placeSnowLine(level, chunk, pos, x, z, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), snowLineAt(config.snowLine(), config.snowLineWarmRise(), cell.temperature), config, rand) : 0;
 					coverSnowBlockOnIce(level, chunk, pos, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), x, z);
 					boolean aboveSnowLine = snowLineLayers > 0;
 			        if(scaledY == surfaceY && scaledY >= generator.getSeaLevel()) {
@@ -146,9 +147,9 @@ public class DecorateSnowFeature extends Feature<Config> {
      * contour lines. Returns the layers put on the column (1 for ice or a column where snow cannot lie), 0 below the
      * line.
      */
-    private static int placeSnowLine(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z, int worldX, int worldZ, Config config, Noise rand) {
+    private static int placeSnowLine(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z, int worldX, int worldZ, int snowLine, Config config, Noise rand) {
         int topY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-        int layers = snowLineLayers(topY, worldX, worldZ, config.snowLine(), config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand);
+        int layers = snowLineLayers(topY, worldX, worldZ, snowLine, config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand);
         if (layers == 0) {
             return 0;
         }
@@ -180,6 +181,18 @@ public class DecorateSnowFeature extends Feature<Config> {
     // the per column noise of the snow decorator (also rtf snowline, to know the depth each column must have)
     public static Noise randomNoise(GeneratorContext generatorContext) {
         return Noises.white(generatorContext.generator.getHeightmap().climate().randomSeed(), 1);
+    }
+
+    /**
+     * The height of the snow line in the climate of a column (Cell.temperature): warmRise blocks higher where it is warm
+     * (savannas, jungles), half as much again where it is hot (deserts). On Earth the snow starts at some 3000 m in the
+     * Alps, 5000 m at the equator and 6000 m in the dry subtropics (#79).
+     */
+    public static int snowLineAt(int snowLine, int warmRise, float temperature) {
+        if (temperature < Temperature.LEVEL_3.min()) {
+            return snowLine;
+        }
+        return snowLine + (temperature < Temperature.LEVEL_4.min() ? warmRise : warmRise + warmRise / 2);
     }
 
     /**
@@ -267,7 +280,7 @@ public class DecorateSnowFeature extends Feature<Config> {
                             continue;
                         }
                         int worldX = nx * 16 + x, worldZ = nz * 16 + z;
-                        boolean aboveSnowLine = config.snowLine() >= 0 && snowLineLayers(neighbour.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), worldX, worldZ, config.snowLine(), config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand) > 0;
+                        boolean aboveSnowLine = config.snowLine() >= 0 && snowLineLayers(neighbour.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), worldX, worldZ, snowLineAt(config.snowLine(), config.snowLineWarmRise(), cell.temperature), config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand) > 0;
                         erodeColumn(level, neighbour, pos, cell, surfaceY, worldX, worldZ, aboveSnowLine, config.erodeConfig(), rand);
                     }
                 }
@@ -356,7 +369,7 @@ public class DecorateSnowFeature extends Feature<Config> {
         return property.getPossibleValues().stream().max(Integer::compareTo).orElse(0);
     }
 
-	public record Config(boolean erode, boolean smooth, ErodeFeature.Config erodeConfig, int snowLine, int snowLineVariation, int snowLineDepth, int snowLinePeakDepth, int snowLineDepthRange) implements FeatureConfiguration {
+	public record Config(boolean erode, boolean smooth, ErodeFeature.Config erodeConfig, int snowLine, int snowLineVariation, int snowLineDepth, int snowLinePeakDepth, int snowLineDepthRange, int snowLineWarmRise) implements FeatureConfiguration {
 		public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.BOOL.fieldOf("erode").forGetter(Config::erode),
 			Codec.BOOL.fieldOf("smooth").forGetter(Config::smooth),
@@ -366,7 +379,9 @@ public class DecorateSnowFeature extends Feature<Config> {
 			// presets exported before 0.0.26: one layer
 			Codec.INT.optionalFieldOf("snow_line_depth", 1).forGetter(Config::snowLineDepth),
 			Codec.INT.optionalFieldOf("snow_line_peak_depth", 1).forGetter(Config::snowLinePeakDepth),
-			Codec.INT.optionalFieldOf("snow_line_depth_range", 64).forGetter(Config::snowLineDepthRange)
+			Codec.INT.optionalFieldOf("snow_line_depth_range", 64).forGetter(Config::snowLineDepthRange),
+			// presets made before the setting (#79): the same line in every climate
+			Codec.INT.optionalFieldOf("snow_line_warm_rise", 0).forGetter(Config::snowLineWarmRise)
 		).apply(instance, Config::new));
 	}
 }
