@@ -39,6 +39,7 @@
 # also by the height above the sea (#52).
 # SNOWSLOPE=<spots> snow on steep cold ground on chunk edges against inside ("rtf snowslope", run/snowslope-<loader>/).
 # SNOWCLIMATE="<x> <z>" with PRESET=preset:Realistic: snow by climate and height around that place ("rtf snowclimate", #79).
+# MONUMENTS=<radius> the ocean monuments against the ocean, in both worlds ("rtf monuments", #80).
 # SNOWLINE=1 with PRESET=set:miscellaneous().snowLine.enabled=true;...: the snow above the line ("rtf snowline", also in the self test).
 # SNOWHEIGHTS=1 how high the mountains of each climate are in the presets with a snow line ("rtf snowheights", #79).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
@@ -237,6 +238,10 @@ for loader in $LOADERS; do
             grep -o 'RTF biomeshare\] [vF].*' "$dir/export.log" | tail -1 | sed 's/^/  /'
             cp "$dir/rtf-biomeshare-vanilla.txt" "run/biomeshare-$loader-vanilla.txt" 2>/dev/null
         fi
+        if [ -n "$MONUMENTS" ]; then
+            echo "rtf monuments $MONUMENTS" >> "$dir/console.in"
+            wait_for "$dir/export.log" 'RTF monuments\] .*radius' 600
+        fi
         if [ -n "$COASTS" ]; then
             rm -f "$dir/rtf-coasts-vanilla.txt"
             echo "rtf coasts" >> "$dir/console.in"
@@ -366,6 +371,12 @@ for loader in $LOADERS; do
         echo "rtf snowclimate $SNOWCLIMATE" >> "$dir/console.in"
         wait_for "$dir/console.log" 'RTF snowclimate\] DONE' 600
         grep -o 'RTF snowclimate\] .*' "$dir/console.log" | sed 's/^/  /' | awk '!seen[$0]++'
+    fi
+    # MONUMENTS=<radius>: the ocean monuments against the ocean, in the vanilla export world too
+    if [ -n "$MONUMENTS" ]; then
+        echo "rtf monuments $MONUMENTS" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF monuments\] .*radius' 600
+        grep -h -o 'RTF monuments\] .*' "$dir/export.log" "$dir/console.log" | sed 's/^/  /' | awk '!seen[$0]++'
     fi
     # SNOWLINE=1: the snow of the mountain highest above the preset's snow line
     if [ -n "$SNOWLINE" ]; then
