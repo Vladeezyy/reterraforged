@@ -83,8 +83,9 @@ final class PresetWidgets {
 			return e instanceof Enum<?> value ? enumName(value) : Component.literal(name.apply(e));
 		};
 		if(text.isEmpty()) {
-			// not a setting of the preset (the preview's render mode)
-			CycleButton<T> button = CycleButton.<T>builder(valueName, initial).withValues(values).withTooltip((e) -> tooltipOf(cycleTooltip(text, e))).displayOnlyValue().create(-1, -1, -1, -1, null, callback);
+			// not a setting of the preset (the preview's render mode): only the value is drawn, but the narrator reads the name
+			// too, and NeoForge's development client crashes without one
+			CycleButton<T> button = CycleButton.<T>builder(valueName, initial).withValues(values).withTooltip((e) -> tooltipOf(cycleTooltip(text, e))).displayOnlyValue().create(-1, -1, -1, -1, Component.translatable("item.minecraft.filled_map"), callback);
 			button.setTooltip(tooltipOf(cycleTooltip(text, initial)));
 			return button;
 		}
