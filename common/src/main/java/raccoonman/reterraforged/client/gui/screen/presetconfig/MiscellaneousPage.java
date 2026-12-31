@@ -41,6 +41,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider dryRivers;
 	private Slider fjords;
 	private Slider coastalCliffs;
+	private Slider beachWidth;
 	private Slider shallowSeas;
 	private Slider oceanRidges;
 	private Slider atolls;
@@ -184,6 +185,11 @@ public class MiscellaneousPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
+		this.beachWidth = PresetWidgets.createFloatSlider(miscellaneous.beachWidth, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_BEACH_WIDTH, (slider, value) -> {
+			miscellaneous.beachWidth = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
 		this.shallowSeas = PresetWidgets.createFloatSlider(miscellaneous.shallowSeas, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_SHALLOW_SEAS, (slider, value) -> {
 			miscellaneous.shallowSeas = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -293,6 +299,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.boulders);
 		this.left.addWidget(this.fjords);
 		this.left.addWidget(this.coastalCliffs);
+		this.left.addWidget(this.beachWidth);
 		this.left.addWidget(this.shingleBeaches);
 		this.left.addWidget(this.blackBeaches);
 		this.left.addWidget(this.seaStacks);

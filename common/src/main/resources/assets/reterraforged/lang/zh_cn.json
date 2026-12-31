@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "寒冷海岸上峡湾的数量：陡峭山峰之间狭长而深的海湾。0：没有，1：最多。",
   "reterraforged.gui.slider.coastalCliffs": "海岸悬崖",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "大陆海岸中直落入海的悬崖所占比例。海蚀柱大多立在悬崖前。0：没有，1：几乎全部。",
+  "reterraforged.gui.slider.beachWidth": "沙滩宽度",
+  "reterraforged.gui.slider.beachWidth.tooltip": "大陆低矮海岸上沙滩的宽度。悬崖和陡峭的海岸保持不变。沙滩越宽，需要沙滩的建筑（埋藏的宝藏、沉船、其他模组的灯塔）越常见。0：窄，1：最宽。",
   "reterraforged.gui.slider.shallowSeas": "浅海",
   "reterraforged.gui.slider.shallowSeas.tooltip": "开阔海域中浅水所占比例：远离海岸的宽阔浅滩，有近海的生物。0：没有，全部是深海。",
   "reterraforged.gui.slider.oceanRidges": "洋脊",
