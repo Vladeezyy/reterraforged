@@ -1,5 +1,6 @@
 package raccoonman.reterraforged.data.worldgen.preset.settings;
 
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings.BiomeNoise;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings.BiomeShape;
 import raccoonman.reterraforged.data.worldgen.preset.settings.ClimateSettings.RangeValue;
@@ -42,6 +43,9 @@ public class Presets {
 		preset.miscellaneous().fjords = 0.2F;
 		preset.miscellaneous().treeVariety = 0.4F;
 		preset.miscellaneous().volcanoBiomeUsage = 1.0F;
+		// most of the sea is deep here (some 70 to 85 %, vanilla's 30 %), so nearly every place of the monuments' grid got one:
+		// three times vanilla's for the same sea (#80, "rtf monuments"). Vanilla's 32 and 5 chunks, its salt
+		preset.structures().entries.put(BuiltinStructureSets.OCEAN_MONUMENTS, new StructureSettings.StructureSetEntry(56, 9, 10387313, false));
 		return preset;
 	}
 
