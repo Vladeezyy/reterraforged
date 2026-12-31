@@ -41,6 +41,8 @@
 # MONUMENTS=<radius> the ocean monuments against the ocean, in both worlds ("rtf monuments", #80).
 # SEAFLOOR="<radius> <preset>|<radius> <preset>..." the sea of presets (shelf, depths) and maps of it (run/server-<loader>/seafloor-*.png, "rtf seafloor").
 # PLACES="atoll oasis" the nearest one built: blocks, biomes, leaks, a map (run/server-<loader>/rtf-place-*.png, "rtf places").
+# MODCOMPAT="structures 250|mobs 400|live 400" with MODS=...: the structures and natural spawns of mods ("rtf modcompat <what> <radius in chunks>",
+# run/modcompat-<loader>-<rtf|vanilla>-<what>.txt); the same with NOPRESET=1, then tools/comparemods.py.
 # SNOWLINE=1 with PRESET=set:miscellaneous().snowLine.enabled=true;...: the snow above the line ("rtf snowline", also in the self test).
 # SNOWHEIGHTS=1 how high the mountains of each climate are in the presets with a snow line ("rtf snowheights", #79).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
@@ -382,6 +384,25 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF seafloor\] preset:Lite radius 512' 600
         grep -o 'RTF seafloor\] .*' "$dir/console.log" | sed 's/^/  /' | grep -v 'radius 512:' | awk '!seen[$0]++'
     fi
+    # MODCOMPAT="structures 250|mobs 400": the structures and natural spawns of the mods in the world
+    while read -r compat; do
+        [ -n "$compat" ] || continue
+        echo "rtf modcompat $compat" >> "$dir/console.in"
+        # live: a minute of the game at a place of every biome, as fast as the server can
+        if [[ "$compat" == live* ]]; then
+            wait_for "$dir/console.log" 'RTF modcompat\] live \(done\|FAIL\)' 300
+            for i in $(seq 1 80); do
+                echo "rtf modcompat next 8" >> "$dir/console.in"
+                for t in $(seq 1 120); do [ "$(grep -c 'RTF modcompat\] next done' "$dir/console.log")" -ge "$i" ] && break; sleep 0.5; done
+                grep -q 'RTF modcompat\] next done, end\|next FAIL' "$dir/console.log" && break
+                echo "tick sprint 1200" >> "$dir/console.in"
+                for t in $(seq 1 180); do [ "$(grep -ci 'sprint completed' "$dir/console.log")" -ge "$i" ] && break; sleep 0.5; done
+            done
+        fi
+        wait_for "$dir/console.log" "RTF modcompat\\] ${compat% *} \\(done\\|FAIL\\)" 900
+        grep -o "RTF modcompat\\] ${compat% *}.*" "$dir/console.log" | tail -1 | sed 's/^/  /'
+        cp "$dir/rtf-modcompat-${compat% *}.txt" "run/modcompat-$loader-$([ -n "$NOPRESET" ] && echo vanilla || echo rtf)-${compat% *}.txt" 2>/dev/null
+    done < <(echo "$MODCOMPAT" | tr '|' '\n')
     # PLACES="atoll oasis": the nearest atoll and oasis built
     for place in $PLACES; do
         echo "rtf places $place" >> "$dir/console.in"

@@ -350,7 +350,11 @@ public final class RTFSelfTest {
 			String result = RTFMonumentTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "radius"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}))).then(Commands.literal("places").then(Commands.argument("kind", StringArgumentType.word()).executes(ctx -> {
+		}))).then(Commands.literal("modcompat").then(Commands.argument("what", StringArgumentType.word()).then(Commands.argument("radius", IntegerArgumentType.integer(8, 1024)).executes(ctx -> {
+			String result = RTFModCompatTest.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "what"), IntegerArgumentType.getInteger(ctx, "radius"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		})))).then(Commands.literal("places").then(Commands.argument("kind", StringArgumentType.word()).executes(ctx -> {
 			String result = RTFPlacesTest.run(ctx.getSource().getServer(), StringArgumentType.getString(ctx, "kind"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;

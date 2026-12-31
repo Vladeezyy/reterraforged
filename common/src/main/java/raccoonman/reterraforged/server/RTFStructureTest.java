@@ -13,6 +13,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -126,6 +128,39 @@ public final class RTFStructureTest {
 		return state.is(Blocks.DIRT_PATH) || state.is(Blocks.SMOOTH_SANDSTONE);
 	}
 
+	// builds it: how many of its pieces float and how many are buried
+	static int[] measure(ServerLevel level, StructureStart start) {
+		BoundingBox box = start.getBoundingBox();
+		// built, with a chunk around it (asked for all at once: made one by one they take minutes)
+		ChunkPos middle = new ChunkPos(box.getCenter());
+		level.getChunkSource().addRegionTicket(TicketType.UNKNOWN, middle, Math.max(box.getXSpan(), box.getZSpan()) / 32 + 2, middle);
+		for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
+			for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
+				level.getChunk(cx, cz, ChunkStatus.FULL, true);
+			}
+		}
+		int floating = 0, buried = 0;
+		for (StructurePiece piece : start.getPieces()) {
+			BoundingBox b = piece.getBoundingBox();
+			// four points inside the piece: air below its floor at most of them is floating
+			int air = 0, covered = 0;
+			int[][] points = { { b.minX() + 1, b.minZ() + 1 }, { b.maxX() - 1, b.minZ() + 1 }, { b.minX() + 1, b.maxZ() - 1 }, { b.maxX() - 1, b.maxZ() - 1 } };
+			for (int[] p : points) {
+				int gap = 0;
+				for (int y = b.minY() - 1; y > b.minY() - 6 && level.getBlockState(new BlockPos(p[0], y, p[1])).isAir(); y--) gap++;
+				if (gap >= 4) air++;
+				// terrain (not leaves or another piece) over the piece's top
+				BlockState above = level.getBlockState(new BlockPos(p[0], b.maxY() + 3, p[1]));
+				if (above.is(BlockTags.DIRT) || above.is(BlockTags.BASE_STONE_OVERWORLD) || above.is(BlockTags.SAND) || above.is(Blocks.GRAVEL)) covered++;
+			}
+			// only pieces on the structure's lowest level stand on the ground: under the rooms of a mansion's upper floors
+			// are the rooms below
+			if (air >= 3 && b.minY() <= box.minY() + 1) floating++;
+			if (covered >= 3) buried++;
+		}
+		return new int[] {floating, buried};
+	}
+
 	// null when it is fine, else what is wrong
 	private static String check(ServerLevel level, Structure structure, BlockPos pos, Target target, String name) {
 		ChunkAccess startChunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS, true);
@@ -148,32 +183,9 @@ public final class RTFStructureTest {
 			RTFCommon.LOGGER.info("[RTF structures] {} at {} {} {}: {} pieces, terrain {}", name, box.getCenter().getX(), box.minY(), box.getCenter().getZ(), start.getPieces().size(), terrain);
 			return null;
 		}
-		// built, with a chunk around it
-		for (int cx = (box.minX() >> 4) - 1; cx <= (box.maxX() >> 4) + 1; cx++) {
-			for (int cz = (box.minZ() >> 4) - 1; cz <= (box.maxZ() >> 4) + 1; cz++) {
-				level.getChunk(cx, cz, ChunkStatus.FULL, true);
-			}
-		}
-		int floating = 0, buried = 0;
+		int[] measured = measure(level, start);
+		int floating = measured[0], buried = measured[1];
 		List<StructurePiece> pieces = start.getPieces();
-		for (StructurePiece piece : pieces) {
-			BoundingBox b = piece.getBoundingBox();
-			// four points inside the piece: air below its floor at most of them is floating
-			int air = 0, covered = 0;
-			int[][] points = { { b.minX() + 1, b.minZ() + 1 }, { b.maxX() - 1, b.minZ() + 1 }, { b.minX() + 1, b.maxZ() - 1 }, { b.maxX() - 1, b.maxZ() - 1 } };
-			for (int[] p : points) {
-				int gap = 0;
-				for (int y = b.minY() - 1; y > b.minY() - 6 && level.getBlockState(new BlockPos(p[0], y, p[1])).isAir(); y--) gap++;
-				if (gap >= 4) air++;
-				// terrain (not leaves or another piece) over the piece's top
-				BlockState above = level.getBlockState(new BlockPos(p[0], b.maxY() + 3, p[1]));
-				if (above.is(BlockTags.DIRT) || above.is(BlockTags.BASE_STONE_OVERWORLD) || above.is(BlockTags.SAND) || above.is(Blocks.GRAVEL)) covered++;
-			}
-			// only pieces on the structure's lowest level stand on the ground: under the rooms of a mansion's upper floors
-			// are the rooms below
-			if (air >= 3 && b.minY() <= box.minY() + 1) floating++;
-			if (covered >= 3) buried++;
-		}
 		int paths = 0;
 		if (target.kind() == Kind.VILLAGE) {
 			for (int x = box.minX(); x <= box.maxX(); x++) {
