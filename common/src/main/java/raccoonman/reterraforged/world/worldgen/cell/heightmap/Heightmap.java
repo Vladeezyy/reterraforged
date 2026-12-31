@@ -150,6 +150,16 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 	
 	public void applyClimate(Cell cell, float x, float z, boolean applyClimate) {
 		this.applyLandClimate(cell, x, z, applyClimate);
+		// an atoll's islets and the edge of the water around them: a beach, not the desert vanilla's table has for the beaches of
+		// a hot climate
+		if (applyClimate && this.atolls != null && (cell.terrain == TerrainType.ISLAND_BEACH || cell.terrain == TerrainType.SHALLOW_OCEAN && cell.height >= this.levels.water - Atolls.EDGE * this.levels.unit)
+			&& this.atolls.contains(x * this.terrainFrequency, z * this.terrainFrequency)) {
+			cell.temperature = Math.min(cell.temperature, Temperature.LEVEL_3.mid());
+			// a beach at its whole height (CellSampler)
+			cell.beachNoise = 0.0F;
+			cell.erosion = Erosion.LEVEL_4.mid();
+			cell.weirdness = Weirdness.MID_SLICE_NORMAL_DESCENDING.mid();
+		}
 		if (applyClimate && this.oases != null) {
 			this.oases.applyClimate(this, cell, x, z);
 		}
@@ -205,10 +215,6 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         if (applyClimate && this.badlandsRegions > 0.0F && cell.biome == BiomeType.DESERT && cell.erosion >= Erosion.LEVEL_4.min() && cell.erosion < Erosion.LEVEL_5.min()
         	&& !cell.terrain.isRiver() && !cell.terrain.isLake() && regionShare(cell.biomeRegionId) < this.badlandsRegions) {
         	cell.erosion = Erosion.LEVEL_3.mid();
-        }
-        // an atoll's islets: a beach, not the desert vanilla's table has for the beaches of a hot climate
-        if (applyClimate && this.atolls != null && cell.terrain == TerrainType.ISLAND_BEACH && cell.temperature >= Temperature.LEVEL_4.min() && this.atolls.contains(x * this.terrainFrequency, z * this.terrainFrequency)) {
-        	cell.temperature = Temperature.LEVEL_3.mid();
         }
         this.fakeWaterBiomeResolver.apply(cell);
 

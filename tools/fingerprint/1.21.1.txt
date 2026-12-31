@@ -3641,7 +3641,7 @@ base 9216 -8192 75 minecraft:old_growth_birch_forest
 base 9216 -7680 113 minecraft:dark_forest
 base 9216 -7168 94 minecraft:forest
 base 9216 -6656 36 minecraft:warm_ocean
-base 9216 -6144 61 minecraft:warm_ocean
+base 9216 -6144 62 minecraft:lukewarm_ocean
 base 9216 -5632 39 minecraft:deep_lukewarm_ocean
 base 9216 -5120 50 minecraft:warm_ocean
 base 9216 -4608 25 minecraft:warm_ocean

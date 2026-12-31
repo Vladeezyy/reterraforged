@@ -71,9 +71,9 @@ public final class RTFPlacesTest {
 			return "[RTF places] " + kind + " FAIL none near 0 0";
 		}
 		int cx0 = x - reach >> 4, cz0 = z - reach >> 4, chunks = (x + reach >> 4) - cx0 + 1, size = chunks * 16;
-		int sea = level.getSeaLevel(), leaks = 0, water = 0;
+		int sea = level.getSeaLevel(), leaks = 0, water = 0, land = 0, bare = 0, notBeach = 0;
 		int[][] ground = new int[size][size];
-		Map<String, Integer> tops = new TreeMap<>(), biomes = new TreeMap<>(), all = new TreeMap<>();
+		Map<String, Integer> tops = new TreeMap<>(), biomes = new TreeMap<>(), all = new TreeMap<>(), other = new TreeMap<>();
 		BufferedImage image = new BufferedImage(size * SCALE, size * SCALE, BufferedImage.TYPE_INT_RGB);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int cx = 0; cx < chunks; cx++) for (int cz = 0; cz < chunks; cz++) level.getChunk(cx0 + cx, cz0 + cz, ChunkStatus.FULL, true);
@@ -89,6 +89,17 @@ public final class RTFPlacesTest {
 			for (int y = floor; y <= surface; y++) {
 				BlockState state = c.getBlockState(pos.set(px, y, pz));
 				all.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+			}
+			if (kind.equals("atoll") && floor >= sea - 1 && Math.hypot(px - x, pz - z) < reach - 40 && !name.contains("coral")) {
+				land++;
+				if (!name.equals("sand")) bare++;
+				// the sea's biomes reach a few blocks up the shore: the game's soft biome borders
+				var biome = level.getBiome(pos.set(px, floor, pz));
+				if (!biome.is(net.minecraft.world.level.biome.Biomes.BEACH) && !biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN)) {
+					notBeach++;
+					var tile = s.generatorContext().cache.provideAtChunk(px >> 4, pz >> 4).getChunkReader(px >> 4, pz >> 4).getCell(px & 15, pz & 15);
+					other.merge(biome.unwrapKey().get().location().getPath() + "/" + tile.terrain.getName() + "/y" + (floor - sea) + "/" + (tile.temperature > 0.55F ? "hot" : "warm"), 1, Integer::sum);
+				}
 			}
 			int wet = 0;
 			for (int y = floor + 1; y <= surface + 1 && y < floor + 90; y++) {
@@ -146,6 +157,6 @@ public final class RTFPlacesTest {
 		all.forEach((name, n) -> {
 			if (name.contains("coral") || name.contains("palm") || name.contains("log") || name.contains("leaves") || name.contains("sugar") || name.contains("grass") || name.contains("pickle")) plants.append(' ').append(name).append('=').append(n);
 		});
-		return String.format(Locale.ROOT, "[RTF places] %s %s at %d %d: ground %s biomes %s plants%s; oases %d: water %d, open sides %d, no open water in %d of %d columns", kind, leaks > 0 ? "FAIL leaks" : dry > 0 ? "FAIL dry" : "ok", x, z, tops, biomes, plants, oases, water, leaks, dry, pond);
+		return String.format(Locale.ROOT, "[RTF places] %s %s at %d %d: ground %s biomes %s plants%s; islets %d columns, %d without sand, %d no beach %s; oases %d: water %d, open sides %d, no open water in %d of %d columns", kind, (bare + notBeach) * 20 > land ? "FAIL islets (" + bare + " columns without sand, " + notBeach + " no beach, of " + land + ")" : leaks > 0 ? "FAIL leaks" : dry > 0 ? "FAIL dry" : "ok", x, z, tops, biomes, plants, land, bare, notBeach, other, oases, water, leaks, dry, pond);
 	}
 }

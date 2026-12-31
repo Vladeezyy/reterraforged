@@ -30,6 +30,8 @@ public final class Atolls {
 	// the outline's waves: at most this much wider or narrower than the radius
 	private static final float WAVES = 0.2F;
 	private static final float REACH = MAX_RADIUS * (1.0F + WAVES) + SLOPE;
+	// how deep the water is, in blocks, that a beach may be spread over
+	public static final float EDGE = 1.0F;
 	private static final int MAX_SITES = 1 << 13;
 
 	private final Continent continent;
@@ -102,16 +104,17 @@ public final class Atolls {
 		float gap = gap(atoll, dx, dz, (this.islets.compute(x, z, 0) - 0.5F) * 26.0F);
 		float depth = NoiseUtil.lerp(lagoon, NoiseUtil.lerp(reef, atoll.lagoon, gap), ring);
 		if (!atoll.drowned && ring > 0.0F && gap < 1.0F) {
-			// the islets lie on the middle of the ring
-			float middle = SeaFloorPopulator.fade(in / 5.0F) * ring * (1.0F - gap);
-			float islet = SeaFloorPopulator.fade((this.islets.compute(x, z, 0) - 0.42F) / 0.16F) * middle;
-			depth -= islet * (3.4F + 2.2F * bed);
+			// the islets lie on the middle of the ring, with gentle shores: steep ones are stony (SteepShores)
+			float middle = SeaFloorPopulator.fade(in / 14.0F) * ring * (1.0F - gap);
+			float islet = SeaFloorPopulator.fade((this.islets.compute(x, z, 0) - 0.34F) / 0.36F) * middle;
+			depth -= islet * (3.6F + 1.2F * bed);
 		}
 		cell.height = Math.max(cell.height, this.water - depth * this.unit);
 		if (depth <= -0.5F) {
 			cell.terrain = TerrainType.ISLAND_BEACH;
-			cell.erosion = Erosion.LEVEL_4.mid();
-			cell.weirdness = Weirdness.MID_SLICE_NORMAL_DESCENDING.mid();
+		}
+		// the water's edge too: the tiles spread the beach over whole quarts (NoiseCorrection)
+		if (depth <= EDGE) {
 			cell.continentEdge = Math.max(cell.continentEdge, NoiseUtil.lerp(this.controlPoints.shallowOcean, this.controlPoints.beach, 0.5F));
 		}
 	}
@@ -160,7 +163,7 @@ public final class Atolls {
 			float along = dx * atoll.passes[i] + dz * atoll.passes[i + 1];
 			if (along > 0.0F) {
 				float across = Math.abs(dz * atoll.passes[i] - dx * atoll.passes[i + 1] + bend);
-				gap = Math.max(gap, 1.0F - SeaFloorPopulator.fade((across - atoll.passes[i + 2]) / 7.0F));
+				gap = Math.max(gap, 1.0F - SeaFloorPopulator.fade((across - atoll.passes[i + 2]) / 12.0F));
 			}
 		}
 		return gap;
