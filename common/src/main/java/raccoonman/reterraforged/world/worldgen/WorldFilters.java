@@ -25,6 +25,7 @@ public class WorldFilters {
     // null: no dunes and no dry rivers
     @Nullable
     private final DesertGround desert;
+    private final Heightmap heightmap;
     private final FilterSettings settings;
     private final WorldErosion<Erosion> erosion;
     private final int erosionIterations;
@@ -37,8 +38,9 @@ public class WorldFilters {
         this.shores = new SteepShores(context.levels);
         this.smoothing = Smoothing.make(context.preset.filters().smoothing, context.levels);
         this.steepness = Steepness.make(1, Steepness.SCALER, context.levels);
-        this.corrections = new NoiseCorrection(context.levels);
+        this.corrections = new NoiseCorrection(context.levels, heightmap.atolls() != null);
         this.desert = DesertGround.make(context, heightmap);
+        this.heightmap = heightmap;
         this.erosion = new WorldErosion<>(factory, (e, size) -> e.getSize() == size);
         this.erosionIterations = context.preset.filters().erosion.dropletsPerChunk;
         this.smoothingIterations = context.preset.filters().smoothing.iterations;
@@ -60,6 +62,12 @@ public class WorldFilters {
         // after the erosion, which would wash the dunes away
         if (this.desert != null) {
         	this.desert.apply(tile, tile.getBlockX() * zoom + translateX, tile.getBlockZ() * zoom + translateZ, zoom);
+        }
+        // the hollows of the oases, between the dunes
+        if (this.heightmap.oases() != null) {
+        	// the tile's first column is in its border, before its block position
+        	int border = tile.getBlockSize().border();
+        	this.heightmap.oases().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
         }
         // last: on the beaches the corrections spread
         this.shores.apply(tile, regionX, regionZ, 1);

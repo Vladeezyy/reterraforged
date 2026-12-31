@@ -7,7 +7,8 @@ import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainCategory;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Size;
 
-public record NoiseCorrection(Levels levels) implements Filter {
+// atolls: whether the world has any
+public record NoiseCorrection(Levels levels, boolean atolls) implements Filter {
     
     @Override
     public void apply(Filterable map, int seedX, int seedZ, int iterations) {
@@ -22,23 +23,34 @@ public record NoiseCorrection(Levels levels) implements Filter {
         		int endX = QuartPos.toBlock(quartX + 1);
         		int endZ = QuartPos.toBlock(quartZ + 1);
         		
-        		boolean isBeach = false;
+        		Cell beach = null;
         		
         		beachTest:
         		for(int x = startX; x < endX; x++) {
         			for(int z = startZ; z < endZ; z++) {
         				Cell cell = map.getCellRaw(x, z);
         				if(cell.terrain.getDelegate() == TerrainCategory.BEACH || ((cell.terrain.isShallowOcean() || cell.terrain.isDeepOcean()) && cell.height > this.levels.water)) {            				
-        					isBeach = true;
+        					beach = cell;
         					break beachTest;
         				}
             		}
         		}
         		
-        		if(isBeach) { 
+        		if(beach != null) {
+        			// an atoll's islet (Heightmap.applyClimate: no beach noise): the reef beside it has the open sea's climate, whose
+        			// continentalness is on the border of the oceans and the coasts
+        			boolean islet = this.atolls && beach.beachNoise == 0.0F;
             		for(int x = startX; x < endX; x++) {
             			for(int z = startZ; z < endZ; z++) {
-            				map.getCellRaw(x, z).terrain = TerrainType.BEACH;
+            				Cell cell = map.getCellRaw(x, z);
+            				cell.terrain = TerrainType.BEACH;
+            				if(islet) {
+            					cell.continentEdge = beach.continentEdge;
+            					cell.temperature = beach.temperature;
+            					cell.erosion = beach.erosion;
+            					cell.weirdness = beach.weirdness;
+            					cell.beachNoise = 0.0F;
+            				}
             			}
             		}
         		}

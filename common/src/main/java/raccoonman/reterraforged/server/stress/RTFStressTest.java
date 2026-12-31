@@ -286,6 +286,13 @@ public final class RTFStressTest {
 			RTFCommon.LOGGER.info("[RTF] preset {}", spec);
 			return preset;
 		}
+		// "preset:Realistic+set:world().seaLevel=70;...": a built-in preset with these settings changed
+		int changed = spec.indexOf("+set:");
+		if (spec.startsWith("preset:") && changed > 0) {
+			Preset preset = makePreset(spec.substring(0, changed));
+			applySettings(preset, spec.substring(changed + 1));
+			return preset;
+		}
 		List<Variant> variants = variants(spec.startsWith("random:") ? Integer.parseInt(spec.substring(7)) + 1 : 0);
 		String name = switch (spec) {
 			case "min" -> "every setting at its minimum";
