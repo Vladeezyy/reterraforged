@@ -90,6 +90,7 @@ final class PresetLimitTable {
 		PresetLimits.Limit.ofFloat("miscellaneous().boulders", 0.0F, MiscellaneousSettings.MAX_BOULDERS, p -> p.miscellaneous().boulders, (p, v) -> p.miscellaneous().boulders = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().fjords", 0.0F, 1.0F, p -> p.miscellaneous().fjords, (p, v) -> p.miscellaneous().fjords = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().coastalCliffs", 0.0F, 1.0F, p -> p.miscellaneous().coastalCliffs, (p, v) -> p.miscellaneous().coastalCliffs = v),
+		PresetLimits.Limit.ofFloat("miscellaneous().beachWidth", 0.0F, 1.0F, p -> p.miscellaneous().beachWidth, (p, v) -> p.miscellaneous().beachWidth = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().shallowSeas", 0.0F, 1.0F, p -> p.miscellaneous().shallowSeas, (p, v) -> p.miscellaneous().shallowSeas = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().oceanRidges", 0.0F, 1.0F, p -> p.miscellaneous().oceanRidges, (p, v) -> p.miscellaneous().oceanRidges = v),
 		PresetLimits.Limit.ofFloat("miscellaneous().atolls", 0.0F, 1.0F, p -> p.miscellaneous().atolls, (p, v) -> p.miscellaneous().atolls = v),

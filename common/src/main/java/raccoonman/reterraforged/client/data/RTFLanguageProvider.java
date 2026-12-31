@@ -470,6 +470,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS, "Dry Riverbeds");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FJORDS, "Fjords");
 			this.add(RTFTranslationKeys.GUI_SLIDER_COASTAL_CLIFFS, "Coastal Cliffs");
+			this.add(RTFTranslationKeys.GUI_SLIDER_BEACH_WIDTH, "Beach Width");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SHALLOW_SEAS, "Shallow Seas");
 			this.add(RTFTranslationKeys.GUI_SLIDER_OCEAN_RIDGES, "Ocean Ridges");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ATOLLS, "Atolls");
@@ -726,6 +727,7 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DRY_RIVERS), "The share of the rivers in deserts that are dry valleys without water. The lakes stay. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FJORDS), "How many fjords there are on cold coasts: long, deep and narrow arms of the sea between steep mountains. 0: none, 1: the most.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_COASTAL_CLIFFS), "How much of the continents' coasts are cliffs that drop into the sea. Sea stacks stand mostly in front of them. 0: none, 1: nearly all.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BEACH_WIDTH), "How wide the beaches are on the low coasts of the continents. Cliffs and steep shores stay. Structures that need a beach (buried treasure, shipwrecks, lighthouses of other mods) are more common with wider ones. 0: narrow, 1: the widest.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SHALLOW_SEAS), "The share of the open sea that is shallow: wide banks far from the coasts, with the life of a coastal sea. 0: none, all of it is deep.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_OCEAN_RIDGES), "The share of the deep sea's mountain ridges that rise from its floor: long winding ranges with a rift along the crest. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ATOLLS), "How many atolls there are in the warm seas: rings of reef with sandy islets around a shallow lagoon. Some are under water. 0: none, 1: the most.");

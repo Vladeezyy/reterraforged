@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "寒い海岸にあるフィヨルドの量。険しい山々の間の長く深く狭い入り江です。0：なし、1：最大。",
   "reterraforged.gui.slider.coastalCliffs": "海岸の崖",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "大陸の海岸のうち、海に落ち込む崖になる割合。離れ岩は主にその前に立ちます。0: なし、1: ほぼすべて。",
+  "reterraforged.gui.slider.beachWidth": "砂浜の幅",
+  "reterraforged.gui.slider.beachWidth.tooltip": "大陸の低い海岸にある砂浜の幅。崖や急な岸はそのままです。砂浜が必要な構造物（埋もれた宝、難破船、他のMODの灯台）は広い砂浜ほど多くなります。0: 狭い、1: 最も広い。",
   "reterraforged.gui.slider.shallowSeas": "浅い海",
   "reterraforged.gui.slider.shallowSeas.tooltip": "外洋のうち浅い部分の割合。海岸から離れた広い浅瀬で、沿岸の海の生き物がいます。0: なし、すべて深い。",
   "reterraforged.gui.slider.oceanRidges": "海嶺",

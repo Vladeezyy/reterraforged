@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Quantos fiordes há nas costas frias: braços de mar longos, profundos e estreitos entre montanhas íngremes. 0: nenhum, 1: o máximo.",
   "reterraforged.gui.slider.coastalCliffs": "Falésias costeiras",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Quanto das costas dos continentes são falésias que caem no mar. Os pilares ficam principalmente diante delas. 0: nenhuma, 1: quase todas.",
+  "reterraforged.gui.slider.beachWidth": "Largura das praias",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Quão largas são as praias nas costas baixas dos continentes. Os penhascos e as margens íngremes ficam. Estruturas que precisam de praia (tesouros enterrados, naufrágios, faróis de outros mods) são mais comuns em praias largas. 0: estreitas, 1: as mais largas.",
   "reterraforged.gui.slider.shallowSeas": "Mares rasos",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Quanto do mar aberto é raso: bancos largos longe das costas, com a vida de um mar costeiro. 0: nada, tudo é profundo.",
   "reterraforged.gui.slider.oceanRidges": "Dorsais oceânicas",
