@@ -17,8 +17,8 @@ import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.data.worldgen.preset.settings.MiscellaneousSettings;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
-import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.feature.DecorateSnowFeature;
+import raccoonman.reterraforged.world.worldgen.feature.SnowLineRise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 
 /**
@@ -74,23 +74,17 @@ public final class RTFSnowLineTest {
 			|| state.getBlock().getDescriptionId().endsWith("_ore");
 	}
 
-	private static int lineAt(GeneratorContext context, Cell cell, MiscellaneousSettings.SnowLine snowLine, int x, int z) {
-		if (context == null) return snowLine.height;
-		context.lookup.applyCell(cell, x, z, true);
-		return DecorateSnowFeature.snowLineAt(snowLine.height, snowLine.warmRise, cell.temperature);
-	}
-
 	public static Result sample(ServerLevel level, MiscellaneousSettings.SnowLine snowLine) {
 		var gen = level.getChunkSource().getGenerator();
 		var rs = level.getChunkSource().randomState();
 		BlockPos spawn = level.getSharedSpawnPos();
 		GeneratorContext context = (Object) rs instanceof RTFRandomState rtfState ? rtfState.generatorContext() : null;
-		Cell cell = new Cell();
+		SnowLineRise rise = context == null ? null : new SnowLineRise(context.generator.getHeightmap(), snowLine.height, snowLine.warmRise);
 		int bestX = spawn.getX(), bestZ = spawn.getZ(), bestY = Integer.MIN_VALUE, bestOver = Integer.MIN_VALUE;
 		for (int x = -1536; x <= 1536; x += 64) {
 			for (int z = -1536; z <= 1536; z += 64) {
 				int y = gen.getBaseHeight(spawn.getX() + x, spawn.getZ() + z, Heightmap.Types.WORLD_SURFACE_WG, level, rs);
-				int over = y - lineAt(context, cell, snowLine, spawn.getX() + x, spawn.getZ() + z);
+				int over = y - (rise == null ? snowLine.height : rise.lineAt(spawn.getX() + x, spawn.getZ() + z));
 				if (over > bestOver) {
 					bestOver = over;
 					bestY = y;
@@ -111,7 +105,7 @@ public final class RTFSnowLineTest {
 			ChunkAccess c = level.getChunk(cx, cz, ChunkStatus.FULL, true);
 			for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
 				int top = c.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-				int line = lineAt(context, cell, snowLine, (cx << 4) + x, (cz << 4) + z), high = line + snowLine.variation, low = line - snowLine.variation;
+				int line = rise == null ? snowLine.height : rise.lineAt((cx << 4) + x, (cz << 4) + z), high = line + snowLine.variation, low = line - snowLine.variation;
 				BlockState state = c.getBlockState(pos.set((cx << 4) + x, top, (cz << 4) + z));
 				BlockState over = c.getBlockState(pos.set((cx << 4) + x, top + 1, (cz << 4) + z));
 				boolean snowy = over.is(Blocks.SNOW) || state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.ICE);
@@ -137,7 +131,7 @@ public final class RTFSnowLineTest {
 						if (isErodedGround(state)) bare++;
 						else {
 							above++;
-							missing.merge(state.getBlock().getDescriptionId() + " t" + (int) (cell.temperature * 100), 1, Integer::sum);
+							missing.merge(state.getBlock().getDescriptionId(), 1, Integer::sum);
 						}
 					}
 				} else if (top < low && top > level.getSeaLevel()) {

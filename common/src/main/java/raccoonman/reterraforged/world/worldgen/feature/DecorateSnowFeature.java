@@ -26,7 +26,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import raccoonman.reterraforged.tags.RTFBlockTags;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
-import raccoonman.reterraforged.world.worldgen.biome.Temperature;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
@@ -66,6 +65,7 @@ public class DecorateSnowFeature extends Feature<Config> {
 			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 			Config config = placeContext.config();
 			ErodeFeature.Config erodeConfig = config.erodeConfig();
+			SnowLineRise rise = new SnowLineRise(heightmap, config.snowLine(), config.snowLineWarmRise());
 			
 			for(int x = 0; x < 16; x++) {
 				for(int z = 0; z < 16; z++) {
@@ -75,7 +75,7 @@ public class DecorateSnowFeature extends Feature<Config> {
 			        int surfaceY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 					// snowLine: the Y above which the ground gets snow, higher in warm climates, -1 (presets exported
 					// before 0.0.25): none; the layers it put on the column, 0 below the line
-					int snowLineLayers = config.snowLine() >= 0 ? placeSnowLine(level, chunk, pos, x, z, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), snowLineAt(config.snowLine(), config.snowLineWarmRise(), cell.temperature), config, rand) : 0;
+					int snowLineLayers = config.snowLine() >= 0 ? placeSnowLine(level, chunk, pos, x, z, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), rise, config, rand) : 0;
 					coverSnowBlockOnIce(level, chunk, pos, chunkPos.getBlockX(x), chunkPos.getBlockZ(z), x, z);
 					boolean aboveSnowLine = snowLineLayers > 0;
 			        if(scaledY == surfaceY && scaledY >= generator.getSeaLevel()) {
@@ -109,7 +109,7 @@ public class DecorateSnowFeature extends Feature<Config> {
 				}
 			}
 			if(config.erode) {
-				erodeNeighbourEdges(level, generatorContext, chunkX, chunkZ, levels, generator.getSeaLevel(), config, rand, pos);
+				erodeNeighbourEdges(level, generatorContext, chunkX, chunkZ, levels, generator.getSeaLevel(), config, rise, rand, pos);
 			}
 	        return true;
 		} else {
@@ -147,9 +147,9 @@ public class DecorateSnowFeature extends Feature<Config> {
      * contour lines. Returns the layers put on the column (1 for ice or a column where snow cannot lie), 0 below the
      * line.
      */
-    private static int placeSnowLine(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z, int worldX, int worldZ, int snowLine, Config config, Noise rand) {
+    private static int placeSnowLine(WorldGenLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int z, int worldX, int worldZ, SnowLineRise rise, Config config, Noise rand) {
         int topY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-        int layers = snowLineLayers(topY, worldX, worldZ, snowLine, config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand);
+        int layers = snowLineLayers(topY, worldX, worldZ, rise, config, rand);
         if (layers == 0) {
             return 0;
         }
@@ -183,16 +183,12 @@ public class DecorateSnowFeature extends Feature<Config> {
         return Noises.white(generatorContext.generator.getHeightmap().climate().randomSeed(), 1);
     }
 
-    /**
-     * The height of the snow line in the climate of a column (Cell.temperature): warmRise blocks higher where it is warm
-     * (savannas, jungles), half as much again where it is hot (deserts). On Earth the snow starts at some 3000 m in the
-     * Alps, 5000 m at the equator and 6000 m in the dry subtropics (#79).
-     */
-    public static int snowLineAt(int snowLine, int warmRise, float temperature) {
-        if (temperature < Temperature.LEVEL_3.min()) {
-            return snowLine;
+    // the climate is asked only where the ground may reach the line
+    private static int snowLineLayers(int topY, int worldX, int worldZ, SnowLineRise rise, Config config, Noise rand) {
+        if (topY < config.snowLine() - config.snowLineVariation()) {
+            return 0;
         }
-        return snowLine + (temperature < Temperature.LEVEL_4.min() ? warmRise : warmRise + warmRise / 2);
+        return snowLineLayers(topY, worldX, worldZ, rise.lineAt(worldX, worldZ), config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand);
     }
 
     /**
@@ -256,7 +252,7 @@ public class DecorateSnowFeature extends Feature<Config> {
      * made earlier get their edges eroded once more; the ones still to come erode themselves. Only the columns within
      * the disks' reach, only where the ground is where the terrain says (as for the chunk's own).
      */
-    private static void erodeNeighbourEdges(WorldGenLevel level, GeneratorContext generatorContext, int chunkX, int chunkZ, Levels levels, int seaLevel, Config config, Noise rand, BlockPos.MutableBlockPos pos) {
+    private static void erodeNeighbourEdges(WorldGenLevel level, GeneratorContext generatorContext, int chunkX, int chunkZ, Levels levels, int seaLevel, Config config, SnowLineRise rise, Noise rand, BlockPos.MutableBlockPos pos) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (dx == 0 && dz == 0) {
@@ -280,7 +276,7 @@ public class DecorateSnowFeature extends Feature<Config> {
                             continue;
                         }
                         int worldX = nx * 16 + x, worldZ = nz * 16 + z;
-                        boolean aboveSnowLine = config.snowLine() >= 0 && snowLineLayers(neighbour.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), worldX, worldZ, snowLineAt(config.snowLine(), config.snowLineWarmRise(), cell.temperature), config.snowLineVariation(), config.snowLineDepth(), config.snowLinePeakDepth(), config.snowLineDepthRange(), rand) > 0;
+                        boolean aboveSnowLine = config.snowLine() >= 0 && snowLineLayers(neighbour.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), worldX, worldZ, rise, config, rand) > 0;
                         erodeColumn(level, neighbour, pos, cell, surfaceY, worldX, worldZ, aboveSnowLine, config.erodeConfig(), rand);
                     }
                 }
