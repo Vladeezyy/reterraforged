@@ -1,5 +1,10 @@
 # ReTerraForged
 
+<p>
+  <a href="https://discord.gg/FPCQumm8kn"><img src="docs/discord.png" alt="Chat with us on Discord" height="56"></a>
+  <a href="https://github.com/Vladeezyy/reterraforged/issues"><img src="docs/report-a-bug.png" alt="Report a bug" height="56"></a>
+</p>
+
 TerraForged-style world generation for Minecraft **1.21.1 – 26.3** · **NeoForge** & **Fabric** · the generation of
 ReTerraForged 0.0.6, fixed and ported.
 
