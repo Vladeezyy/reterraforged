@@ -30,6 +30,7 @@ import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.biome.Temperature;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.feature.DecorateSnowFeature;
+import raccoonman.reterraforged.world.worldgen.feature.SnowLineRise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 
 /**
@@ -130,6 +131,7 @@ public final class RTFSnowClimateTest {
 	// the built columns around a place by climate, biome and the snow line
 	private static void survey(ServerLevel level, GeneratorContext ctx, MiscellaneousSettings.SnowLine line, String what, int px, int pz) {
 		Cell cell = new Cell();
+		SnowLineRise rise = new SnowLineRise(ctx.generator.getHeightmap(), line.height, line.warmRise);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		Map<String, int[]> local = new TreeMap<>();
 		int cx0 = (px >> 4) - CHUNKS / 2, cz0 = (pz >> 4) - CHUNKS / 2;
@@ -141,7 +143,7 @@ public final class RTFSnowClimateTest {
 				BlockState top = c.getBlockState(pos.set(x, y, z)), over = c.getBlockState(pos.set(x, y + 1, z));
 				boolean layer = over.is(Blocks.SNOW) || top.is(Blocks.SNOW), ice = top.is(BlockTags.ICE) || top.is(Blocks.SNOW_BLOCK);
 				ctx.lookup.applyCell(cell, x, z, true);
-				int[] n = local.computeIfAbsent("t" + level(cell.temperature) + " " + level.getBiome(pos).unwrapKey().get().identifier().getPath() + (!line.enabled || y < line.height ? " below the line" : y < DecorateSnowFeature.snowLineAt(line.height, line.warmRise, cell.temperature) ? " below the raised line" : " above the line"), k -> new int[4]);
+				int[] n = local.computeIfAbsent("t" + level(cell.temperature) + " " + level.getBiome(pos).unwrapKey().get().identifier().getPath() + (!line.enabled || y < line.height ? " below the line" : y < rise.lineAt(x, z) ? " below the raised line" : " above the line"), k -> new int[4]);
 				n[0]++;
 				if (layer) n[1]++;
 				if (ice) n[2]++;
@@ -159,7 +161,30 @@ public final class RTFSnowClimateTest {
 		MiscellaneousSettings.SnowLine line = s.preset().miscellaneous().snowLine;
 		Noise rand = DecorateSnowFeature.randomNoise(ctx);
 		Cell cell = new Cell();
+		SnowLineRise rise = new SnowLineRise(ctx.generator.getHeightmap(), line.height, line.warmRise);
 		survey(level, ctx, line, "near", px, pz);
+		// the line from a column to the next along 200 lines of 4000 blocks: the climates' own rise has steps of the whole rise
+		int step = 0, sharp = 0, borders = 0;
+		long columns = 0;
+		for (int a = 0; a < 200; a++) {
+			int z = pz - RADIUS + a * 60, last = 0;
+			float lastShare = 0.0F;
+			for (int b = 0; b < 4000; b++, columns++) {
+				int at = rise.lineAt(px - 2000 + b, z);
+				ctx.generator.getHeightmap().climate().biomeNoise().apply(cell, px - 2000 + b, z, px - 2000 + b, z, false);
+				float share = SnowLineRise.share(cell.temperature);
+				if (b > 0) {
+					step = Math.max(step, Math.abs(at - last));
+					if (share != lastShare) borders++;
+					sharp = Math.max(sharp, Math.round(Math.abs(share - lastShare) * line.warmRise));
+				}
+				last = at;
+				lastShare = share;
+			}
+		}
+		long start = System.nanoTime();
+		for (int a = 0; a < 20000; a++) step = Math.max(step, rise.lineAt(px + a % 141 * 32, pz + a / 141 * 32) < 0 ? 1 : 0);
+		RTFCommon.LOGGER.info("[RTF snowclimate] the line from a column to the next: at most {} blocks, by the climate alone {} ({} borders in {} columns); {} us for a square of 32 blocks", step, sharp, borders, columns, String.format(Locale.ROOT, "%.1f", (System.nanoTime() - start) / 20000.0 / 1000.0));
 		int size = 2 * RADIUS / STEP + 1;
 		var resolver = level.getChunkSource().getGenerator().getBiomeSource().createResolver(level.getChunkSource().randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED));
 		byte[][] temperature = new byte[size][size];
@@ -173,7 +198,7 @@ public final class RTFSnowClimateTest {
 			int y = ctx.levels.scale(cell.height), t = level(cell.temperature);
 			temperature[a][b] = (byte) t;
 			land++;
-			boolean high = line.enabled && DecorateSnowFeature.snowLineLayers(y, x, z, DecorateSnowFeature.snowLineAt(line.height, line.warmRise, cell.temperature), line.variation, line.depth, line.peakDepth, line.depthRange, rand) > 0;
+			boolean high = line.enabled && DecorateSnowFeature.snowLineLayers(y, x, z, rise.lineAt(x, z), line.variation, line.depth, line.peakDepth, line.depthRange, rand) > 0;
 			if (high) above++;
 			if (t >= 3) {
 				warm++;

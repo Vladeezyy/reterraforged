@@ -263,6 +263,10 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_DRY_RIVERS = resolve("gui.slider.dryRivers");
 	public static final String GUI_SLIDER_FJORDS = resolve("gui.slider.fjords");
 	public static final String GUI_SLIDER_COASTAL_CLIFFS = resolve("gui.slider.coastalCliffs");
+	public static final String GUI_SLIDER_SHALLOW_SEAS = resolve("gui.slider.shallowSeas");
+	public static final String GUI_SLIDER_OCEAN_RIDGES = resolve("gui.slider.oceanRidges");
+	public static final String GUI_SLIDER_ATOLLS = resolve("gui.slider.atolls");
+	public static final String GUI_SLIDER_OASES = resolve("gui.slider.oases");
 	public static final String GUI_SLIDER_SHINGLE_BEACHES = resolve("gui.slider.shingleBeaches");
 	public static final String GUI_SLIDER_BLACK_BEACHES = resolve("gui.slider.blackBeaches");
 	public static final String GUI_SLIDER_SEA_STACKS = resolve("gui.slider.seaStacks");

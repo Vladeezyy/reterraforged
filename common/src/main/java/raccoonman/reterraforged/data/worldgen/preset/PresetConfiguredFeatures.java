@@ -41,6 +41,8 @@ import raccoonman.reterraforged.world.worldgen.feature.DiskFeature;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
 import raccoonman.reterraforged.world.worldgen.feature.BeachesFeature;
 import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
+import raccoonman.reterraforged.world.worldgen.feature.AtollReefFeature;
+import raccoonman.reterraforged.world.worldgen.feature.OasisFeature;
 import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature;
 import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
 import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
@@ -59,6 +61,9 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<Feature> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<Feature> SWAMP_SURFACE = createKey("swamp_surface");
 	public static final ResourceKey<Feature> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<Feature> OASES = createKey("oases");
+	public static final ResourceKey<Feature> ATOLL_REEFS = createKey("atoll_reefs");
+	public static final ResourceKey<Feature> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<Feature> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<Feature> WINDFALL = createKey("windfall");
 	public static final ResourceKey<Feature> BOULDERS = createKey("boulders");
@@ -139,6 +144,14 @@ public class PresetConfiguredFeatures {
 		}
 		if(miscellaneous.seaStacks > 0.0F) {
 			ctx.register(OCEAN_FORMATIONS, new OceanFormationsFeature(new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, 0.0F, miscellaneous.iceSheetSize)));
+		}
+
+		if(miscellaneous.atolls > 0.0F) {
+			ctx.register(ATOLL_REEFS, new AtollReefFeature());
+		}
+		if(miscellaneous.oases > 0.0F) {
+			ctx.register(OASES, new OasisFeature(new OasisFeature.Config(false)));
+			ctx.register(OASIS_PLANTS, new OasisFeature(new OasisFeature.Config(true)));
 		}
 
 		ctx.register(SWAMP_SURFACE, new SwampSurfaceFeature(new SwampSurfaceFeature.Config(Blocks.CLAY.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.DIRT.defaultBlockState(), preset.world().properties.generationFixes)));
