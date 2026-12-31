@@ -46,6 +46,7 @@ import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
 import raccoonman.reterraforged.world.worldgen.feature.RTFFeatures;
 import raccoonman.reterraforged.world.worldgen.feature.BeachesFeature;
 import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
+import raccoonman.reterraforged.world.worldgen.feature.OasisFeature;
 import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature;
 import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
 import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
@@ -64,6 +65,9 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> SWAMP_SURFACE = createKey("swamp_surface");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> OASES = createKey("oases");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> ATOLL_REEFS = createKey("atoll_reefs");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> WINDFALL = createKey("windfall");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> BOULDERS = createKey("boulders");
@@ -144,6 +148,14 @@ public class PresetConfiguredFeatures {
 		}
 		if(miscellaneous.seaStacks > 0.0F) {
 			FeatureUtils.register(ctx, OCEAN_FORMATIONS, RTFFeatures.OCEAN_FORMATIONS, new OceanFormationsFeature.Config(miscellaneous.seaStacks, miscellaneous.seaStackHeight, 0.0F, miscellaneous.iceSheetSize));
+		}
+
+		if(miscellaneous.atolls > 0.0F) {
+			FeatureUtils.register(ctx, ATOLL_REEFS, RTFFeatures.ATOLL_REEF, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
+		}
+		if(miscellaneous.oases > 0.0F) {
+			FeatureUtils.register(ctx, OASES, RTFFeatures.OASIS, new OasisFeature.Config(false));
+			FeatureUtils.register(ctx, OASIS_PLANTS, RTFFeatures.OASIS, new OasisFeature.Config(true));
 		}
 
 		FeatureUtils.register(ctx, SWAMP_SURFACE, RTFFeatures.SWAMP_SURFACE, new SwampSurfaceFeature.Config(Blocks.CLAY.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(), Blocks.DIRT.defaultBlockState(), preset.world().properties.generationFixes));

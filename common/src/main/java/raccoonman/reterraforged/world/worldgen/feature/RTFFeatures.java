@@ -4,6 +4,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import raccoonman.reterraforged.platform.RegistryUtil;
 import raccoonman.reterraforged.world.worldgen.feature.chance.ChanceFeature;
 import raccoonman.reterraforged.world.worldgen.feature.template.TemplateTreeFeature;
@@ -19,6 +20,8 @@ public class RTFFeatures {
 	public static final Feature<OceanFormationsFeature.Config> OCEAN_FORMATIONS = register("ocean_formations", new OceanFormationsFeature(OceanFormationsFeature.Config.CODEC));
 	public static final Feature<WindfallFeature.Config> WINDFALL = register("windfall", new WindfallFeature(WindfallFeature.Config.CODEC));
 	public static final Feature<BouldersFeature.Config> BOULDERS = register("boulders", new BouldersFeature(BouldersFeature.Config.CODEC));
+	public static final Feature<NoneFeatureConfiguration> ATOLL_REEF = register("atoll_reef", new AtollReefFeature(NoneFeatureConfiguration.CODEC));
+	public static final Feature<OasisFeature.Config> OASIS = register("oasis", new OasisFeature(OasisFeature.Config.CODEC));
 	public static final Feature<BeachesFeature.Config> BEACHES = register("beaches", new BeachesFeature(BeachesFeature.Config.CODEC));
 	
 	public static void bootstrap() {
