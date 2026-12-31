@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "A altura acima da qual o chão fica coberto de neve.",
   "reterraforged.gui.slider.snowLineVariation": "Variação da linha de neve",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "Quanto a linha de neve sobe e desce, para que a borda não seja uma linha reta.",
+  "reterraforged.gui.slider.snowLineWarmRise": "Elevação em clima quente",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "Quantos blocos mais alta fica a linha de neve em climas quentes (savanas, selvas); nos muito quentes (desertos), uma vez e meia isso. Lá, montanhas mais baixas ficam sem neve e as muito altas têm picos brancos. 0: a mesma altura em todos os climas.",
   "reterraforged.gui.slider.snowLineDepth": "Profundidade da neve na linha",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "Quantas camadas de neve há na linha de neve (8 camadas: um bloco inteiro). 1: uma camada fina.",
   "reterraforged.gui.slider.snowLinePeakDepth": "Profundidade da neve nos picos",

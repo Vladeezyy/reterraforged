@@ -278,6 +278,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_SNOW_LINE_DEPTH = resolve("gui.slider.snowLineDepth");
 	public static final String GUI_SLIDER_SNOW_LINE_PEAK_DEPTH = resolve("gui.slider.snowLinePeakDepth");
 	public static final String GUI_SLIDER_SNOW_LINE_DEPTH_RANGE = resolve("gui.slider.snowLineDepthRange");
+	public static final String GUI_SLIDER_SNOW_LINE_WARM_RISE = resolve("gui.slider.snowLineWarmRise");
 	public static final String GUI_SLIDER_ISLAND_DENSITY = resolve("gui.slider.islandDensity");
 	public static final String GUI_SLIDER_ISLAND_SIZE = resolve("gui.slider.islandSize");
 	public static final String GUI_SLIDER_ISLAND_HEIGHT = resolve("gui.slider.islandHeight");

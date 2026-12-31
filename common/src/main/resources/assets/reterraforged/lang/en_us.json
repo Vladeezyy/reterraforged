@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "The height above which the ground is snowy.",
   "reterraforged.gui.slider.snowLineVariation": "Snow Line Variation",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "How far the snow line goes up and down, so its edge is not a straight line.",
+  "reterraforged.gui.slider.snowLineWarmRise": "Snow Line Rise (Warm)",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "How many blocks higher the snow line lies in warm climates (savannas, jungles); in hot ones (deserts) half as much again. Lower mountains there stay without snow, very high ones get white peaks. 0: the same height in every climate.",
   "reterraforged.gui.slider.snowLineDepth": "Snow Depth at the Line",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "How deep the snow is at the snow line, in layers (8 layers: a full block). 1: a thin layer.",
   "reterraforged.gui.slider.snowLinePeakDepth": "Snow Depth on the Peaks",

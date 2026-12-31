@@ -230,6 +230,9 @@ public class MiscellaneousSettings {
 	 * still water freezes. Off by default: ReTerraForged 0.0.6 had none. The snow is {@code depth} layers deep (of 8, a
 	 * full block) at the line and {@code peakDepth} layers {@code depthRange} blocks above it and higher, in between it
 	 * goes from one to the other; 1 and 1 (the default, presets made before 0.0.26): one layer everywhere.
+	 * In a warm climate (savannas, jungles) the line is {@code warmRise} blocks higher, in a hot one (deserts) half as much
+	 * again, as on Earth: a hill in a savanna stays bare, a very high mountain has a white top (#79). Presets saved before
+	 * read 0: the same height in every climate.
 	 */
 	public static class SnowLine {
 		public static final Codec<SnowLine> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -238,7 +241,8 @@ public class MiscellaneousSettings {
 			Codec.INT.fieldOf("variation").forGetter((s) -> s.variation),
 			Codec.INT.optionalFieldOf("depth", 1).forGetter((s) -> s.depth),
 			Codec.INT.optionalFieldOf("peakDepth", 1).forGetter((s) -> s.peakDepth),
-			Codec.INT.optionalFieldOf("depthRange", 64).forGetter((s) -> s.depthRange)
+			Codec.INT.optionalFieldOf("depthRange", 64).forGetter((s) -> s.depthRange),
+			Codec.INT.optionalFieldOf("warmRise", 0).forGetter((s) -> s.warmRise)
 		).apply(instance, SnowLine::new));
 
 		public boolean enabled;
@@ -247,27 +251,31 @@ public class MiscellaneousSettings {
 		public int depth;
 		public int peakDepth;
 		public int depthRange;
+		public int warmRise;
 
-		public SnowLine(boolean enabled, int height, int variation, int depth, int peakDepth, int depthRange) {
+		public SnowLine(boolean enabled, int height, int variation, int depth, int peakDepth, int depthRange, int warmRise) {
 			this.enabled = enabled;
 			this.height = height;
 			this.variation = variation;
 			this.depth = depth;
 			this.peakDepth = peakDepth;
 			this.depthRange = depthRange;
+			this.warmRise = warmRise;
 		}
 
 		public static SnowLine makeDefault() {
-			return new SnowLine(false, DEFAULT_HEIGHT, 12, 1, 1, DEFAULT_DEPTH_RANGE);
+			return new SnowLine(false, DEFAULT_HEIGHT, 12, 1, 1, DEFAULT_DEPTH_RANGE, DEFAULT_WARM_RISE);
 		}
 
 		public SnowLine copy() {
-			return new SnowLine(this.enabled, this.height, this.variation, this.depth, this.peakDepth, this.depthRange);
+			return new SnowLine(this.enabled, this.height, this.variation, this.depth, this.peakDepth, this.depthRange, this.warmRise);
 		}
 
 		public static final int DEFAULT_HEIGHT = 140;
 		public static final int DEFAULT_DEPTH_RANGE = 64;
 		public static final int MAX_DEPTH = 8;
+		public static final int DEFAULT_WARM_RISE = 40;
+		public static final int MAX_WARM_RISE = 512;
 	}
 
 	/**
