@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Cuántos fiordos hay en las costas frías: brazos de mar largos, profundos y estrechos entre montañas escarpadas. 0: ninguno, 1: el máximo.",
   "reterraforged.gui.slider.coastalCliffs": "Acantilados costeros",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Qué parte de las costas de los continentes son acantilados que caen al mar. Los farallones están sobre todo delante de ellos. 0: ninguna, 1: casi todas.",
+  "reterraforged.gui.slider.beachWidth": "Anchura de las playas",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Qué anchas son las playas en las costas bajas de los continentes. Los acantilados y las orillas empinadas se mantienen. Las estructuras que necesitan una playa (tesoros enterrados, barcos hundidos, faros de otros mods) son más frecuentes en las playas anchas. 0: estrechas, 1: las más anchas.",
   "reterraforged.gui.slider.shallowSeas": "Mares poco profundos",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Qué parte del mar abierto es poco profunda: amplios bancos lejos de las costas, con la vida de un mar costero. 0: ninguna, todo es profundo.",
   "reterraforged.gui.slider.oceanRidges": "Dorsales oceánicas",
