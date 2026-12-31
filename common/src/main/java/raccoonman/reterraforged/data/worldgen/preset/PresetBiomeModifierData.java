@@ -29,6 +29,9 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_SNOW_PROCESSING = createKey("add_snow_processing");
 	public static final ResourceKey<BiomeModifier> ADD_SWAMP_SURFACE = createKey("add_swamp_surface");
 	public static final ResourceKey<BiomeModifier> ADD_OCEAN_FORMATIONS = createKey("add_ocean_formations");
+	public static final ResourceKey<BiomeModifier> ADD_OASES = createKey("add_oases");
+	public static final ResourceKey<BiomeModifier> ADD_ATOLL_REEFS = createKey("add_atoll_reefs");
+	public static final ResourceKey<BiomeModifier> ADD_OASIS_PLANTS = createKey("add_oasis_plants");
 	public static final ResourceKey<BiomeModifier> ADD_ICE_SHEETS = createKey("add_ice_sheets");
 	public static final ResourceKey<BiomeModifier> ADD_WINDFALL = createKey("add_windfall");
 	public static final ResourceKey<BiomeModifier> ADD_BOULDERS = createKey("add_boulders");
@@ -206,6 +209,14 @@ public class PresetBiomeModifierData {
 		}
 		if(miscellaneous.seaStacks > 0.0F) {
 			ctx.register(ADD_OCEAN_FORMATIONS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.OCEAN_FORMATIONS)));
+		}
+		if(miscellaneous.atolls > 0.0F) {
+			ctx.register(ADD_ATOLL_REEFS, prepend(GenerationStep.Decoration.VEGETAL_DECORATION, placedFeatures.getOrThrow(PresetPlacedFeatures.ATOLL_REEFS)));
+		}
+		if(miscellaneous.oases > 0.0F) {
+			// the pond before all else; the palms before the plants, which then grow around them
+			ctx.register(ADD_OASES, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.OASES)));
+			ctx.register(ADD_OASIS_PLANTS, prepend(GenerationStep.Decoration.VEGETAL_DECORATION, placedFeatures.getOrThrow(PresetPlacedFeatures.OASIS_PLANTS)));
 		}
 		if(miscellaneous.iceSheets > 0.0F) {
 			// after everything on the sea floor: an ice floe is the floor to features placed by the ocean floor's height, and

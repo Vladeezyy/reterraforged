@@ -41,6 +41,10 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider dryRivers;
 	private Slider fjords;
 	private Slider coastalCliffs;
+	private Slider shallowSeas;
+	private Slider oceanRidges;
+	private Slider atolls;
+	private Slider oases;
 	private Slider shingleBeaches;
 	private Slider blackBeaches;
 	private Slider seaStacks;
@@ -180,6 +184,26 @@ public class MiscellaneousPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
+		this.shallowSeas = PresetWidgets.createFloatSlider(miscellaneous.shallowSeas, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_SHALLOW_SEAS, (slider, value) -> {
+			miscellaneous.shallowSeas = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.oceanRidges = PresetWidgets.createFloatSlider(miscellaneous.oceanRidges, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_OCEAN_RIDGES, (slider, value) -> {
+			miscellaneous.oceanRidges = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.atolls = PresetWidgets.createFloatSlider(miscellaneous.atolls, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_ATOLLS, (slider, value) -> {
+			miscellaneous.atolls = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.oases = PresetWidgets.createFloatSlider(miscellaneous.oases, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_OASES, (slider, value) -> {
+			miscellaneous.oases = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
 		this.dunes = PresetWidgets.createFloatSlider(miscellaneous.dunes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DUNES, (slider, value) -> {
 			miscellaneous.dunes = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -264,6 +288,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.dunes);
 		this.left.addWidget(this.duneHeight);
 		this.left.addWidget(this.dryRivers);
+		this.left.addWidget(this.oases);
 		this.left.addWidget(this.fallenTrees);
 		this.left.addWidget(this.boulders);
 		this.left.addWidget(this.fjords);
@@ -274,6 +299,9 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.seaStackHeight);
 		this.left.addWidget(this.iceSheets);
 		this.left.addWidget(this.iceSheetSize);
+		this.left.addWidget(this.shallowSeas);
+		this.left.addWidget(this.oceanRidges);
+		this.left.addWidget(this.atolls);
 		this.left.addWidget(this.vanillaSprings);
 		this.left.addWidget(this.vanillaLavaLakes);
 		this.left.addWidget(this.vanillaLavaSprings);
