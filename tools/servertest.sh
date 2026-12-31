@@ -31,6 +31,7 @@
 # #38); ISLANDS_REF=<file> says what differs from that run (tools/compareislands.py). With SKIP_SELFTEST=1 SKIP_STRUCTURES=1 about 1 minute.
 # COASTS=1 what the shores are ("rtf coasts", #38, #40): coast biomes, beaches on steep shores, stony shores, sand on slopes in real
 # chunks at the steepest shores; in the vanilla export world too, the reference (run/coasts-<loader>-<rtf|vanilla>.txt).
+# DUNES=<tiles> whether the dunes and the dry rivers lie on their desert, in this many tiles at the edges of deserts ("rtf dunes").
 # BEACHES=<radius> how wide the beaches are, in the biomes of the chunks, and why the shores have none ("rtf beaches"), in both worlds.
 # STREAMSFLOW=1 the water of the rivers flows downstream ("rtf streamsflow", #47; MODS=streams-reflowing, or riverCurrent=on in
 # run/server-<loader>/config/reterraforged/rivers.conf): run/streamsflow-<loader>.txt.
@@ -515,6 +516,12 @@ for loader in $LOADERS; do
         wait_for "$dir/console.log" 'RTF coasts\] \(rtf\|FAIL\)' 900
         grep -o 'RTF coasts\] [rF].*' "$dir/console.log" | tail -1 | cut -c1-1200 | sed 's/^/  /'
         cp "$dir/rtf-coasts-rtf.txt" "run/coasts-$loader-rtf.txt" 2>/dev/null
+    fi
+    # DUNES=<tiles>: whether the dunes and the dry rivers lie on their desert ("rtf dunes")
+    if [ -n "$DUNES" ]; then
+        echo "rtf dunes $DUNES" >> "$dir/console.in"
+        wait_for "$dir/console.log" 'RTF dunes\] [0-9F]' 600
+        grep -o 'RTF dunes\] .*' "$dir/console.log" | tail -1 | sed 's/^/  /'
     fi
     # BEACHES=<radius>: how wide the beaches are ("rtf beaches")
     if [ -n "$BEACHES" ]; then
