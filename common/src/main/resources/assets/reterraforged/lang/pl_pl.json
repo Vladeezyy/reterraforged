@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Ile fiordów jest na zimnych wybrzeżach: długich, głębokich i wąskich zatok między stromymi górami. 0: żadnych, 1: najwięcej.",
   "reterraforged.gui.slider.coastalCliffs": "Klify nadmorskie",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Jaka część wybrzeży kontynentów to klify opadające do morza. Ostańce stoją głównie przed nimi. 0: żadna, 1: prawie wszystkie.",
+  "reterraforged.gui.slider.beachWidth": "Szerokość plaż",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Jak szerokie są plaże na niskich wybrzeżach kontynentów. Klify i strome brzegi zostają. Budowle, które potrzebują plaży (zakopane skarby, wraki, latarnie morskie z innych modów), są częstsze na szerokich plażach. 0: wąskie, 1: najszersze.",
   "reterraforged.gui.slider.shallowSeas": "Płytkie morza",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Jaka część otwartego morza jest płytka: szerokie ławice z dala od wybrzeży, z życiem morza przybrzeżnego. 0: żadna, całe jest głębokie.",
   "reterraforged.gui.slider.oceanRidges": "Grzbiety oceaniczne",

@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Скільки фіордів на холодних берегах: довгих, глибоких і вузьких заток між крутими горами. 0: немає, 1: найбільше.",
   "reterraforged.gui.slider.coastalCliffs": "Берегові урвища",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Яка частина берегів континентів обривається в море. Морські скелі стоять здебільшого перед урвищами. 0: немає, 1: майже всі.",
+  "reterraforged.gui.slider.beachWidth": "Ширина пляжів",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Наскільки широкі пляжі на низьких берегах континентів. Скелі та круті береги лишаються. На широких пляжах частіше трапляються споруди, яким потрібен пляж: скарби, викинуті кораблі, маяки з інших модів. 0: вузькі, 1: найширші.",
   "reterraforged.gui.slider.shallowSeas": "Мілкі моря",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Яка частина відкритого моря мілка: широкі мілини далеко від берегів із життям прибережного моря. 0: немає, усе море глибоке.",
   "reterraforged.gui.slider.oceanRidges": "Океанічні хребти",
