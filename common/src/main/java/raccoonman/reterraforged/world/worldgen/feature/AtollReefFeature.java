@@ -3,18 +3,19 @@ package raccoonman.reterraforged.world.worldgen.feature;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.features.AquaticFeatures;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.populator.Atolls;
 
-/** The corals of the atolls' reefs (Atolls): vanilla's, which the warm oceans have only here and there */
+/** The corals of the atolls' reefs (Atolls): the warm ocean's own, which it has only here and there */
 public class AtollReefFeature extends Feature<NoneFeatureConfiguration> {
 	private static final int CORALS = 7;
 
@@ -37,14 +38,17 @@ public class AtollReefFeature extends Feature<NoneFeatureConfiguration> {
 		RandomSource random = placeContext.random();
 		int minX = placeContext.origin().getX() & ~15, minZ = placeContext.origin().getZ() & ~15;
 		boolean placed = false;
+		var corals = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).get(AquaticFeatures.WARM_OCEAN_VEGETATION);
+		if (corals == null) {
+			return false;
+		}
 		for (int i = 0; i < CORALS; i++) {
-			int x = minX + random.nextInt(16), z = minZ + random.nextInt(16), kind = random.nextInt(3);
+			int x = minX + random.nextInt(16), z = minZ + random.nextInt(16);
 			if (!atolls.isReef(x, z)) {
 				continue;
 			}
 			BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
-			Feature<NoneFeatureConfiguration> coral = kind == 0 ? Feature.CORAL_TREE : kind == 1 ? Feature.CORAL_CLAW : Feature.CORAL_MUSHROOM;
-			placed |= coral.place(FeatureConfiguration.NONE, level, placeContext.chunkGenerator(), random, pos);
+			placed |= corals.place(level, placeContext.chunkGenerator(), random, pos);
 		}
 		return placed;
 	}

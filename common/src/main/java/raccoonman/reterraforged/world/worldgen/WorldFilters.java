@@ -38,7 +38,7 @@ public class WorldFilters {
         this.shores = new SteepShores(context.levels);
         this.smoothing = Smoothing.make(context.preset.filters().smoothing, context.levels);
         this.steepness = Steepness.make(1, Steepness.SCALER, context.levels);
-        this.corrections = new NoiseCorrection(context.levels);
+        this.corrections = new NoiseCorrection(context.levels, heightmap.atolls() != null);
         this.desert = DesertGround.make(context, heightmap);
         this.heightmap = heightmap;
         this.erosion = new WorldErosion<>(factory, (e, size) -> e.getSize() == size);
