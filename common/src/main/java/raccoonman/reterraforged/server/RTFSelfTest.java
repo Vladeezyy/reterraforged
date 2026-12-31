@@ -177,7 +177,11 @@ public final class RTFSelfTest {
 			String result = RTFCoastTest.run(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		})).then(Commands.literal("beaches").then(Commands.argument("radius", IntegerArgument.integer(64, 8192)).executes(ctx -> {
+		})).then(Commands.literal("dunes").then(Commands.argument("tiles", IntegerArgument.integer(1, 2000)).executes(ctx -> {
+			String result = RTFDuneTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "tiles"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		}))).then(Commands.literal("beaches").then(Commands.argument("radius", IntegerArgument.integer(64, 8192)).executes(ctx -> {
 			String result = RTFBeachTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "radius"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;

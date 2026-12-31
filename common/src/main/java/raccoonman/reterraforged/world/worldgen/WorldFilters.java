@@ -5,6 +5,7 @@ import java.util.function.IntFunction;
 import org.jetbrains.annotations.Nullable;
 
 import raccoonman.reterraforged.data.worldgen.preset.settings.FilterSettings;
+import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.BeachDetect;
@@ -25,6 +26,8 @@ public class WorldFilters {
     // null: no dunes and no dry rivers
     @Nullable
     private final DesertGround desert;
+    // false in worlds made before: their dunes lie a border of the tile beside their desert
+    private final boolean desertInPlace;
     private final Heightmap heightmap;
     private final FilterSettings settings;
     private final WorldErosion<Erosion> erosion;
@@ -40,6 +43,7 @@ public class WorldFilters {
         this.steepness = Steepness.make(1, Steepness.SCALER, context.levels);
         this.corrections = new NoiseCorrection(context.levels, heightmap.atolls() != null);
         this.desert = DesertGround.make(context, heightmap);
+        this.desertInPlace = context.preset.world().properties.fixes(WorldSettings.Properties.DESERT_GROUND_VERSION);
         this.heightmap = heightmap;
         this.erosion = new WorldErosion<>(factory, (e, size) -> e.getSize() == size);
         this.erosionIterations = context.preset.filters().erosion.dropletsPerChunk;
@@ -59,14 +63,15 @@ public class WorldFilters {
         if(optionalFilters) {
         	this.applyCorrections(tile, regionX, regionZ);
         }
+        // the tile's first column is in its border, before its block position
+        int border = tile.getBlockSize().border();
         // after the erosion, which would wash the dunes away
         if (this.desert != null) {
-        	this.desert.apply(tile, tile.getBlockX() * zoom + translateX, tile.getBlockZ() * zoom + translateZ, zoom);
+        	int moved = this.desertInPlace ? border : 0;
+        	this.desert.apply(tile, (tile.getBlockX() - moved) * zoom + translateX, (tile.getBlockZ() - moved) * zoom + translateZ, zoom);
         }
         // the hollows of the oases, between the dunes
         if (this.heightmap.oases() != null) {
-        	// the tile's first column is in its border, before its block position
-        	int border = tile.getBlockSize().border();
         	this.heightmap.oases().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
         }
         // last: on the beaches the corrections spread
