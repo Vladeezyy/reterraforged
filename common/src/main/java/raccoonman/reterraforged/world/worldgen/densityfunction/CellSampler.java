@@ -258,6 +258,10 @@ public final class CellSampler {
 				}
 				
 				if(cell.terrain.isShallowOcean()) {
+					// a bank or an atoll out in the deep sea (SeaFloorPopulator)
+					if(cell.continentEdge < deepOcean) {
+						return Continentalness.OCEAN.mid();
+					}
 					float alpha = NoiseUtil.clamp(cell.continentEdge, deepOcean, shallowOcean);
 					alpha = NoiseUtil.lerp(alpha, deepOcean, shallowOcean, 0.0F, 0.98F);
 					return NoiseUtil.lerp(Continentalness.OCEAN.min(), Continentalness.OCEAN.max(), alpha);

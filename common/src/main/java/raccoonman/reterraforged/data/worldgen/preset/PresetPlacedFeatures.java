@@ -38,6 +38,9 @@ public class PresetPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> DECORATE_SNOW = createKey("decorate_snow");
 	public static final ResourceKey<PlacedFeature> SWAMP_SURFACE = createKey("swamp_surface");
 	public static final ResourceKey<PlacedFeature> OCEAN_FORMATIONS = createKey("ocean_formations");
+	public static final ResourceKey<PlacedFeature> OASES = createKey("oases");
+	public static final ResourceKey<PlacedFeature> ATOLL_REEFS = createKey("atoll_reefs");
+	public static final ResourceKey<PlacedFeature> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<PlacedFeature> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<PlacedFeature> WINDFALL = createKey("windfall");
 	public static final ResourceKey<PlacedFeature> BOULDERS = createKey("boulders");
@@ -121,6 +124,14 @@ public class PresetPlacedFeatures {
 		}
 		if(miscellaneous.seaStacks > 0.0F) {
 			PlacementUtils.register(ctx, OCEAN_FORMATIONS, features.getOrThrow(PresetConfiguredFeatures.OCEAN_FORMATIONS));
+		}
+
+		if(miscellaneous.atolls > 0.0F) {
+			PlacementUtils.register(ctx, ATOLL_REEFS, features.getOrThrow(PresetConfiguredFeatures.ATOLL_REEFS));
+		}
+		if(miscellaneous.oases > 0.0F) {
+			PlacementUtils.register(ctx, OASES, features.getOrThrow(PresetConfiguredFeatures.OASES));
+			PlacementUtils.register(ctx, OASIS_PLANTS, features.getOrThrow(PresetConfiguredFeatures.OASIS_PLANTS));
 		}
 
 		PlacementUtils.register(ctx, SWAMP_SURFACE, features.getOrThrow(PresetConfiguredFeatures.SWAMP_SURFACE));

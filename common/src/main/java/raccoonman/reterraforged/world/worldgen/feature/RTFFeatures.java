@@ -21,6 +21,8 @@ public class RTFFeatures {
 		register("ocean_formations", OceanFormationsFeature.CODEC);
 		register("windfall", WindfallFeature.CODEC);
 		register("boulders", BouldersFeature.CODEC);
+		register("atoll_reef", AtollReefFeature.CODEC);
+		register("oasis", OasisFeature.CODEC);
 		register("beaches", BeachesFeature.CODEC);
 	}
 	
