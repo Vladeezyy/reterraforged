@@ -38,17 +38,17 @@ generation is that of the original **ReTerraForged 0.0.6** for 1.20.1, without i
 
 | Minecraft | Release | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4, 26.4.1 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.4.1) | 26.4.1.5-beta | 0.20.1 / 0.169 | 25 |
-| 26.3 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.4, 26.4.1 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.4.1) | 26.4.1.5-beta | 0.20.1 / 0.169 | 25 |
+| 26.3 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
+| 26.2 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 Every release has a NeoForge jar, a Fabric jar (Fabric API required) and a preset datapack for servers.
 New versions are released for 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4; 1.21.3 to 1.21.10 stay at 0.0.25.
@@ -238,7 +238,7 @@ and the selected preset's settings.
   name under the mouse, so the climate sliders' effect is visible before the world is made.
 - **Structures:** spacing, separation and salt for every structure set, or disable it. Villages and other surface
   structures are not placed on mountains, as in 0.0.6.
-- **Presets:** 18 of them, reworked after 0.0.47. New to the mod? Take Easy Start or Scenic and leave the settings alone.
+- **Presets:** 18 of them, reworked in 0.0.48. New to the mod? Take Easy Start or Scenic and leave the settings alone.
   Default is the balanced one for any pack and now has a modest amount of the newer details (cliffs, fjords, dunes, river
   bends, fallen trees and more). The others are Default with other settings. Default generates about as fast as before,
   Lite costs about a seventh less, Realistic and High Fantasy a quarter to a third more, the others at most a fifth more.
@@ -937,7 +937,8 @@ them without a crash.
 C2ME changes some blocks of a world by itself, without ReTerraForged too: kelp, seagrass, ores and now and then the water in
 caves differ from a world of the same seed without C2ME. The terrain and the biomes stay the same.
 
-- Works with **Distant Horizons**, **Iris** and **Sodium**.
+- Works with **Distant Horizons**, **Iris** and **Sodium**. With Distant Horizons 3.5 or newer the land it draws from the
+  seed, before the chunks exist, has the mod's forests, rock on slopes and volcanoes and the right heights (0.0.48).
 - **Ecliptic Seasons**: rain, snow and their sound work since 0.0.25 (tested with 0.15.5 on 1.21.1 NeoForge).
 - **TerraBlender** and biome mods using it are supported: biome regions follow the ReTerraForged map. Tested with
   **Biomes O' Plenty** and **Terralith** together on 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3 (NeoForge and Fabric), not yet on 26.4. On
@@ -1206,17 +1207,17 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 
 | Minecraft | Релиз | NeoForge | Fabric Loader / API | Java |
 |---|---|---|---|---|
-| 26.4, 26.4.1 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.4.1) | 26.4.1.5-beta | 0.20.1 / 0.169 | 25 |
-| 26.3 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
-| 26.2 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
-| 26.1.2 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
-| 1.21.11 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
+| 26.4, 26.4.1 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.4.1) | 26.4.1.5-beta | 0.20.1 / 0.169 | 25 |
+| 26.3 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.3) | 26.3.0.76 | 0.19.5 / 0.162 | 25 |
+| 26.2 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.2) | 26.2.0.90 | 0.19.5 / 0.161 | 25 |
+| 26.1.2 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-26.1.2) | 26.1.2.116 | 0.19.5 / 0.155 | 25 |
+| 1.21.11 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-1.21.11) | 21.11.45 | 0.17.3 / 0.141 | 21 |
 | 1.21.10 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.10) | 21.10.64 | 0.17.3 / 0.138 | 21 |
 | 1.21.8 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.8) | 21.8.54 | 0.17.2 / 0.136 | 21 |
 | 1.21.5 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.5) | 21.5.98 | 0.16.14 / 0.128 | 21 |
 | 1.21.4 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.4) | 21.4.158 | 0.16.14 / 0.119 | 21 |
 | 1.21.3 | [0.0.25](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.25-1.21.3) | 21.3.97 | 0.16.14 / 0.114 | 21 |
-| 1.21.1 | [0.0.47](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.47-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
+| 1.21.1 | [0.0.48](https://github.com/Vladeezyy/reterraforged/releases/tag/v0.0.48-1.21.1) | 21.1.201 | 0.16.3 / 0.102 | 21 |
 
 В каждом релизе — jar для NeoForge, jar для Fabric (нужен Fabric API) и датапак пресета для серверов.
 Новые версии выходят для 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 и 26.4; 1.21.3–1.21.10 остаются на 0.0.25.
@@ -1380,7 +1381,7 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
   а его название — под курсором, так что действие ползунков климата видно до создания мира.
 - **Структуры:** для каждого набора структур можно задать расстояние, разнос и salt или отключить его. Деревни и
   другие наземные структуры не ставятся на горы, как в 0.0.6.
-- **Пресеты:** их 18, переработаны после 0.0.47. Впервые с модом? Берите «Лёгкий старт» или «Живописный» и не трогайте настройки.
+- **Пресеты:** их 18, переработаны в 0.0.48. Впервые с модом? Берите «Лёгкий старт» или «Живописный» и не трогайте настройки.
   «По умолчанию» — уравновешенный пресет для любой сборки, теперь в нём понемногу есть и новые детали (обрывы, фьорды, дюны, изгибы
   рек, упавшие деревья и другое). Остальные — «По умолчанию» с другими настройками. По скорости «По умолчанию» такой же, как раньше, «Лёгкий» дешевле примерно на
   седьмую часть, «Реалистичный» и «Высокое фэнтези» дороже на 25–30 %, остальные — не больше чем на пятую часть. Уже созданные миры сохраняют свой пресет.
@@ -2034,7 +2035,8 @@ y 0, так что рельеф не меняется. Чанки, создан�
 C2ME сам меняет часть блоков мира, и без ReTerraForged тоже: ламинария, морская трава, руды и изредка вода в пещерах
 отличаются от мира с тем же сидом без C2ME. Рельеф и биомы остаются прежними.
 
-- Работает вместе с **Distant Horizons**, **Iris** и **Sodium**.
+- Работает вместе с **Distant Horizons**, **Iris** и **Sodium**. С Distant Horizons 3.5 и новее даль, которую он рисует по
+  сиду ещё до появления чанков, показывает леса мода, скалы на склонах и вулканах и верные высоты (0.0.48).
 - **Ecliptic Seasons**: дождь, снег и их звук работают с 0.0.25 (проверено с 0.15.5 на 1.21.1 NeoForge).
 - **TerraBlender** и моды на биомы через него поддерживаются: регионы биомов берутся из карты ReTerraForged.
   Проверено с **Biomes O' Plenty** и **Terralith** вместе на 1.21.1, 1.21.11, 26.1.2, 26.2 и 26.3 (NeoForge и Fabric), на 26.4 пока нет.
