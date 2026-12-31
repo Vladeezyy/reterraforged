@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "La hauteur au-dessus de laquelle le sol est enneigé.",
   "reterraforged.gui.slider.snowLineVariation": "Variation de la limite des neiges",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "De combien la limite des neiges monte et descend, pour que son bord ne soit pas une ligne droite.",
+  "reterraforged.gui.slider.snowLineWarmRise": "Hausse en climat chaud",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "De combien de blocs la limite des neiges est plus haute dans les climats chauds (savanes, jungles) ; dans les climats très chauds (déserts), une fois et demie cette valeur. Les montagnes basses y restent sans neige, les très hautes ont des sommets blancs. 0 : la même hauteur dans tous les climats.",
   "reterraforged.gui.slider.snowLineDepth": "Épaisseur de neige à la limite",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "Épaisseur de la neige à la limite des neiges, en couches (8 couches : un bloc entier). 1 : une fine couche.",
   "reterraforged.gui.slider.snowLinePeakDepth": "Épaisseur de neige aux sommets",

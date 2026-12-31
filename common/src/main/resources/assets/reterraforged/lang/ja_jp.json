@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "これより上の地面が雪に覆われる高さ。",
   "reterraforged.gui.slider.snowLineVariation": "雪線のばらつき",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "雪線が上下にどれだけ揺らぐか。境界がまっすぐな線にならないようにします。",
+  "reterraforged.gui.slider.snowLineWarmRise": "温暖な気候での上昇",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "温暖な気候（サバンナ、ジャングル）で雪線が何ブロック高くなるか。暑い気候（砂漠）ではその 1.5 倍です。低い山には雪が積もらず、とても高い山だけが白い山頂になります。0：どの気候でも同じ高さ。",
   "reterraforged.gui.slider.snowLineDepth": "雪線の積雪の深さ",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "雪線での積雪の深さ（層の数、8層で1ブロック）。1：薄い層。",
   "reterraforged.gui.slider.snowLinePeakDepth": "山頂の積雪の深さ",
