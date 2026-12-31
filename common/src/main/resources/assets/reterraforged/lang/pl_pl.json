@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "Wysokość, powyżej której ziemia jest pokryta śniegiem.",
   "reterraforged.gui.slider.snowLineVariation": "Wahanie granicy śniegu",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "Jak bardzo granica śniegu przesuwa się w górę i w dół, aby jej krawędź nie była prostą linią.",
+  "reterraforged.gui.slider.snowLineWarmRise": "Wzrost w ciepłym klimacie",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "O ile bloków wyżej leży granica śniegu w ciepłym klimacie (sawanny, dżungle); w gorącym (pustynie) półtora raza więcej. Niższe góry pozostają tam bez śniegu, bardzo wysokie mają białe szczyty. 0: ta sama wysokość w każdym klimacie.",
   "reterraforged.gui.slider.snowLineDepth": "Grubość śniegu przy granicy",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "Ile warstw śniegu leży przy granicy śniegu (8 warstw: pełny blok). 1: cienka warstwa.",
   "reterraforged.gui.slider.snowLinePeakDepth": "Grubość śniegu na szczytach",

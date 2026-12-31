@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "Высота, выше которой земля покрыта снегом.",
   "reterraforged.gui.slider.snowLineVariation": "Разброс снеговой линии",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "Насколько граница снега гуляет вверх и вниз, чтобы она не была ровной линией.",
+  "reterraforged.gui.slider.snowLineWarmRise": "Подъём линии в тепле",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "На сколько блоков выше лежит снеговая линия в тёплом климате (саванны, джунгли); в жарком (пустыни) — в полтора раза больше. Невысокие горы там остаются без снега, самые высокие получают белые вершины. 0 — одна высота в любом климате.",
   "reterraforged.gui.slider.snowLineDepth": "Глубина снега у линии",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "Сколько слоёв снега у снеговой линии (8 слоёв — полный блок). 1 — тонкий слой.",
   "reterraforged.gui.slider.snowLinePeakDepth": "Глубина снега на вершинах",

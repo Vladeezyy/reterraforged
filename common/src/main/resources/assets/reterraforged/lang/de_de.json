@@ -54,6 +54,8 @@
   "reterraforged.gui.slider.snowLineHeight.tooltip": "Die Höhe, ab der der Boden verschneit ist.",
   "reterraforged.gui.slider.snowLineVariation": "Schwankung der Schneegrenze",
   "reterraforged.gui.slider.snowLineVariation.tooltip": "Wie weit die Schneegrenze auf und ab schwankt, damit ihr Rand keine gerade Linie ist.",
+  "reterraforged.gui.slider.snowLineWarmRise": "Anstieg in warmem Klima",
+  "reterraforged.gui.slider.snowLineWarmRise.tooltip": "Um wie viele Blöcke die Schneegrenze in warmem Klima (Savannen, Dschungel) höher liegt; in heißem (Wüsten) anderthalbmal so viel. Niedrigere Berge bleiben dort schneefrei, sehr hohe bekommen weiße Gipfel. 0: überall dieselbe Höhe.",
   "reterraforged.gui.slider.snowLineDepth": "Schneetiefe an der Grenze",
   "reterraforged.gui.slider.snowLineDepth.tooltip": "Wie tief der Schnee an der Schneegrenze liegt, in Schichten (8 Schichten: ein voller Block). 1: eine dünne Schicht.",
   "reterraforged.gui.slider.snowLinePeakDepth": "Schneetiefe auf Gipfeln",

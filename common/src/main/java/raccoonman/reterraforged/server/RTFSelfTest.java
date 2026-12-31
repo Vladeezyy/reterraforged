@@ -341,7 +341,15 @@ public final class RTFSelfTest {
 			String result = RTFStrataTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "chunks"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
-		}))).then(Commands.literal("snowline").executes(ctx -> {
+		}))).then(Commands.literal("snowclimate").then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer()).executes(ctx -> {
+			String result = RTFSnowClimateTest.run(ctx.getSource().getServer(), IntegerArgumentType.getInteger(ctx, "x"), IntegerArgumentType.getInteger(ctx, "z"));
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		})))).then(Commands.literal("snowheights").executes(ctx -> {
+			String result = RTFSnowClimateTest.heights(ctx.getSource().getServer());
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
+		})).then(Commands.literal("snowline").executes(ctx -> {
 			String result = RTFSnowLineTest.run(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
