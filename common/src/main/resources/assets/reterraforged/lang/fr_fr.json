@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Le nombre de fjords sur les côtes froides : des bras de mer longs, profonds et étroits entre des montagnes escarpées. 0 : aucun, 1 : le maximum.",
   "reterraforged.gui.slider.coastalCliffs": "Falaises côtières",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Part des côtes des continents formée de falaises tombant dans la mer. Les stacks se dressent surtout devant elles. 0 : aucune, 1 : presque toutes.",
+  "reterraforged.gui.slider.beachWidth": "Largeur des plages",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Largeur des plages sur les côtes basses des continents. Les falaises et les rivages escarpés restent. Les structures qui ont besoin d'une plage (trésors enfouis, épaves, phares d'autres mods) sont plus fréquentes sur les plages larges. 0 : étroites, 1 : les plus larges.",
   "reterraforged.gui.slider.shallowSeas": "Mers peu profondes",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Part de la haute mer qui est peu profonde : de larges bancs loin des côtes, avec la vie d'une mer côtière. 0 : aucune, tout est profond.",
   "reterraforged.gui.slider.oceanRidges": "Dorsales océaniques",

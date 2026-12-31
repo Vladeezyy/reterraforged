@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Wie viele Fjorde es an kalten Küsten gibt: lange, tiefe und schmale Meeresarme zwischen steilen Bergen. 0: keine, 1: am meisten.",
   "reterraforged.gui.slider.coastalCliffs": "Steilküsten",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Wie viel der Küsten der Kontinente als Klippen ins Meer abfällt. Felsnadeln stehen meist davor. 0: keine, 1: fast alle.",
+  "reterraforged.gui.slider.beachWidth": "Strandbreite",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Wie breit die Strände an den flachen Küsten der Kontinente sind. Klippen und steile Ufer bleiben. Bauwerke, die einen Strand brauchen (vergrabene Schätze, Schiffswracks, Leuchttürme anderer Mods), sind an breiten Stränden häufiger. 0: schmal, 1: am breitesten.",
   "reterraforged.gui.slider.shallowSeas": "Flache Meere",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Wie viel des offenen Meeres flach ist: weite Bänke fern der Küsten mit dem Leben eines Küstenmeers. 0: nichts, alles ist tief.",
   "reterraforged.gui.slider.oceanRidges": "Ozeanrücken",

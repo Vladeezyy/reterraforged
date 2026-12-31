@@ -336,6 +336,8 @@
   "reterraforged.gui.slider.fjords.tooltip": "Сколько фьордов на холодных берегах: длинных, глубоких и узких заливов между крутыми горами. 0: нет, 1: больше всего.",
   "reterraforged.gui.slider.coastalCliffs": "Береговые обрывы",
   "reterraforged.gui.slider.coastalCliffs.tooltip": "Какая часть берегов континентов обрывается в море. Морские скалы стоят в основном перед обрывами. 0: нет, 1: почти все.",
+  "reterraforged.gui.slider.beachWidth": "Ширина пляжей",
+  "reterraforged.gui.slider.beachWidth.tooltip": "Насколько широки пляжи на низких берегах континентов. Скалы и крутые берега остаются. На широких пляжах чаще встречаются постройки, которым нужен пляж: клады, выброшенные корабли, маяки из других модов. 0: узкие, 1: самые широкие.",
   "reterraforged.gui.slider.shallowSeas": "Мелкие моря",
   "reterraforged.gui.slider.shallowSeas.tooltip": "Какая часть открытого моря мелкая: широкие отмели вдали от берегов с жизнью прибрежного моря. 0: нет, всё море глубокое.",
   "reterraforged.gui.slider.oceanRidges": "Океанские хребты",
