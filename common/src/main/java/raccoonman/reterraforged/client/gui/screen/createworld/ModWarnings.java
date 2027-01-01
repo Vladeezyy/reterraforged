@@ -1,7 +1,10 @@
 package raccoonman.reterraforged.client.gui.screen.createworld;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import net.minecraft.ChatFormatting;
@@ -10,8 +13,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
 import raccoonman.reterraforged.client.data.RTFTranslationKeys;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 
@@ -56,15 +60,20 @@ public final class ModWarnings {
 
 	private static boolean isTerrainReplaced(RegistryAccess registries) {
 		return registries.lookup(Registries.NOISE_SETTINGS).flatMap((settings) -> settings.get(NoiseGeneratorSettings.OVERWORLD)).filter((settings) -> {
+			Set<DensityFunction> visited = Collections.newSetFromMap(new IdentityHashMap<>());
 			boolean[] ours = { false };
-			settings.value().noiseRouter().mapAll(new DensityFunction.Visitor() {
+			new DfRewriteRule() {
 
 				@Override
-				public DensityFunction apply(DensityFunction function) {
-					ours[0] |= function instanceof CellSampler.Marker;
+				public DensityFunction rewrite(DensityFunction function) {
+					if (function instanceof CellSampler.Marker) {
+						ours[0] = true;
+					} else if (!ours[0] && visited.add(function)) {
+						function.rewriteChildren(this);
+					}
 					return function;
 				}
-			});
+			}.rewrite(settings.value().noiseRouter().finalDensity());
 			return !ours[0];
 		}).isPresent();
 	}

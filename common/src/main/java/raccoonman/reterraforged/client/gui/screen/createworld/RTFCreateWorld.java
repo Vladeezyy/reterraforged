@@ -347,7 +347,7 @@ public final class RTFCreateWorld {
 	// the mods that spoil a ReTerraForged world, in the tooltip of one line; nothing is blocked
 	private static void warn(StringWidget warning, CreateWorldScreen screen, boolean enabled) {
 		List<ModWarnings.Warning> warnings = enabled ? ModWarnings.find(ModLoaderUtil::isLoaded, screen.getUiState().getSettings().worldgenLoadContext()) : List.of();
-		warning.visible = !warnings.isEmpty();
+		warning.setVisible(!warnings.isEmpty());
 		warning.setMessage(warnings.isEmpty() ? Component.empty() : ModWarnings.title(warnings, Minecraft.getInstance().font, warning.getWidth()));
 		warning.setTooltip(warnings.isEmpty() ? null : Tooltip.create(ModWarnings.tooltip(warnings)));
 	}
