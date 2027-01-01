@@ -33,6 +33,7 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_ATOLL_REEFS = createKey("add_atoll_reefs");
 	public static final ResourceKey<BiomeModifier> ADD_VOLCANOES = createKey("add_volcanoes");
 	public static final ResourceKey<BiomeModifier> ADD_ROCKS = createKey("add_rocks");
+	public static final ResourceKey<BiomeModifier> ADD_WATERS = createKey("add_waters");
 	public static final ResourceKey<BiomeModifier> ADD_PLATEAU_GARDENS = createKey("add_plateau_gardens");
 	public static final ResourceKey<BiomeModifier> ADD_OASIS_PLANTS = createKey("add_oasis_plants");
 	public static final ResourceKey<BiomeModifier> ADD_ICE_SHEETS = createKey("add_ice_sheets");
@@ -218,6 +219,9 @@ public class PresetBiomeModifierData {
 		}
 		if(miscellaneous.hasRocks()) {
 			ctx.register(ADD_ROCKS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.ROCKS)));
+		}
+		if(miscellaneous.hasWaters()) {
+			ctx.register(ADD_WATERS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.WATERS)));
 		}
 		if(miscellaneous.hasVolcanoFeatures()) {
 			ctx.register(ADD_VOLCANOES, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.VOLCANOES)));

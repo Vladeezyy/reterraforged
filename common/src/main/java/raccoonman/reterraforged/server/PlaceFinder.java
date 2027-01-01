@@ -35,7 +35,12 @@ public final class PlaceFinder {
 		ROCK_SPIRES("rock_spires", "group of rock spires", "Rock Spires"),
 		MUSHROOM_ROCKS("mushroom_rocks", "group of mushroom rocks", "Mushroom Rocks"),
 		TILTED_STRATA("tilted_strata", "field of tilted strata", "Tilted Strata"),
-		UNDERCUT_CLIFF("undercut_cliff", "undercut cliff", "Undercut Cliffs");
+		UNDERCUT_CLIFF("undercut_cliff", "undercut cliff", "Undercut Cliffs"),
+		WATERFALL("waterfall", "canyon waterfall", "Canyon Waterfalls"),
+		HOT_SPRINGS("hot_springs", "field of hot springs", "Hot Springs"),
+		LARGE_LAKE("large_lake", "large lake", "Large Lakes"),
+		ICE_SPIRES("ice_spires", "group of ice spires", "Ice Spires"),
+		FAR_ISLAND("far_island", "far island", "Far Islands");
 
 		public final String id;
 		public final String title;
@@ -94,6 +99,11 @@ public final class PlaceFinder {
 			case MUSHROOM_ROCKS -> misc.mushroomRocks > 0.0F;
 			case TILTED_STRATA -> misc.tiltedStrata > 0.0F;
 			case UNDERCUT_CLIFF -> misc.undercutCliffs > 0.0F;
+			case WATERFALL -> misc.canyonWaterfalls > 0.0F;
+			case HOT_SPRINGS -> misc.hotSprings > 0.0F && preset.terrain().volcano.weight > 0.0F;
+			case LARGE_LAKE -> misc.largeLakes > 0.0F;
+			case ICE_SPIRES -> misc.iceSpires > 0.0F;
+			case FAR_ISLAND -> misc.farIslands > 0.0F;
 		};
 	}
 
@@ -182,6 +192,35 @@ public final class PlaceFinder {
 				return formation(ctx, RockFormations.Kind.SPIRES, x, z, radius, stopped);
 			case MUSHROOM_ROCKS:
 				return formation(ctx, RockFormations.Kind.MUSHROOMS, x, z, radius, stopped);
+			case ICE_SPIRES:
+				return formation(ctx, RockFormations.Kind.ICE, x, z, radius, stopped);
+			case WATERFALL: {
+				var falls = heightmap.waters() == null ? null : heightmap.waters().waterfalls();
+				var fall = falls == null ? null : falls.nearest(heightmap, x, z, radius, stopped, (each) -> !each.stream(ctx).isEmpty());
+				if (fall == null) {
+					return null;
+				}
+				// on the wall beside the top of the highest step
+				int[] place = fall.stream(ctx).place(Math.max(0, fall.stream(ctx).step - 6), 7.0F);
+				return at(ctx, place[0], place[1]);
+			}
+			case HOT_SPRINGS: {
+				var springs = heightmap.waters() == null ? null : heightmap.waters().hotSprings();
+				var field = springs == null ? null : springs.nearest(heightmap, x, z, radius, stopped, (each) -> each.pools(ctx).length > 0);
+				if (field == null) {
+					return null;
+				}
+				var pool = field.pools(ctx)[0];
+				return at(ctx, pool.x() + Math.round(pool.radius()) + 5, pool.z());
+			}
+			case LARGE_LAKE: {
+				var lake = heightmap.largeLakes() == null ? null : heightmap.largeLakes().nearest(heightmap, x, z, radius, stopped);
+				return lake == null ? null : at(ctx, Math.round(lake.x()), Math.round(lake.z()));
+			}
+			case FAR_ISLAND: {
+				var island = heightmap.farIslands() == null ? null : heightmap.farIslands().nearest(x, z, radius, null, stopped);
+				return island == null ? null : at(ctx, Math.round(island.x()), Math.round(island.z()));
+			}
 			case TILTED_STRATA: {
 				var strata = heightmap.rocks() == null ? null : heightmap.rocks().tiltedStrata();
 				var field = strata == null ? null : strata.nearest(heightmap, x, z, radius, stopped);

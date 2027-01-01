@@ -494,6 +494,12 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_UNDERCUT_CLIFFS, "Undercut Cliffs");
 			this.add(RTFTranslationKeys.GUI_SLIDER_WEATHERING, "Weathering");
 			this.add(RTFTranslationKeys.GUI_BUTTON_ROCK_STEPS, "Rock Steps");
+			this.add(RTFTranslationKeys.GUI_SLIDER_DUNE_WIND, "Dune Wind");
+			this.add(RTFTranslationKeys.GUI_SLIDER_HOT_SPRINGS, "Hot Springs");
+			this.add(RTFTranslationKeys.GUI_SLIDER_CANYON_WATERFALLS, "Canyon Waterfalls");
+			this.add(RTFTranslationKeys.GUI_SLIDER_LARGE_LAKES, "Large Lakes");
+			this.add(RTFTranslationKeys.GUI_SLIDER_ICE_SPIRES, "Ice Spires");
+			this.add(RTFTranslationKeys.GUI_SLIDER_FAR_ISLANDS, "Far Islands");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SHINGLE_BEACHES, "Shingle Beaches");
 			this.add(RTFTranslationKeys.GUI_SLIDER_BLACK_BEACHES, "Black Beaches");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES, "Fallen Trees");
@@ -763,6 +769,12 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_UNDERCUT_CLIFFS), "The share of the cliffs at the sea with an overhang and grottoes the waves have cut into their foot. 0: none.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_WEATHERING), "How many dark and pale streaks run down the faces of the cliffs. 0: none, 1: the most.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_BUTTON_ROCK_STEPS), "Slabs on slopes of bare rock where the ground rises by less than a block. None where snow lies.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_DUNE_WIND), "How far the wind turns over the deserts: the dunes run in long curves and change their direction from place to place. 0: one wind in the whole world.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_HOT_SPRINGS), "Thermal fields on the land around volcanoes: pools with rings of colour, some with a vent that smokes. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_CANYON_WATERFALLS), "Waterfalls down the walls of canyons, gorges and deep river valleys; frozen in the coldest lands. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_LARGE_LAKES), "Large deep lakes with bays and islands in the cold lands, away from the rivers. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ICE_SPIRES), "Groups of tall spires of blue ice in the snowy lands. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FAR_ISLANDS), "Rare unusual islands far out in the ocean: tables of rock with a hidden valley, broken volcano rings around a bay, crowds of steep towers. 0: none, 1: the most.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SHINGLE_BEACHES), "The share of cold coasts and of coasts with high land behind them that have gravel and stones instead of sand. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BLACK_BEACHES), "The share of the coasts near volcanoes that have black sand. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES), "How many trees lie fallen in the woods: logs of the trees that grow there, with a stump or torn up roots, moss and mushrooms. 1: the usual amount, 0: none.");

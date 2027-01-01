@@ -45,6 +45,17 @@ public final class RTFPlacesTest {
 		}
 	}
 
+	// what is around an open side: the ground of the generator and the blocks of the column
+	private static String columns(RTFRandomState s, ServerLevel level, BlockPos at) {
+		StringBuilder blocks = new StringBuilder();
+		for (int y = 3; y >= -4; y--) {
+			blocks.append(BuiltInRegistries.BLOCK.getKey(level.getBlockState(at.above(y)).getBlock()).getPath()).append(' ');
+		}
+		var cell = new raccoonman.reterraforged.world.worldgen.cell.Cell();
+		s.generatorContext().lookup.applyCell(cell, at.getX(), at.getZ(), true, false);
+		return "ground " + s.generatorContext().levels.scale(cell.height) + ", from 3 above down: " + blocks;
+	}
+
 	private static String build(MinecraftServer server, String kind) throws java.io.IOException {
 		ServerLevel level = server.overworld();
 		if (!((Object) level.getChunkSource().randomState() instanceof RTFRandomState s) || s.generatorContext() == null) {
@@ -76,6 +87,51 @@ public final class RTFPlacesTest {
 			long start = System.nanoTime();
 			var place = PlaceFinder.find(s.generatorContext(), landmark, 0, 0, 20000, () -> false);
 			RTFCommon.LOGGER.info("[RTF places] search for {}: {} in {} ms", kind, place, (System.nanoTime() - start) / 1000000L);
+			// others to look at
+			for (int i = 0; i < 6; i++) {
+				var other = PlaceFinder.find(s.generatorContext(), landmark, i % 3 * 5000 - 5000, i / 3 * 8000 - 4000, 9000, () -> false);
+				RTFCommon.LOGGER.info("[RTF places] one more {}: {}", kind, other == null ? "none" : other.x() + " " + other.y() + " " + other.z());
+			}
+			if (landmark == PlaceFinder.Kind.WATERFALL && heightmap.waters() != null && heightmap.waters().waterfalls() != null) {
+				// where to look at them from: x,y,z,yaw,pitch over the river
+				java.util.List<raccoonman.reterraforged.world.worldgen.water.Waterfalls.Fall> falls = new java.util.ArrayList<>();
+				heightmap.waters().waterfalls().around(heightmap, x - 4000, z - 4000, x + 4000, z + 4000, falls);
+				StringBuilder views = new StringBuilder();
+				int good = 0;
+				for (var fall : falls) {
+					var stream = fall.stream(s.generatorContext());
+					if (stream.isEmpty() || good++ >= 24) continue;
+					int[] foot = stream.place(Math.min(stream.step + 30.0F, 100.0F), 4.0F), top = stream.place(stream.step, 0.0F);
+					views.append(String.format(Locale.ROOT, "%d,%d,%d,%d,18/%d ", foot[0], s.generatorContext().levels.waterY + 8 + stream.drop, foot[1], Math.round(Math.toDegrees(Math.atan2(foot[0] - top[0], top[1] - foot[1]))), stream.drop));
+				}
+				// whether the water of all of these holds
+				int open = 0, blocks = 0;
+				BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+				for (var fall : falls.subList(0, Math.min(falls.size(), 24))) {
+					if (fall.stream(s.generatorContext()).isEmpty()) continue;
+					int far = raccoonman.reterraforged.world.worldgen.water.Waterfalls.REACH;
+					for (int px = fall.x() - far; px <= fall.x() + far; px++) for (int pz = fall.z() - far; pz <= fall.z() + far; pz++) {
+						if (!heightmap.waters().isWater(s.generatorContext(), px, pz)) continue;
+						ChunkAccess c = level.getChunk(px >> 4, pz >> 4);
+						for (int y = c.getHeight(Heightmap.Types.WORLD_SURFACE, px & 15, pz & 15); y > level.getSeaLevel(); y--) {
+							var fluid = c.getFluidState(at.set(px, y, pz));
+							// roots of a tree in the water hold it
+							if (!fluid.is(Fluids.WATER) && !fluid.is(Fluids.FLOWING_WATER) || c.getBlockState(at).is(net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS)) continue;
+							blocks++;
+							for (int[] side : SIDES) {
+								if ((side[1] != 0 || fluid.isSource()) && level.getBlockState(at.set(px + side[0], y + side[1], pz + side[2])).isAir() && open++ < 12) RTFCommon.LOGGER.info("[RTF places] open side of {} at {} {} {} to {}: {}", c.getBlockState(new BlockPos(px, y, pz)), px, y, pz, at.toShortString(), columns(s, level, at));
+							}
+						}
+					}
+				}
+				RTFCommon.LOGGER.info("[RTF places] {} the first waterfalls: {} blocks of water, {} open sides", open > 0 ? "FAIL" : "ok", blocks, open);
+				RTFCommon.LOGGER.info("[RTF places] {} waterfalls of {} places on 64 km2: {}", good, falls.size(), views);
+			}
+			if (heightmap.farIslands() != null && landmark == PlaceFinder.Kind.FAR_ISLAND) {
+				for (var each : raccoonman.reterraforged.world.worldgen.cell.terrain.populator.FarIslands.Kind.values()) {
+					RTFCommon.LOGGER.info("[RTF places] {}", heightmap.farIslands().nearest(0, 0, 30000, each, () -> false));
+				}
+			}
 			if (landmark == PlaceFinder.Kind.PLATEAU) {
 				// one with a second step, where it is not cold
 				var cell = new raccoonman.reterraforged.world.worldgen.cell.Cell();
@@ -102,8 +158,9 @@ public final class RTFPlacesTest {
 				x = place.x();
 				z = place.z();
 				reach = switch (landmark) {
-					case BASALT_COLUMNS, LAND_ARCH, JUNGLE_PILLARS, ROCK_SPIRES, MUSHROOM_ROCKS -> 48;
-					case UNDERCUT_CLIFF -> 64;
+					case BASALT_COLUMNS, LAND_ARCH, JUNGLE_PILLARS, ROCK_SPIRES, MUSHROOM_ROCKS, ICE_SPIRES -> 48;
+					case UNDERCUT_CLIFF, WATERFALL, HOT_SPRINGS -> 64;
+					case LARGE_LAKE, FAR_ISLAND -> 220;
 					default -> 150;
 				};
 				if (reach == 48 && landmark != PlaceFinder.Kind.BASALT_COLUMNS) {
@@ -182,6 +239,21 @@ public final class RTFPlacesTest {
 					}
 					if (hot) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = 0; dy <= 3; dy++) {
 						if (level.hasChunkAt(pos.set(px + dx, y + dy, pz + dz)) && level.getBlockState(pos).ignitedByLava()) { burns++; other.merge("burns " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath() + (dy < 2 ? " low" : " high"), 1, Integer::sum); }
+					}
+				}
+			}
+			if ((landmark == PlaceFinder.Kind.WATERFALL || landmark == PlaceFinder.Kind.HOT_SPRINGS) && a > 0 && b > 0 && a < size - 1 && b < size - 1 && heightmap.waters().isWater(s.generatorContext(), px, pz)) {
+				// the water stands: nothing beside or under it is empty, but beside water that falls
+				for (int y = surface; y > Math.max(sea, surface - 60); y--) {
+					var fluid = c.getFluidState(pos.set(px, y, pz));
+					if (!fluid.is(Fluids.WATER) && !fluid.is(Fluids.FLOWING_WATER)) continue;
+					water++;
+					for (int[] side : SIDES) {
+						if (side[1] == 0 && !fluid.isSource()) continue;
+						if (level.getBlockState(pos.set(px + side[0], y + side[1], pz + side[2])).isAir()) {
+							leaks++;
+							if (leaks < 12) RTFCommon.LOGGER.info("[RTF places] open side of water at {}, the water at {} {} {}", pos, px, y, pz);
+						}
 					}
 				}
 			}

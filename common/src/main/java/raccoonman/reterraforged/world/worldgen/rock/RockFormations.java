@@ -21,7 +21,7 @@ import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
 
 /**
  * Where the rock formations stand that are blocks on the ground, not ground (RockShape): land arches, jungle pillars, rock
- * spires, mushroom rocks. Each kind has a grid of its own with at most one formation to a square, which has all of it, from the
+ * spires, mushroom rocks, spires of ice. Each kind has a grid of its own with at most one formation to a square, which has all of it, from the
  * seed and the terrain alone: every chunk builds its own part of the same formation (RocksFeature).
  */
 public final class RockFormations {
@@ -31,7 +31,8 @@ public final class RockFormations {
 		ARCH(300, 1.0F, 0.85F, 14),
 		PILLARS(84, 0.6F, 0.9F, 20),
 		SPIRES(150, 0.5F, 0.75F, 26),
-		MUSHROOMS(110, 0.45F, 0.75F, 9);
+		MUSHROOMS(110, 0.45F, 0.75F, 9),
+		ICE(130, 0.4F, 0.7F, 16);
 
 		public final int cell;
 		private final float fields, share;
@@ -81,6 +82,7 @@ public final class RockFormations {
 					case PILLARS -> RockShape.pillars(this.x, this.z, this.seed, ground);
 					case SPIRES -> RockShape.spires(this.x, this.z, this.seed, this.wind, ground);
 					case MUSHROOMS -> RockShape.mushrooms(this.x, this.z, this.seed, ground);
+					case ICE -> RockShape.ice(this.x, this.z, this.seed, ground);
 				};
 			}
 			return shape;
@@ -106,8 +108,8 @@ public final class RockFormations {
 	/** Null: none */
 	@Nullable
 	static RockFormations make(Levels levels, int seed, MiscellaneousSettings settings) {
-		return settings.landArches > 0.0F || settings.junglePillars > 0.0F || settings.rockSpires > 0.0F || settings.mushroomRocks > 0.0F
-			? new RockFormations(levels, seed + 27_011, settings.landArches, settings.junglePillars, settings.rockSpires, settings.mushroomRocks) : null;
+		return settings.landArches > 0.0F || settings.junglePillars > 0.0F || settings.rockSpires > 0.0F || settings.mushroomRocks > 0.0F || settings.iceSpires > 0.0F
+			? new RockFormations(levels, seed + 27_011, settings.landArches, settings.junglePillars, settings.rockSpires, settings.mushroomRocks, settings.iceSpires) : null;
 	}
 
 	/** Adds the formations that can reach into the square of blocks */
@@ -204,6 +206,8 @@ public final class RockFormations {
 			case ARCH, MUSHROOMS -> biome == BiomeType.DESERT && cell.temperature >= Temperature.LEVEL_4.min();
 			case PILLARS -> biome == BiomeType.TROPICAL_RAINFOREST;
 			case SPIRES -> biome == BiomeType.SAVANNA || biome == BiomeType.STEPPE || biome == BiomeType.COLD_STEPPE || biome == BiomeType.TUNDRA;
+			// where it snows: the cold of the tundra, not its warmer part
+			case ICE -> biome == BiomeType.TUNDRA && cell.temperature < Temperature.LEVEL_0.max();
 		};
 	}
 
