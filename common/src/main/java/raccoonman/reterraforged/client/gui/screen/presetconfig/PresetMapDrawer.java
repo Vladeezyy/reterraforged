@@ -1,11 +1,15 @@
 package raccoonman.reterraforged.client.gui.screen.presetconfig;
 
+import java.util.Arrays;
+
 import net.minecraft.core.RegistryAccess;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.biome.Humidity;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
+import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 
 /**
  * A whole preset as a small picture for the preset list: 512 points of 25 blocks around the origin (the area the settings
@@ -13,6 +17,8 @@ import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
  * the colour of its climate (the biome type: snow, forest, steppe, desert), from 70 blocks above the sea the colour of its
  * height (rock, then snow), and is lit from the north-west, which is what shows the mountains and valleys the presets
  * differ in; the sea is darker with its depth, rivers and lakes are drawn, sea shores are sand.
+ * Under it the land nearest to the origin from the air, seen at a slant: most presets have the same coasts and climates for a
+ * seed, and differ in the shape of the land, which the map is too coarse for.
  */
 public final class PresetMapDrawer {
 	// 16 << 5 = 512 points a side
@@ -20,6 +26,11 @@ public final class PresetMapDrawer {
 	public static final int SIZE = 16 << TILE_CHUNKS;
 	// blocks per point: 12800 blocks a side, as the preview's default (256 points of 50)
 	private static final float ZOOM = 25.0F;
+	/** The rows of the view from the air, below the map's */
+	public static final int VIEW = 288;
+	// its blocks per point, the pixels a point further back lies higher, and how many times higher than wide the land is drawn
+	private static final float VIEW_ZOOM = 4.5F, SLANT = 0.46F, RAISE = 1.5F;
+	private static final int SKY = 0xFFE8BE96, HORIZON = 0xFFF6E6D2;
 
 	private PresetMapDrawer() {
 	}
@@ -31,7 +42,86 @@ public final class PresetMapDrawer {
 	/** The picture's pixels, ABGR as NativeImage takes them, row by row */
 	public static int[] draw(Input input, PresetMaps.Job job) {
 		int seed = GeneratorContext.terrainSeed(input.seed(), input.preset());
-		return PreviewScene.of(job, input.preset(), input.registries(), seed, TILE_CHUNKS, input.style()).draw(job, 0.0F, 0.0F, ZOOM).colors();
+		PreviewScene scene = PreviewScene.of(job, input.preset(), input.registries(), seed, TILE_CHUNKS, input.style());
+		PreviewScene.Picture map = scene.draw(job, 0.0F, 0.0F, ZOOM);
+		int[] picture = Arrays.copyOf(map.colors(), SIZE * (SIZE + VIEW));
+		int width = Math.round(SIZE * VIEW_ZOOM / ZOOM);
+		int corner = nearestLand(SIZE, heights(map.tile(), scene.levels()), width);
+		int left = corner % SIZE, top = corner / SIZE;
+		PreviewScene.Picture land = scene.draw(job, (left + width / 2.0F - SIZE / 2.0F) * ZOOM, (top + width / 2.0F - SIZE / 2.0F) * ZOOM, VIEW_ZOOM);
+		view(SIZE, VIEW, heights(land.tile(), scene.levels()), land.colors(), picture, SIZE * SIZE);
+		frame(picture, left, top, width);
+		return picture;
+	}
+
+	// blocks above the sea
+	private static float[] heights(Tile tile, Levels levels) {
+		int width = tile.getBlockSize().size();
+		float[] heights = new float[width * width];
+		tile.iterate((cell, x, z) -> heights[z * width + x] = (cell.height - levels.water) * levels.worldHeight);
+		return heights;
+	}
+
+	/** The corner (z * n + x) of the square of "width" points nearest to the middle that is land but for a tenth, or has the most */
+	static int nearestLand(int n, float[] height, int width) {
+		int[] land = new int[(n + 1) * (n + 1)];
+		for (int z = 0; z < n; z++) {
+			for (int x = 0; x < n; x++) {
+				land[(z + 1) * (n + 1) + x + 1] = land[z * (n + 1) + x + 1] + land[(z + 1) * (n + 1) + x] - land[z * (n + 1) + x] + (height[z * n + x] > 0.0F ? 1 : 0);
+			}
+		}
+		int enough = width * width * 9 / 10, best = 0, most = -1, nearest = Integer.MAX_VALUE;
+		for (int z = 0; z + width <= n; z += 8) {
+			for (int x = 0; x + width <= n; x += 8) {
+				int count = Math.min(enough, land[(z + width) * (n + 1) + x + width] - land[z * (n + 1) + x + width] - land[(z + width) * (n + 1) + x] + land[z * (n + 1) + x]);
+				int dx = 2 * x + width - n, dz = 2 * z + width - n, distance = dx * dx + dz * dz;
+				if (count > most || count == most && distance < nearest) {
+					most = count;
+					nearest = distance;
+					best = z * n + x;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** The n x n points from the south and above into the rows of "picture" from "start" on: near land hides what is behind it */
+	static void view(int n, int rows, float[] height, int[] colors, int[] picture, int start) {
+		float raise = RAISE / VIEW_ZOOM, front = 0.0F;
+		// the highest ground in front touches the lower edge: what stands higher would be seen from below the land
+		for (int x = 0; x < n; x++) {
+			front = Math.max(front, height[(n - 1) * n + x] * raise);
+		}
+		for (int y = 0; y < rows; y++) {
+			Arrays.fill(picture, start + y * n, start + (y + 1) * n, y < rows / 8 ? blend(SKY, HORIZON, 8.0F * y / rows) : HORIZON);
+		}
+		for (int x = 0; x < n; x++) {
+			int drawn = rows;
+			for (int z = n - 1; z >= 0 && drawn > 0; z--) {
+				int y = Math.max(0, Math.round(rows - 1 + front - (n - 1 - z) * SLANT - Math.max(0.0F, height[z * n + x]) * raise));
+				// far land fades into the sky
+				int color = blend(colors[z * n + x], HORIZON, 0.3F * (n - 1 - z) / n);
+				for (; drawn > y; drawn--) {
+					picture[start + (drawn - 1) * n + x] = color;
+				}
+			}
+		}
+	}
+
+	// where the view is, on the map
+	private static void frame(int[] picture, int left, int top, int width) {
+		for (int i = 0; i < width; i++) {
+			for (int line = 0; line < 2; line++) {
+				picture[(top + line) * SIZE + left + i] = -1;
+				picture[(top + width - 1 - line) * SIZE + left + i] = -1;
+				picture[(top + i) * SIZE + left + line] = -1;
+				picture[(top + i) * SIZE + left + width - 1 - line] = -1;
+			}
+		}
+	}
+
+	private static int blend(int a, int b, float share) {
+		return abgr((a & 0xFF) + ((b & 0xFF) - (a & 0xFF)) * share, (a >> 8 & 0xFF) + ((b >> 8 & 0xFF) - (a >> 8 & 0xFF)) * share, (a >> 16 & 0xFF) + ((b >> 16 & 0xFF) - (a >> 16 & 0xFF)) * share);
 	}
 
 	private static final int SNOWY = 0xE6ECF2;

@@ -84,8 +84,11 @@ public final class RTFGuiTest {
 	private static int infoState;
 	private static int infoWait;
 	// presets clicked one after the other: the map before stays on the screen until the next one is drawn
-	private static final List<String> SWITCHES = List.of("lushWilds", "frozenNorth", "archipelago");
+	private static final List<String> SWITCHES = BuiltinPresets.ALL.stream().map(BuiltinPresets.Builtin::id).toList();
 	private static int switched, emptyFrames;
+	private static long switchedAt;
+	@Nullable
+	private static PresetEntry clickLater;
 	private static final Set<RenderMode> stylesSeen = new LinkedHashSet<>();
 	// tooltips to see on the screenshots: an enum option (what it does, its old name), greyed-out sliders (what they
 	// need), the structure placement seed
@@ -207,15 +210,30 @@ public final class RTFGuiTest {
 						fail("the map style button does nothing in " + style);
 					}
 					log("map styles: {}", stylesSeen);
+					// back to the first style, the one players see
+					click(mc, (w) -> w instanceof CycleButton<?> button && button.getValue() instanceof RenderMode, 0.5);
 					infoState = 3;
 					emptyFrames = list.infoEmptyFrames();
 					return;
 				} else if (infoState == 3) {
 					PresetListPage list = (PresetListPage) ((PresetConfigScreen) mc.screen).getCurrentPage();
-					if (switched > 0) shoot(mc, "gui-switch-" + switched + "-" + String.format(Locale.ROOT, "%03d", infoWait));
+					if (clickLater != null) {
+						switchedAt = System.currentTimeMillis();
+						click(mc, clickLater, 0.5);
+						clickLater = null;
+						return;
+					}
 					if (!list.infoMapShown() && !list.infoMapFailed() && ++infoWait < 400) return;
+					if (switched > 0) {
+						String id = SWITCHES.get(switched - 1);
+						log("preset map of {} after {} ms", id, System.currentTimeMillis() - switchedAt);
+						shoot(mc, "gui-preset-" + String.format(Locale.ROOT, "%02d", switched) + "-" + id);
+						PresetEntry selected = selectedPreset(mc.screen);
+						if (selected == null || !id.equals(selected.builtinId()) || !list.infoMapShown()) fail("a click on " + id + " shows another preset: " + list.infoDiagnosis());
+					}
 					if (switched < SWITCHES.size()) {
-						if (!selectBuiltin(mc.screen, SWITCHES.get(switched))) fail("no " + SWITCHES.get(switched) + " preset in the list");
+						String id = SWITCHES.get(switched);
+						if (!clickBuiltin(mc, id)) fail("no " + id + " preset in the list");
 						switched++;
 						infoWait = 0;
 						return;
@@ -608,6 +626,23 @@ public final class RTFGuiTest {
 	static Optional<Preset> appliedPreset(Minecraft mc) {
 		if (!(mc.screen instanceof CreateWorldScreen screen)) return Optional.empty();
 		return screen.getUiState().getSettings().worldgenLoadContext().lookup(RTFRegistries.PRESET).flatMap((registry) -> registry.get(Preset.KEY)).map(Holder::value);
+	}
+
+	// a mouse click on it, as a player's: the next tick, once the list is drawn scrolled to it
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static boolean clickBuiltin(Minecraft mc, String id) {
+		for (GuiEventListener child : mc.screen.children()) {
+			if (child instanceof WidgetList<?> list) {
+				for (WidgetList.Entry<?> entry : list.children()) {
+					if (entry.getWidget() instanceof PresetEntry preset && id.equals(preset.builtinId())) {
+						((WidgetList) list).reveal(preset);
+						clickLater = preset;
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	// selects a built-in preset by its id, as a click would (the list's selection calls the page)

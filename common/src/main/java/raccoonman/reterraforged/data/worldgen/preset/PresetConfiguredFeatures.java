@@ -67,6 +67,7 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ATOLL_REEFS = createKey("atoll_reefs");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> VOLCANOES = createKey("volcanoes");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ROCKS = createKey("rocks");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> WATERS = createKey("waters");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> PLATEAU_GARDENS = createKey("plateau_gardens");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ICE_SHEETS = createKey("ice_sheets");
@@ -156,6 +157,9 @@ public class PresetConfiguredFeatures {
 		}
 		if(miscellaneous.hasRocks()) {
 			FeatureUtils.register(ctx, ROCKS, RTFFeatures.ROCKS, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
+		}
+		if(miscellaneous.hasWaters()) {
+			FeatureUtils.register(ctx, WATERS, RTFFeatures.WATERS, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
 		}
 		if(miscellaneous.hasVolcanoFeatures()) {
 			FeatureUtils.register(ctx, VOLCANOES, RTFFeatures.VOLCANO, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);

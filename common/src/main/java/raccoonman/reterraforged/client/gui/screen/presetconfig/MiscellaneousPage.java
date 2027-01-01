@@ -58,6 +58,12 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider undercutCliffs;
 	private Slider weathering;
 	private CycleButton<Boolean> rockSteps;
+	private Slider duneWind;
+	private Slider hotSprings;
+	private Slider canyonWaterfalls;
+	private Slider largeLakes;
+	private Slider iceSpires;
+	private Slider farIslands;
 	private Slider shingleBeaches;
 	private Slider blackBeaches;
 	private Slider seaStacks;
@@ -249,6 +255,33 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.rockSteps = PresetWidgets.createToggle(miscellaneous.rockSteps, RTFTranslationKeys.GUI_BUTTON_ROCK_STEPS, (button, value) -> {
 			miscellaneous.rockSteps = value;
 		});
+		this.duneWind = PresetWidgets.createFloatSlider(miscellaneous.duneWind, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_DUNE_WIND, (slider, value) -> {
+			miscellaneous.duneWind = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.hotSprings = PresetWidgets.createFloatSlider(miscellaneous.hotSprings, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_HOT_SPRINGS, (slider, value) -> {
+			miscellaneous.hotSprings = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.canyonWaterfalls = PresetWidgets.createFloatSlider(miscellaneous.canyonWaterfalls, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_CANYON_WATERFALLS, (slider, value) -> {
+			miscellaneous.canyonWaterfalls = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.largeLakes = PresetWidgets.createFloatSlider(miscellaneous.largeLakes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LARGE_LAKES, (slider, value) -> {
+			miscellaneous.largeLakes = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.iceSpires = PresetWidgets.createFloatSlider(miscellaneous.iceSpires, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_ICE_SPIRES, (slider, value) -> {
+			miscellaneous.iceSpires = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.farIslands = PresetWidgets.createFloatSlider(miscellaneous.farIslands, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_FAR_ISLANDS, (slider, value) -> {
+			miscellaneous.farIslands = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
 		this.calderaLakes = PresetWidgets.createFloatSlider(miscellaneous.calderaLakes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_CALDERA_LAKES, (slider, value) -> {
 			miscellaneous.calderaLakes = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -357,6 +390,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.desertPlantDensity);
 		this.left.addWidget(this.dunes);
 		this.left.addWidget(this.duneHeight);
+		this.left.addWidget(this.duneWind);
 		this.left.addWidget(this.dryRivers);
 		this.left.addWidget(this.oases);
 		this.left.addWidget(this.plateauTiers);
@@ -364,6 +398,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.mushroomRocks);
 		this.left.addWidget(this.junglePillars);
 		this.left.addWidget(this.rockSpires);
+		this.left.addWidget(this.iceSpires);
 		this.left.addWidget(this.tiltedStrata);
 		this.left.addWidget(this.weathering);
 		this.left.addWidget(this.rockSteps);
@@ -382,7 +417,10 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.shallowSeas);
 		this.left.addWidget(this.oceanRidges);
 		this.left.addWidget(this.atolls);
+		this.left.addWidget(this.farIslands);
 		this.left.addWidget(this.vanillaSprings);
+		this.left.addWidget(this.canyonWaterfalls);
+		this.left.addWidget(this.largeLakes);
 		this.left.addWidget(this.vanillaLavaLakes);
 		this.left.addWidget(this.vanillaLavaSprings);
 		this.left.addWidget(this.mountainBiomeUsage);
@@ -390,6 +428,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.calderaLakes);
 		this.left.addWidget(this.lavaFlows);
 		this.left.addWidget(this.basaltColumns);
+		this.left.addWidget(this.hotSprings);
 	}
 	
 	@Override

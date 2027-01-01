@@ -96,7 +96,7 @@ public class MiscellaneousSettings {
 		settings.beachWidth = beachWidth;
 		return settings;
 	}));
-	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	private static final MapCodec<MiscellaneousSettings> FOURTH_FIELDS = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		THIRD_FIELDS.forGetter((s) -> s),
 		// added in 0.0.50, 0 (none) for presets saved before
 		Codec.FLOAT.optionalFieldOf("calderaLakes", 0.0F).forGetter((s) -> s.calderaLakes),
@@ -124,6 +124,24 @@ public class MiscellaneousSettings {
 		settings.undercutCliffs = undercutCliffs;
 		settings.weathering = weathering;
 		settings.rockSteps = rockSteps;
+		return settings;
+	}));
+	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		FOURTH_FIELDS.forGetter((s) -> s),
+		// added in 0.0.50, 0 (none) for presets saved before
+		Codec.FLOAT.optionalFieldOf("duneWind", 0.0F).forGetter((s) -> s.duneWind),
+		Codec.FLOAT.optionalFieldOf("hotSprings", 0.0F).forGetter((s) -> s.hotSprings),
+		Codec.FLOAT.optionalFieldOf("canyonWaterfalls", 0.0F).forGetter((s) -> s.canyonWaterfalls),
+		Codec.FLOAT.optionalFieldOf("largeLakes", 0.0F).forGetter((s) -> s.largeLakes),
+		Codec.FLOAT.optionalFieldOf("iceSpires", 0.0F).forGetter((s) -> s.iceSpires),
+		Codec.FLOAT.optionalFieldOf("farIslands", 0.0F).forGetter((s) -> s.farIslands)
+	).apply(instance, (settings, duneWind, hotSprings, canyonWaterfalls, largeLakes, iceSpires, farIslands) -> {
+		settings.duneWind = duneWind;
+		settings.hotSprings = hotSprings;
+		settings.canyonWaterfalls = canyonWaterfalls;
+		settings.largeLakes = largeLakes;
+		settings.iceSpires = iceSpires;
+		settings.farIslands = farIslands;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -204,6 +222,18 @@ public class MiscellaneousSettings {
 	// RocksFeature: how many streaks the cliffs have; slabs where slopes of rock step up
 	public float weathering = 0.0F;
 	public boolean rockSteps = false;
+	// DesertGround: how far the wind turns over the deserts
+	public float duneWind = 0.0F;
+	// HotSprings: the share of the places near volcanoes with a field of pools
+	public float hotSprings = 0.0F;
+	// Waterfalls: the share of the steep places beside rivers with a waterfall
+	public float canyonWaterfalls = 0.0F;
+	// LargeLakes: the share of the places in the cold lands with a large lake
+	public float largeLakes = 0.0F;
+	// RockFormations: the share of the places in the snowy lands with a group of spires of ice
+	public float iceSpires = 0.0F;
+	// FarIslands: the share of the places in the open sea with a lone island
+	public float farIslands = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateTreeFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -304,6 +334,12 @@ public class MiscellaneousSettings {
 		copy.undercutCliffs = this.undercutCliffs;
 		copy.weathering = this.weathering;
 		copy.rockSteps = this.rockSteps;
+		copy.duneWind = this.duneWind;
+		copy.hotSprings = this.hotSprings;
+		copy.canyonWaterfalls = this.canyonWaterfalls;
+		copy.largeLakes = this.largeLakes;
+		copy.iceSpires = this.iceSpires;
+		copy.farIslands = this.farIslands;
 		return copy;
 	}
 
@@ -311,9 +347,14 @@ public class MiscellaneousSettings {
 		return this.calderaLakes > 0.0F || this.lavaFlows > 0.0F || this.basaltColumns > 0.0F;
 	}
 
+	/** Anything WatersFeature has to do */
+	public boolean hasWaters() {
+		return this.canyonWaterfalls > 0.0F || this.hotSprings > 0.0F;
+	}
+
 	/** Anything RocksFeature has to do */
 	public boolean hasRocks() {
-		return this.landArches > 0.0F || this.junglePillars > 0.0F || this.rockSpires > 0.0F || this.mushroomRocks > 0.0F || this.tiltedStrata > 0.0F || this.undercutCliffs > 0.0F || this.weathering > 0.0F || this.rockSteps;
+		return this.landArches > 0.0F || this.junglePillars > 0.0F || this.rockSpires > 0.0F || this.mushroomRocks > 0.0F || this.iceSpires > 0.0F || this.tiltedStrata > 0.0F || this.undercutCliffs > 0.0F || this.weathering > 0.0F || this.rockSteps;
 	}
 
 	public boolean hasBeaches() {

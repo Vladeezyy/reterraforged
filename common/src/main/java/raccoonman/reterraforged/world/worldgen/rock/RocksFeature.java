@@ -87,7 +87,7 @@ public class RocksFeature extends Feature<NoneFeatureConfiguration> {
 			int minX = chunkX << 4, minZ = chunkZ << 4;
 			rocks.formations().around(ctx.generator.getHeightmap(), minX, minZ, minX + 15, minZ + 15, sites);
 			for (RockFormations.Site site : sites) {
-				if (!hasBuildings(level, site, chunkX, chunkZ)) {
+				if (!hasBuildings(level, site.x, site.z, RockShape.REACH + 3, chunkX, chunkZ)) {
 					this.formation(ctx, level, randomState, site, chunk, minX, minZ);
 					placed = true;
 				}
@@ -110,10 +110,9 @@ public class RocksFeature extends Feature<NoneFeatureConfiguration> {
 
 	// A village or the like where the formation stands: then there is none. Asked around the formation, not around the chunk, so
 	// all its chunks give the same answer
-	private static boolean hasBuildings(WorldGenLevel level, RockFormations.Site site, int chunkX, int chunkZ) {
-		int reach = RockShape.REACH + 3;
-		BoundingBox box = new BoundingBox(site.x - reach, Integer.MIN_VALUE, site.z - reach, site.x + reach, Integer.MAX_VALUE, site.z + reach);
-		int middleX = site.x >> 4, middleZ = site.z >> 4;
+	public static boolean hasBuildings(WorldGenLevel level, int siteX, int siteZ, int reach, int chunkX, int chunkZ) {
+		BoundingBox box = new BoundingBox(siteX - reach, Integer.MIN_VALUE, siteZ - reach, siteX + reach, Integer.MAX_VALUE, siteZ + reach);
+		int middleX = siteX >> 4, middleZ = siteZ >> 4;
 		for (int x = middleX - VILLAGE_CHUNKS; x <= middleX + VILLAGE_CHUNKS; x++) {
 			for (int z = middleZ - VILLAGE_CHUNKS; z <= middleZ + VILLAGE_CHUNKS; z++) {
 				if (Math.max(Math.abs(x - chunkX), Math.abs(z - chunkZ)) > 8) {
@@ -141,7 +140,7 @@ public class RocksFeature extends Feature<NoneFeatureConfiguration> {
 		if (!any) {
 			return;
 		}
-		boolean red = site.kind != RockFormations.Kind.PILLARS && site.kind != RockFormations.Kind.SPIRES
+		boolean red = site.kind != RockFormations.Kind.PILLARS && site.kind != RockFormations.Kind.SPIRES && site.kind != RockFormations.Kind.ICE
 			&& level.getUncachedNoiseBiome(site.x >> 2, ctx.levels.waterY + 24 >> 2, site.z >> 2).is(BiomeTags.IS_BADLANDS);
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int i = 0; i < 256; i++) {
@@ -176,6 +175,9 @@ public class RocksFeature extends Feature<NoneFeatureConfiguration> {
 					} else if (grass && depth < 3) {
 						rock = Blocks.DIRT.defaultBlockState();
 					}
+				} else if (site.kind == RockFormations.Kind.ICE && depth == 0 && solid(columns[at - 1], y) + solid(columns[at + 1], y) + solid(columns[at - 18], y) + solid(columns[at + 18], y) >= 3) {
+					// snow on what is level
+					rock = Blocks.SNOW_BLOCK.defaultBlockState();
 				}
 				set(chunk, pos, rock);
 				if (depth++ == 0) {
@@ -201,6 +203,8 @@ public class RocksFeature extends Feature<NoneFeatureConfiguration> {
 			case PILLARS -> patch > 0.64F ? Blocks.MOSSY_COBBLESTONE : patch > 0.57F ? Blocks.COBBLESTONE : bed < 5 ? Blocks.ANDESITE : bed < 7 ? Blocks.TUFF : Blocks.STONE;
 			case SPIRES -> site.warm ? patch > 0.68F ? Blocks.COARSE_DIRT : bed < 11 ? Blocks.GRANITE : bed < 15 ? Blocks.TERRACOTTA : Blocks.STONE
 				: patch > 0.66F ? Blocks.COBBLESTONE : bed < 6 ? Blocks.ANDESITE : bed < 9 ? Blocks.TUFF : Blocks.STONE;
+			// veins of old clear ice that run up the spires
+			case ICE -> SeaStack.value(site.seed + 9, x / 2.6F, y / 17.0F, z / 2.6F) > 0.5F || bed < 2 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE;
 		};
 		return block.defaultBlockState();
 	}
