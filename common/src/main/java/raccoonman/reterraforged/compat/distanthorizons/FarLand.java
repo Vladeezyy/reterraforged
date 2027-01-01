@@ -100,7 +100,7 @@ public final class FarLand {
 
 	private static int lakeLevel(GeneratorContext context, Cell cell, int x, int z) {
 		var heightmap = context.generator.getHeightmap();
-		return heightmap.volcanoes() == null ? context.levels.scale(cell.height) : heightmap.volcanoes().lakeLevel(heightmap, cell);
+		return heightmap.volcanoes() == null ? context.levels.scale(cell.height) : heightmap.volcanoes().lakeLevel(heightmap, cell, x, z);
 	}
 
 	@Nullable

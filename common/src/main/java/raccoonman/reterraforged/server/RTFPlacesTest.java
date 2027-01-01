@@ -52,6 +52,10 @@ public final class RTFPlacesTest {
 		}
 		var heightmap = s.generatorContext().generator.getHeightmap();
 		int x = 0, z = 0, reach = 0;
+		if (kind.equals("caldera_lake") && heightmap.volcanoes() != null) {
+			int[] count = heightmap.volcanoes().census(heightmap, 16000);
+			RTFCommon.LOGGER.info("[RTF places] volcanoes within 16000 blocks: {}, with a caldera {}, with flows {}, with lava {}", count[0], count[1], count[2], count[3]);
+		}
 		if (kind.equals("atoll")) {
 			float[] atoll = heightmap.atolls() == null ? null : heightmap.atolls().nearest(0, 0, 40);
 			if (atoll != null) {
@@ -160,7 +164,10 @@ public final class RTFPlacesTest {
 					if (a == 0 || b == 0 || a == size - 1 || b == size - 1) continue;
 					for (int[] side : SIDES) {
 						pos.set(px + side[0], y + side[1], pz + side[2]);
-						if (level.getBlockState(pos).isAir() && !(hot && level.getFluidState(pos.below()).is(Fluids.LAVA))) {
+						if (!level.getBlockState(pos).isAir()) continue;
+						// a fall in the channel: more lava below
+						if (hot) while (level.getBlockState(pos).isAir() && pos.getY() > y - 16) pos.move(0, -1, 0);
+						if (!hot || !level.getFluidState(pos).is(Fluids.LAVA)) {
 							leaks++;
 							if (leaks < 6) RTFCommon.LOGGER.info("[RTF places] open side of {} at {}", hot ? "lava" : "water", pos);
 						}
