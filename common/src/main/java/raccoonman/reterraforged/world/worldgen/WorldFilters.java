@@ -74,6 +74,9 @@ public class WorldFilters {
         if (this.heightmap.oases() != null) {
         	this.heightmap.oases().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
         }
+        if (this.heightmap.rocks() != null && this.heightmap.rocks().tiltedStrata() != null) {
+        	this.heightmap.rocks().tiltedStrata().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
+        }
         if (this.heightmap.basaltColumns() != null) {
         	this.heightmap.basaltColumns().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
         }

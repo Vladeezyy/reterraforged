@@ -323,6 +323,12 @@ public record BouldersFeature(Config config) implements Feature {
 		Blocks.RED_SANDSTONE, new Block[] { Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB }
 	));
 
+	/** The slab of a rock, null: it has none */
+	public static BlockState slab(Block rock) {
+		Block[] shapes = SHAPES.get().get(rock);
+		return shapes == null ? null : shapes[1].defaultBlockState();
+	}
+
 	// the first rock below the soil: strata, sandstone under a desert, terracotta in badlands
 	private static BlockState rock(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int ground, int z) {
 		for (int y = ground; y > ground - 14 && y > level.getMinY(); y--) {
