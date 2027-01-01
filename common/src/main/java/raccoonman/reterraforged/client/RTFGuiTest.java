@@ -83,6 +83,9 @@ public final class RTFGuiTest {
 	// the shot of the preset list with a new preset's map: 0 to do, 1 waiting for the map, 2 done
 	private static int infoState;
 	private static int infoWait;
+	// presets clicked one after the other: the map before stays on the screen until the next one is drawn
+	private static final List<String> SWITCHES = List.of("lushWilds", "frozenNorth", "archipelago");
+	private static int switched, emptyFrames;
 	private static final Set<RenderMode> stylesSeen = new LinkedHashSet<>();
 	// tooltips to see on the screenshots: an enum option (what it does, its old name), greyed-out sliders (what they
 	// need), the structure placement seed
@@ -204,6 +207,22 @@ public final class RTFGuiTest {
 						fail("the map style button does nothing in " + style);
 					}
 					log("map styles: {}", stylesSeen);
+					infoState = 3;
+					emptyFrames = list.infoEmptyFrames();
+					return;
+				} else if (infoState == 3) {
+					PresetListPage list = (PresetListPage) ((PresetConfigScreen) mc.gui.screen()).getCurrentPage();
+					if (switched > 0) shoot(mc, "gui-switch-" + switched + "-" + String.format(Locale.ROOT, "%03d", infoWait));
+					if (!list.infoMapShown() && !list.infoMapFailed() && ++infoWait < 400) return;
+					if (switched < SWITCHES.size()) {
+						if (!selectBuiltin(mc.gui.screen(), SWITCHES.get(switched))) fail("no " + SWITCHES.get(switched) + " preset in the list");
+						switched++;
+						infoWait = 0;
+						return;
+					}
+					int empty = list.infoEmptyFrames() - emptyFrames;
+					log("{} presets clicked one after the other: {} frames without a map", switched, empty);
+					if (empty > 0) fail("no map for " + empty + " frames while the next preset's is drawn");
 					infoState = 2;
 				} else {
 					shoot(mc, "gui-" + round + "-presets");
