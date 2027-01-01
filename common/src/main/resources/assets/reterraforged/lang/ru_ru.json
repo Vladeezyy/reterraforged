@@ -546,6 +546,7 @@
   "reterraforged.gui.modWarning.title": "⚠ Известны проблемы: %s",
   "reterraforged.gui.modWarning.unknown": "другой мод",
   "reterraforged.gui.modWarning.terrain": "%s сам строит рельеф: в мире будет его суша, а не ReTerraForged. Оставьте один из двух модов.",
+  "reterraforged.gui.modWarning.terrainUnused": "%s сам строит рельеф, и в мире ReTerraForged его земли не будет. Используйте только один из них.",
   "reterraforged.gui.modWarning.terrainUnknown": "Другой мод или датапак сам строит рельеф: суши ReTerraForged в мире не будет.",
   "reterraforged.gui.modWarning.slowCreation": "%s: создание мира остановится на одну-две минуты. Игра не зависла, подождите.",
   "reterraforged.gui.modWarning.hint": "Мир всё равно можно создать.",

@@ -546,6 +546,7 @@
   "reterraforged.gui.modWarning.title": "⚠ 既知の問題: %s",
   "reterraforged.gui.modWarning.unknown": "別のMod",
   "reterraforged.gui.modWarning.terrain": "%sは独自に地形を生成します。ワールドの地形はReTerraForgedのものになりません。どちらか一方だけを使ってください。",
+  "reterraforged.gui.modWarning.terrainUnused": "%sは独自に地形を作りますが、ReTerraForgedのワールドでは使われません。どちらか一方だけを使ってください。",
   "reterraforged.gui.modWarning.terrainUnknown": "別のModまたはデータパックが独自に地形を生成します。ワールドの地形はReTerraForgedのものになりません。",
   "reterraforged.gui.modWarning.slowCreation": "%s: ワールドの作成が1～2分止まります。フリーズではないのでお待ちください。",
   "reterraforged.gui.modWarning.hint": "ワールドはそのまま作成できます。",
