@@ -49,7 +49,7 @@ public enum RenderMode {
                 case BEACH:
                     return rgba(0.2F, 0.4F, 0.75F);
                 default:
-                    if (cell.height < levels.water) {
+                    if (cell.height < levels.water || cell.terrain == TerrainType.VOLCANO_LAKE) {
                         return RenderMode.getWaterColor(cell, levels);
                     } else {
                         // a forest climate that the Forests slider made plains has the grassland's colour (PresetMapDrawer.climateColor)
@@ -91,7 +91,7 @@ public enum RenderMode {
             if (cell.terrain.isWetland()) {
                 return rgba(70, 150, 120);
             }
-            if (cell.terrain.isRiver() || cell.terrain.isLake()) {
+            if (cell.terrain.isRiver() || cell.terrain.isLake() || cell.terrain == TerrainType.VOLCANO_LAKE) {
                 return rgba(60, 170, 255);
             }
             if (cell.height < levels.water) {
@@ -189,7 +189,7 @@ public enum RenderMode {
         if (y > topY) {
             return rgba(230, 30, 200);
         }
-        if (!this.handlesWater() && cell.height < levels.water) {
+        if (!this.handlesWater() && (cell.height < levels.water || cell.terrain == TerrainType.VOLCANO_LAKE)) {
             return getWaterColor(cell, levels);
         }
         float bands = 10.0F;
@@ -213,7 +213,7 @@ public enum RenderMode {
         if (y > topY) {
             return rgba(230, 30, 200);
         }
-        if (cell.height < levels.water) {
+        if (cell.height < levels.water || cell.terrain == TerrainType.VOLCANO_LAKE) {
             return getWaterColor(cell, levels);
         }
         Color color = new Color(PreviewBiomes.color(biomes.biome(cell)));
@@ -242,7 +242,8 @@ public enum RenderMode {
     // all water had one colour. Smooth and soft: the sea floor varies within a preview pixel (50 blocks), with bands
     // the neighbouring pixels flickered between them and the ocean looked like noise
     private static int getWaterColor(Cell cell, Levels levels) {
-        float depth = (levels.water - cell.height) * levels.worldHeight;
+        // a lake in a caldera lies high above the sea
+        float depth = cell.terrain == TerrainType.VOLCANO_LAKE ? 12.0F : (levels.water - cell.height) * levels.worldHeight;
         float t = NoiseUtil.clamp(depth / 112.0F, 0.0F, 1.0F);
         return rgba((int) NoiseUtil.lerp(48, 18, t), (int) NoiseUtil.lerp(150, 70, t), (int) NoiseUtil.lerp(210, 150, t));
     }

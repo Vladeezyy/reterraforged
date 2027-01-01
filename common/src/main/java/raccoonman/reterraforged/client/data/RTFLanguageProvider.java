@@ -482,6 +482,10 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_SLIDER_OCEAN_RIDGES, "Ocean Ridges");
 			this.add(RTFTranslationKeys.GUI_SLIDER_ATOLLS, "Atolls");
 			this.add(RTFTranslationKeys.GUI_SLIDER_OASES, "Oases");
+			this.add(RTFTranslationKeys.GUI_SLIDER_CALDERA_LAKES, "Caldera Lakes");
+			this.add(RTFTranslationKeys.GUI_SLIDER_LAVA_FLOWS, "Lava Flows");
+			this.add(RTFTranslationKeys.GUI_SLIDER_BASALT_COLUMNS, "Basalt Columns");
+			this.add(RTFTranslationKeys.GUI_SLIDER_PLATEAU_TIERS, "Plateau Tiers");
 			this.add(RTFTranslationKeys.GUI_SLIDER_SHINGLE_BEACHES, "Shingle Beaches");
 			this.add(RTFTranslationKeys.GUI_SLIDER_BLACK_BEACHES, "Black Beaches");
 			this.add(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES, "Fallen Trees");
@@ -739,6 +743,10 @@ public final class RTFLanguageProvider {
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_OCEAN_RIDGES), "The share of the deep sea's mountain ridges that rise from its floor: long winding ranges with a rift along the crest. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_ATOLLS), "How many atolls there are in the warm seas: rings of reef with sandy islets around a shallow lagoon. Some are under water. 0: none, 1: the most.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_OASES), "How many oases there are in the deserts: a pond with grass and palms around it. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_CALDERA_LAKES), "The share of the volcanoes with a wide bowl on top and a lake in it instead of a crater. Only high and wide volcanoes can have one. 0: none.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_LAVA_FLOWS), "The share of the other volcanoes with flows from the rim down their slopes: cooled rock, some with live lava in the upper part. 0: none.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BASALT_COLUMNS), "How many fields of six-sided basalt columns there are on the slopes of volcanoes and on the coasts beside them. 0: none, 1: the most.");
+			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_PLATEAU_TIERS), "The share of the plateaus' tops with a second step on them, and gardens of moss and flowers at the foot of its walls. 0: none.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_SHINGLE_BEACHES), "The share of cold coasts and of coasts with high land behind them that have gravel and stones instead of sand. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_BLACK_BEACHES), "The share of the coasts near volcanoes that have black sand. 0: none, 1: all.");
 			this.add(Tooltips.translationKey(RTFTranslationKeys.GUI_SLIDER_FALLEN_TREES), "How many trees lie fallen in the woods: logs of the trees that grow there, with a stump or torn up roots, moss and mushrooms. 1: the usual amount, 0: none.");

@@ -74,6 +74,13 @@ public class WorldFilters {
         if (this.heightmap.oases() != null) {
         	this.heightmap.oases().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
         }
+        if (this.heightmap.basaltColumns() != null) {
+        	this.heightmap.basaltColumns().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
+        }
+        // after the columns: a flow runs over them
+        if (this.heightmap.volcanoes() != null) {
+        	this.heightmap.volcanoes().apply(this.heightmap, tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
+        }
         // last: on the beaches the corrections spread
         this.shores.apply(tile, regionX, regionZ, 1);
     }
