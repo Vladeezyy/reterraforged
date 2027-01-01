@@ -25,6 +25,7 @@ import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature.Config;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import raccoonman.reterraforged.world.worldgen.feature.util.PlaceContext;
+import raccoonman.reterraforged.world.worldgen.water.Waters;
 
 /**
  * Fallen trees, once for each chunk after its trees are planted. Each is one of the kind that stands in the chunk (the logs
@@ -331,7 +332,9 @@ public record WindfallFeature(Config config) implements Feature {
 			return false;
 		}
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			if (!level.getBlockState(pos.set(x + direction.getStepX(), y, z + direction.getStepZ())).getFluidState().isEmpty()) {
+			// the chunk beside this one may get its stream later
+			if (!level.getBlockState(pos.set(x + direction.getStepX(), y, z + direction.getStepZ())).getFluidState().isEmpty()
+				|| Waters.isWater(level, x + direction.getStepX(), z + direction.getStepZ())) {
 				return false;
 			}
 		}

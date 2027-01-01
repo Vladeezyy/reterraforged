@@ -25,6 +25,7 @@ public class RTFFeatures {
 		register("oasis", OasisFeature.CODEC);
 		register("volcano", VolcanoFeature.CODEC);
 		register("rocks", raccoonman.reterraforged.world.worldgen.rock.RocksFeature.CODEC);
+		register("waters", raccoonman.reterraforged.world.worldgen.water.WatersFeature.CODEC);
 		register("plateau_gardens", PlateauGardensFeature.CODEC);
 		register("beaches", BeachesFeature.CODEC);
 	}

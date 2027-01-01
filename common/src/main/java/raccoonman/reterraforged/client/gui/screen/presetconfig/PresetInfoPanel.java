@@ -27,6 +27,9 @@ final class PresetInfoPanel {
 	private static final int MIN_MAP = 64;
 	// GUI pixels: at GUI scale 2 the picture's cells are the screen's pixels
 	private static final int MAX_MAP = PresetMapDrawer.SIZE / 2;
+	// the map gives way to the view from the air under it, down to this size
+	private static final int SMALL_MAP = 128;
+	private static final int GAP = 4;
 	private static final int LINE = 10;
 	private static final int TEXT = 0xFFA0A0A0;
 	private static final int BACKGROUND = 0xFF101010;
@@ -112,13 +115,30 @@ final class PresetInfoPanel {
 		int textHeight = lines.size() * LINE;
 		// the whole description or none of it: half a sentence says nothing
 		boolean text = textHeight <= height;
-		int size = Math.min(Math.min(width, MAX_MAP), height - (text ? textHeight + 4 : 0));
+		int room = height - (text ? textHeight + 4 : 0);
+		int size = Math.min(Math.min(width, MAX_MAP), room);
+		int viewWidth = size;
+		int viewHeight = viewHeight(viewWidth);
+		if(size + GAP + viewHeight > room) {
+			size = room - GAP - viewHeight;
+			if(size < SMALL_MAP) {
+				// both narrower, or the map alone where even that is too much
+				size = Math.round((room - GAP) / (1.0F + PresetMapDrawer.VIEW / (float) PresetMapDrawer.SIZE));
+				viewWidth = size;
+				viewHeight = size >= MIN_MAP ? viewHeight(size) : 0;
+				if(viewHeight == 0) {
+					size = Math.min(Math.min(width, MAX_MAP), room);
+				}
+			}
+		}
 		int top = y;
 		this.mapSize = size;
 		if(size >= MIN_MAP) {
 			int left = x + (width - size) / 2;
 			// the same box before the first picture: nothing below it moves when it comes
+			int viewLeft = x + (width - viewWidth) / 2, viewTop = top + size + GAP;
 			graphics.fill(left, top, left + size, top + size, BACKGROUND);
+			graphics.fill(viewLeft, viewTop, viewLeft + viewWidth, viewTop + viewHeight, BACKGROUND);
 			int[] picture = this.maps.get(shown.mapKey(), shown.input());
 			if(picture != null) {
 				this.upload(shown.mapKey(), picture);
@@ -126,13 +146,20 @@ final class PresetInfoPanel {
 			// the map before stays until the next one is made: an empty box in between flickered at each click. Not for a
 			// preset whose map could not be made, it would be another's for good
 			if(this.uploaded != null && !this.mapFailed()) {
-				graphics.blit(GuiPipeline.TEXTURED, this.textureId, left + 1, top + 1, 0, 0, size - 2, size - 2, size - 2, size - 2);
+				this.blit(graphics, left, top, size, size, 0, PresetMapDrawer.SIZE);
+				if(viewHeight > 0) {
+					this.blit(graphics, viewLeft, viewTop, viewWidth, viewHeight, PresetMapDrawer.SIZE, PresetMapDrawer.VIEW);
+				}
 				this.drawn = this.uploaded;
 			} else {
 				this.emptyFrames++;
 			}
 			graphics.outline(left, top, size, size, FRAME);
 			top += size + 4;
+			if(viewHeight > 0) {
+				graphics.outline(viewLeft, viewTop, viewWidth, viewHeight, FRAME);
+				top += viewHeight + GAP;
+			}
 		}
 		if(text) {
 			for(FormattedCharSequence line : lines) {
@@ -142,10 +169,19 @@ final class PresetInfoPanel {
 		}
 	}
 
+	private static int viewHeight(int width) {
+		return width * PresetMapDrawer.VIEW / PresetMapDrawer.SIZE;
+	}
+
+	// "rows" rows of the texture from "row" on, inside a frame one pixel wide
+	private void blit(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int row, int rows) {
+		graphics.blit(GuiPipeline.TEXTURED, this.textureId, x + 1, y + 1, 0, row, width - 2, height - 2, PresetMapDrawer.SIZE, rows, PresetMapDrawer.SIZE, PresetMapDrawer.SIZE + PresetMapDrawer.VIEW);
+	}
+
 	private void upload(String key, int[] picture) {
 		if(this.texture == null) {
 			// smaller than its cells at GUI scale 3 and up: smoothed, or the rivers break into dots
-			this.texture = new GuiTexture(RTFCommon.location("preset_map"), "ReTerraForged preset map", PresetMapDrawer.SIZE, PresetMapDrawer.SIZE, FilterMode.LINEAR);
+			this.texture = new GuiTexture(RTFCommon.location("preset_map"), "ReTerraForged preset map", PresetMapDrawer.SIZE, PresetMapDrawer.SIZE + PresetMapDrawer.VIEW, FilterMode.LINEAR);
 			this.textureId = this.texture.id();
 			this.uploaded = null;
 		}
@@ -154,7 +190,7 @@ final class PresetInfoPanel {
 		}
 		NativeImage pixels = this.texture.getPixels();
 		int size = PresetMapDrawer.SIZE;
-		for(int z = 0; z < size; z++) {
+		for(int z = 0; z < size + PresetMapDrawer.VIEW; z++) {
 			for(int x = 0; x < size; x++) {
 				pixels.setPixel(x, z, ARGB.fromABGR(picture[z * size + x]));
 			}

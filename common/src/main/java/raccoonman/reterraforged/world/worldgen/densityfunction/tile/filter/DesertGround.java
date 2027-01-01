@@ -41,8 +41,8 @@ public final class DesertGround {
 	private final int duneHeight;
 	// the control points of the coast and of the land behind it (cell.continentEdge)
 	private final float coast, inland;
-	private final float length, windX, windZ;
-	private final Noise bend, ripple, size, duneLand, dryLand;
+	private final DuneField field;
+	private final Noise duneLand, dryLand;
 	private final Heightmap heightmap;
 
 	private DesertGround(GeneratorContext context, Heightmap heightmap, MiscellaneousSettings settings) {
@@ -53,15 +53,9 @@ public final class DesertGround {
 		this.duneHeight = settings.duneHeight;
 		this.coast = heightmap.controlPoints().coast;
 		this.inland = Math.max(heightmap.controlPoints().inland, this.coast + 0.01F);
-		this.length = this.duneHeight * LENGTH;
 		// seeds of its own, so all other noises keep theirs
 		Seed seed = context.seed.offset(6571);
-		float wind = (seed.next() & 1023) / 1024.0F * NoiseUtil.PI2;
-		this.windX = NoiseUtil.cos(wind);
-		this.windZ = NoiseUtil.sin(wind);
-		this.bend = Noises.perlin2(seed.next(), Math.round(this.length * 4.0F), 1);
-		this.ripple = Noises.perlin2(seed.next(), Math.round(this.length * 0.9F), 1);
-		this.size = Noises.perlin2(seed.next(), Math.round(this.length * 1.7F), 1);
+		this.field = new DuneField(seed, this.duneHeight * LENGTH, settings.duneWind);
 		this.duneLand = Noises.simplex(seed.next(), 700, 1);
 		this.dryLand = Noises.simplex(seed.next(), 1600, 1);
 	}
@@ -161,15 +155,9 @@ public final class DesertGround {
 			fade *= part(this.duneLand.compute(x, z, 0), this.dunes);
 			// never on water: the pools and lakes between the places asked
 			if (fade > 0.0F && cell.height > this.levels.water && !cell.terrain.isLake() && !cell.terrain.isWetland()) {
-				cell.height += this.dune(x, z) * fade * this.duneHeight * this.levels.unit;
+				cell.height += this.field.at(x, z) * fade * this.duneHeight * this.levels.unit;
 			}
 		}
-	}
-
-	// 0 in the troughs, 1 on the highest crests
-	float dune(float x, float z) {
-		float along = (x * this.windX + z * this.windZ) / this.length + this.bend.compute(x, z, 0) * 1.5F + this.ripple.compute(x, z, 0) * 0.15F;
-		return profile(along - NoiseUtil.floor(along)) * (0.35F + 0.65F * fade(this.size.compute(x, z, 0), 0.25F, 0.7F));
 	}
 
 	// a dune across: the wind's side rises slowly to a sharp crest, the other falls steeply
@@ -213,7 +201,7 @@ public final class DesertGround {
 		return fade(noise, edge - 0.03F, edge + 0.03F);
 	}
 
-	private static float fade(float value, float from, float to) {
+	static float fade(float value, float from, float to) {
 		float t = NoiseUtil.clamp((value - from) / (to - from), 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}

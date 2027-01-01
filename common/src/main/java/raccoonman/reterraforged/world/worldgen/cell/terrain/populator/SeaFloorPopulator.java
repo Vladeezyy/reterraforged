@@ -27,13 +27,16 @@ public final class SeaFloorPopulator implements CellPopulator {
 	private final CellPopulator floor;
 	@Nullable
 	private final Atolls atolls;
+	@Nullable
+	private final FarIslands farIslands;
 	private final float water, unit;
 	private final float shallowSeas, ridges;
 	private final Noise banks, swell, line, ridgeLand, crags;
 
-	private SeaFloorPopulator(CellPopulator floor, @Nullable Atolls atolls, Levels levels, int seed, float shallowSeas, float ridges) {
+	private SeaFloorPopulator(CellPopulator floor, @Nullable Atolls atolls, @Nullable FarIslands farIslands, Levels levels, int seed, float shallowSeas, float ridges) {
 		this.floor = floor;
 		this.atolls = atolls;
+		this.farIslands = farIslands;
 		this.water = levels.water;
 		this.unit = levels.unit;
 		this.shallowSeas = shallowSeas;
@@ -46,9 +49,9 @@ public final class SeaFloorPopulator implements CellPopulator {
 	}
 
 	/** The floor itself when the preset has none of them */
-	public static CellPopulator make(CellPopulator floor, @Nullable Atolls atolls, Levels levels, int seed, MiscellaneousSettings settings) {
+	public static CellPopulator make(CellPopulator floor, @Nullable Atolls atolls, @Nullable FarIslands farIslands, Levels levels, int seed, MiscellaneousSettings settings) {
 		float shallowSeas = NoiseUtil.clamp(settings.shallowSeas, 0.0F, 1.0F), ridges = NoiseUtil.clamp(settings.oceanRidges, 0.0F, 1.0F);
-		return shallowSeas > 0.0F || ridges > 0.0F || atolls != null ? new SeaFloorPopulator(floor, atolls, levels, seed + 8747, shallowSeas, ridges) : floor;
+		return shallowSeas > 0.0F || ridges > 0.0F || atolls != null || farIslands != null ? new SeaFloorPopulator(floor, atolls, farIslands, levels, seed + 8747, shallowSeas, ridges) : floor;
 	}
 
 	@Override
@@ -67,6 +70,9 @@ public final class SeaFloorPopulator implements CellPopulator {
 		}
 		if (this.atolls != null) {
 			this.atolls.apply(cell, x, z);
+		}
+		if (this.farIslands != null) {
+			this.farIslands.apply(cell, x, z);
 		}
 	}
 
