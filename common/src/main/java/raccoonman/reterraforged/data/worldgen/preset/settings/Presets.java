@@ -22,6 +22,16 @@ public class Presets {
 	// since 0.0.40, so a new world shows it without a visit to the settings. Latitude climate, mushroom islands and terrain
 	// size stay off
 	public static Preset makeDefault() {
+		Preset preset = makeBase();
+		preset.miscellaneous().calderaLakes = 0.5F;
+		preset.miscellaneous().lavaFlows = 0.5F;
+		preset.miscellaneous().basaltColumns = 0.5F;
+		preset.miscellaneous().plateauTiers = 0.5F;
+		return preset;
+	}
+
+	// what Default and the presets below have in common
+	private static Preset makeBase() {
 		Preset preset = makePlainDefault();
 		preset.climate().warmRainforestOceans = true;
 		preset.rivers().course.aroundMountains = 0.6F;
@@ -82,14 +92,14 @@ public class Presets {
 		return preset;
 	}
 
-	// The other presets, each "Default" with other values. Measured with "rtf presetsurvey" on six seeds: every one has a
+	// The other presets, each the base of "Default" with other values. Measured with "rtf presetsurvey" on six seeds: every one has a
 	// flat 64x64 plot within some 500 blocks of the search center (Vast Lands 750) and its mountains well under the top
 	// of the world
 
 	// for a first world: low hills and wide meadows to build on, every kind of land and climate nearer than usual, no gorges
 	// and few steep slopes
 	public static Preset makeEasyStart() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().biomeShape.biomeSize = 180;
 		preset.climate().snowyTundra = 0.25F;
 		preset.terrain().plains.weight = 3.0F;
@@ -117,7 +127,7 @@ public class Presets {
 	// also for a first world, for its views: smaller regions, so mountains, cliffs, canyons, fjords, islands and volcanoes are
 	// all within a walk
 	public static Preset makeScenic() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().biomeShape.biomeSize = 170;
 		preset.climate().plateauBiomes = 0.6F;
 		preset.climate().lowlandGroves = 0.15F;
@@ -159,7 +169,7 @@ public class Presets {
 	// as on Earth: big continents with real mountain ranges, cold in the north and hot in the south, rivers that go around the
 	// mountains, bare rock and snow by height
 	public static Preset makeRealistic() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().properties.worldHeight = 416;
 		preset.world().continent.continentScale = 5000;
 		preset.world().properties.oceanDepth = 90;
@@ -213,7 +223,7 @@ public class Presets {
 	// close to the vanilla game: gentler land, vanilla's rock, plants and caves, none of the mod's own features. For packs with
 	// their own
 	public static Preset makeVanillaFriendly() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().continent.continentScale = 2200;
 		preset.caves().entranceCaveProbability = 1.0F;
 		preset.climate().biomeShape.biomeSize = 170;
@@ -252,7 +262,7 @@ public class Presets {
 
 	// larger than life: tall steps and plateaus, high sea stacks, canyons, many volcanoes, islands and cherry groves
 	public static Preset makeHighFantasy() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().properties.worldHeight = 384;
 		preset.surface().erosion().rockMin = 180;
 		preset.climate().biomeShape.biomeSize = 200;
@@ -305,7 +315,7 @@ public class Presets {
 
 	// the highest mountains (about 235 blocks above the sea) with wide valleys between them, lakes and snow by height
 	public static Preset makeToweringPeaks() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().properties.worldHeight = 416;
 		preset.surface().erosion().rockMin = 190;
 		preset.climate().biomeShape.biomeSize = 300;
@@ -337,7 +347,7 @@ public class Presets {
 
 	// plateaus, terraced hills, badlands and volcanoes with canyons and cliffs, little flat ground
 	public static Preset makeRuggedHighlands() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().forests = 0.6F;
 		preset.terrain().plateau.weight = 5.0F;
 		preset.terrain().plateau.verticalScale = 1.2F;
@@ -365,7 +375,7 @@ public class Presets {
 
 	// wide, gentle plains and steppes with few mountains: room to build
 	public static Preset makeRollingPlains() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().biomeShape.biomeSize = 280;
 		preset.climate().forests = 0.55F;
 		preset.climate().lowlandGroves = 0.12F;
@@ -397,7 +407,7 @@ public class Presets {
 
 	// many winding rivers in wide valleys, big ones and brooks, with lakes, deltas and some gorges
 	public static Preset makeRiverValleys() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.rivers().riverCount = 14;
 		preset.rivers().valleyWidth = 1.6F;
 		preset.rivers().gorgeChance = 0.3F;
@@ -418,7 +428,7 @@ public class Presets {
 
 	// wide swamps just above the sea, river deltas, more lakes and wetlands
 	public static Preset makeWetlands() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().swampBasins = 0.25F;
 		preset.climate().lowlandSwamps = 12;
 		preset.climate().moisture.bias = 0.12F;
@@ -442,7 +452,7 @@ public class Presets {
 
 	// a wet climate and dense, varied forests with fallen trees, more grass and flowers
 	public static Preset makeLushWilds() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().forests = 1.0F;
 		preset.climate().moisture.bias = 0.35F;
 		preset.climate().lowlandGroves = 0.25F;
@@ -463,7 +473,7 @@ public class Presets {
 
 	// broken up continents with many big islands between them, some volcanic, the spawn on an island
 	public static Preset makeArchipelago() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().continent.continentScale = 2600;
 		preset.world().continent.continentSkipping = 0.45F;
 		preset.world().properties.spawnType = SpawnType.ISLANDS;
@@ -485,7 +495,7 @@ public class Presets {
 
 	// one land without oceans, crossed by more rivers and lakes
 	public static Preset makeEndlessContinent() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().continent.continentType = ContinentType.INFINITE;
 		preset.climate().biomeShape.biomeSize = 260;
 		preset.rivers().riverCount = 12;
@@ -501,7 +511,7 @@ public class Presets {
 
 	// a cold world: snowy plains, taiga and mountains cut by fjords, ice sheets on the sea; milder land in between
 	public static Preset makeFrozenNorth() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().temperature.bias = -0.95F;
 		preset.climate().snowyTundra = 0.5F;
 		preset.climate().forests = 1.0F;
@@ -528,7 +538,7 @@ public class Presets {
 
 	// a hot and dry world: dunes, dry river beds, badlands and plateaus cut by canyons
 	public static Preset makeDesertCanyons() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.climate().temperature.bias = 0.85F;
 		preset.climate().moisture.bias = -0.7F;
 		preset.climate().badlands = 0.5F;
@@ -557,7 +567,7 @@ public class Presets {
 
 	// everything larger: big continents, regions, biomes and mountains. For long journeys, horses and Distant Horizons
 	public static Preset makeVastLands() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().properties.worldHeight = 384;
 		preset.world().continent.continentScale = 5000;
 		preset.surface().erosion().rockMin = 160;
@@ -576,7 +586,7 @@ public class Presets {
 
 	// the fastest to generate: less erosion, simpler mountains and none of the extra features
 	public static Preset makeLite() {
-		Preset preset = makeDefault();
+		Preset preset = makeBase();
 		preset.world().properties.worldHeight = 256;
 		preset.world().continent.continentScale = 2200;
 		preset.climate().biomeShape.biomeSize = 180;
