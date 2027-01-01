@@ -93,6 +93,7 @@ public record VolcanoFeature() implements Feature {
 				}
 				chunk.setBlockState(pos, rock);
 			}
+			clearPlants(chunk, pos, x, top, z);
 		}
 	}
 
@@ -119,6 +120,17 @@ public record VolcanoFeature() implements Feature {
 			for (int y = top; y > top - FLOW_DEPTH; y--) {
 				Block block = y == top ? surface : lava < 1.0F && y == top - 1 ? Blocks.MAGMA_BLOCK : Blocks.BASALT;
 				chunk.setBlockState(pos.set(x, y, z), block.defaultBlockState());
+			}
+			clearPlants(chunk, pos, x, top, z);
+		}
+	}
+
+	// a neighbour that was made first has put its grass over the border, on the ground that is now rock or lava
+	private static void clearPlants(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int top, int z) {
+		for (int y = top + 1; y <= top + 2; y++) {
+			BlockState state = chunk.getBlockState(pos.set(x, y, z));
+			if (!state.isAir() && state.getFluidState().isEmpty() && state.getCollisionShape(chunk, pos).isEmpty()) {
+				chunk.setBlockState(pos, Blocks.AIR.defaultBlockState());
 			}
 		}
 	}
