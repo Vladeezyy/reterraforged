@@ -38,6 +38,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.client.data.RTFTranslationKeys;
+import raccoonman.reterraforged.client.gui.screen.createworld.ModWarnings;
 import raccoonman.reterraforged.client.gui.screen.createworld.RTFCreateWorld;
 import raccoonman.reterraforged.client.gui.screen.page.LinkedPageScreen;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.BuiltinPresets;
@@ -563,6 +564,9 @@ public final class RTFGuiTest {
 			}
 		}
 		log("Game tab: {} widgets", widgets.size());
+		if (mc.screen instanceof CreateWorldScreen screen) {
+			log("the terrain of the world to be is {}", ModWarnings.isTerrainReplaced(screen.getUiState().getSettings().worldgenLoadContext()) ? "another mod's" : "ReTerraForged's");
+		}
 		for (AbstractWidget widget : widgets) log("  {} at y {}", widget.getMessage().getString(), widget.getY());
 	}
 
