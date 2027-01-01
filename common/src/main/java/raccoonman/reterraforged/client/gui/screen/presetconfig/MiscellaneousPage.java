@@ -50,6 +50,14 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider lavaFlows;
 	private Slider basaltColumns;
 	private Slider plateauTiers;
+	private Slider landArches;
+	private Slider junglePillars;
+	private Slider rockSpires;
+	private Slider mushroomRocks;
+	private Slider tiltedStrata;
+	private Slider undercutCliffs;
+	private Slider weathering;
+	private CycleButton<Boolean> rockSteps;
 	private Slider shingleBeaches;
 	private Slider blackBeaches;
 	private Slider seaStacks;
@@ -209,6 +217,38 @@ public class MiscellaneousPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
+		this.landArches = PresetWidgets.createFloatSlider(miscellaneous.landArches, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LAND_ARCHES, (slider, value) -> {
+			miscellaneous.landArches = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.junglePillars = PresetWidgets.createFloatSlider(miscellaneous.junglePillars, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_JUNGLE_PILLARS, (slider, value) -> {
+			miscellaneous.junglePillars = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.rockSpires = PresetWidgets.createFloatSlider(miscellaneous.rockSpires, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_ROCK_SPIRES, (slider, value) -> {
+			miscellaneous.rockSpires = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.mushroomRocks = PresetWidgets.createFloatSlider(miscellaneous.mushroomRocks, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_MUSHROOM_ROCKS, (slider, value) -> {
+			miscellaneous.mushroomRocks = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.tiltedStrata = PresetWidgets.createFloatSlider(miscellaneous.tiltedStrata, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_TILTED_STRATA, (slider, value) -> {
+			miscellaneous.tiltedStrata = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.undercutCliffs = PresetWidgets.createFloatSlider(miscellaneous.undercutCliffs, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_UNDERCUT_CLIFFS, (slider, value) -> {
+			miscellaneous.undercutCliffs = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.weathering = PresetWidgets.createFloatSlider(miscellaneous.weathering, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_WEATHERING, (slider, value) -> {
+			miscellaneous.weathering = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.rockSteps = PresetWidgets.createToggle(miscellaneous.rockSteps, RTFTranslationKeys.GUI_BUTTON_ROCK_STEPS, (button, value) -> {
+			miscellaneous.rockSteps = value;
+		});
 		this.calderaLakes = PresetWidgets.createFloatSlider(miscellaneous.calderaLakes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_CALDERA_LAKES, (slider, value) -> {
 			miscellaneous.calderaLakes = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -320,10 +360,18 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.dryRivers);
 		this.left.addWidget(this.oases);
 		this.left.addWidget(this.plateauTiers);
+		this.left.addWidget(this.landArches);
+		this.left.addWidget(this.mushroomRocks);
+		this.left.addWidget(this.junglePillars);
+		this.left.addWidget(this.rockSpires);
+		this.left.addWidget(this.tiltedStrata);
+		this.left.addWidget(this.weathering);
+		this.left.addWidget(this.rockSteps);
 		this.left.addWidget(this.fallenTrees);
 		this.left.addWidget(this.boulders);
 		this.left.addWidget(this.fjords);
 		this.left.addWidget(this.coastalCliffs);
+		this.left.addWidget(this.undercutCliffs);
 		this.left.addWidget(this.beachWidth);
 		this.left.addWidget(this.shingleBeaches);
 		this.left.addWidget(this.blackBeaches);

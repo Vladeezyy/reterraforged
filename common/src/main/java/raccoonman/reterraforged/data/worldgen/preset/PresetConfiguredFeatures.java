@@ -66,6 +66,7 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<Feature> OASES = createKey("oases");
 	public static final ResourceKey<Feature> ATOLL_REEFS = createKey("atoll_reefs");
 	public static final ResourceKey<Feature> VOLCANOES = createKey("volcanoes");
+	public static final ResourceKey<Feature> ROCKS = createKey("rocks");
 	public static final ResourceKey<Feature> PLATEAU_GARDENS = createKey("plateau_gardens");
 	public static final ResourceKey<Feature> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<Feature> ICE_SHEETS = createKey("ice_sheets");
@@ -152,6 +153,9 @@ public class PresetConfiguredFeatures {
 
 		if(miscellaneous.atolls > 0.0F) {
 			ctx.register(ATOLL_REEFS, new AtollReefFeature());
+		}
+		if(miscellaneous.hasRocks()) {
+			ctx.register(ROCKS, new raccoonman.reterraforged.world.worldgen.rock.RocksFeature());
 		}
 		if(miscellaneous.hasVolcanoFeatures()) {
 			ctx.register(VOLCANOES, new VolcanoFeature());

@@ -279,6 +279,14 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_LAVA_FLOWS = resolve("gui.slider.lavaFlows");
 	public static final String GUI_SLIDER_BASALT_COLUMNS = resolve("gui.slider.basaltColumns");
 	public static final String GUI_SLIDER_PLATEAU_TIERS = resolve("gui.slider.plateauTiers");
+	public static final String GUI_SLIDER_LAND_ARCHES = resolve("gui.slider.landArches");
+	public static final String GUI_SLIDER_JUNGLE_PILLARS = resolve("gui.slider.junglePillars");
+	public static final String GUI_SLIDER_ROCK_SPIRES = resolve("gui.slider.rockSpires");
+	public static final String GUI_SLIDER_MUSHROOM_ROCKS = resolve("gui.slider.mushroomRocks");
+	public static final String GUI_SLIDER_TILTED_STRATA = resolve("gui.slider.tiltedStrata");
+	public static final String GUI_SLIDER_UNDERCUT_CLIFFS = resolve("gui.slider.undercutCliffs");
+	public static final String GUI_SLIDER_WEATHERING = resolve("gui.slider.weathering");
+	public static final String GUI_BUTTON_ROCK_STEPS = resolve("gui.button.rockSteps");
 	public static final String GUI_SLIDER_SHINGLE_BEACHES = resolve("gui.slider.shingleBeaches");
 	public static final String GUI_SLIDER_BLACK_BEACHES = resolve("gui.slider.blackBeaches");
 	public static final String GUI_SLIDER_SEA_STACKS = resolve("gui.slider.seaStacks");
