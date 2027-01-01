@@ -43,6 +43,8 @@ import raccoonman.reterraforged.world.worldgen.feature.BeachesFeature;
 import raccoonman.reterraforged.world.worldgen.feature.BouldersFeature;
 import raccoonman.reterraforged.world.worldgen.feature.AtollReefFeature;
 import raccoonman.reterraforged.world.worldgen.feature.OasisFeature;
+import raccoonman.reterraforged.world.worldgen.feature.PlateauGardensFeature;
+import raccoonman.reterraforged.world.worldgen.feature.VolcanoFeature;
 import raccoonman.reterraforged.world.worldgen.feature.OceanFormationsFeature;
 import raccoonman.reterraforged.world.worldgen.feature.WindfallFeature;
 import raccoonman.reterraforged.world.worldgen.feature.SwampSurfaceFeature;
@@ -63,6 +65,8 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<Feature> OCEAN_FORMATIONS = createKey("ocean_formations");
 	public static final ResourceKey<Feature> OASES = createKey("oases");
 	public static final ResourceKey<Feature> ATOLL_REEFS = createKey("atoll_reefs");
+	public static final ResourceKey<Feature> VOLCANOES = createKey("volcanoes");
+	public static final ResourceKey<Feature> PLATEAU_GARDENS = createKey("plateau_gardens");
 	public static final ResourceKey<Feature> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<Feature> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<Feature> WINDFALL = createKey("windfall");
@@ -148,6 +152,12 @@ public class PresetConfiguredFeatures {
 
 		if(miscellaneous.atolls > 0.0F) {
 			ctx.register(ATOLL_REEFS, new AtollReefFeature());
+		}
+		if(miscellaneous.hasVolcanoFeatures()) {
+			ctx.register(VOLCANOES, new VolcanoFeature());
+		}
+		if(miscellaneous.plateauTiers > 0.0F) {
+			ctx.register(PLATEAU_GARDENS, new PlateauGardensFeature());
 		}
 		if(miscellaneous.oases > 0.0F) {
 			ctx.register(OASES, new OasisFeature(new OasisFeature.Config(false)));

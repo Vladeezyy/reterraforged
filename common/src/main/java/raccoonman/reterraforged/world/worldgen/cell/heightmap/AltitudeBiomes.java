@@ -64,9 +64,10 @@ public final class AltitudeBiomes {
 		return new AltitudeBiomes(water + blocks * unit, water + blocks * SLOPE_FACTOR * unit, water + blocks * PEAK_FACTOR * unit, blocks / 7.0F * unit, noise);
 	}
 
-	// the high part of a volcano (VOLCANO_CONE and VOLCANO_CRATER, flat land before generation version 6) has them
+	// the high part of a volcano (VOLCANO_CONE and VOLCANO_CRATER, flat land before generation version 6) has them; a caldera's lake and its
+	// shore keep the biome of their climate
 	private static boolean isVolcanoFoot(Terrain terrain) {
-		return terrain == TerrainType.VOLCANO || terrain == TerrainType.VOLCANO_SLOPE || terrain == TerrainType.VOLCANO_PIPE;
+		return terrain == TerrainType.VOLCANO || terrain == TerrainType.VOLCANO_SLOPE || terrain == TerrainType.VOLCANO_PIPE || terrain == TerrainType.VOLCANO_LAKE || terrain == TerrainType.VOLCANO_SHORE;
 	}
 
 	public void apply(Cell cell, float x, float z) {

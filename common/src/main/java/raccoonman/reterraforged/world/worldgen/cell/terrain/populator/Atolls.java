@@ -156,6 +156,24 @@ public final class Atolls {
 		return best;
 	}
 
+	/** As nearest, within a radius in blocks, one ring of squares after another */
+	@Nullable
+	public float[] nearestWithin(int x, int z, int radius, java.util.function.BooleanSupplier stopped) {
+		float[] best = null;
+		double nearest = radius;
+		float cell = CELL / this.frequency;
+		for (int ring = 0; (ring - 1) * cell <= nearest && !stopped.getAsBoolean(); ring++) {
+			for (int j = -ring; j <= ring; j++) for (int i = -ring; i <= ring; i += Math.abs(j) == ring ? 1 : Math.max(1, 2 * ring)) {
+				Atoll atoll = this.at(x * this.frequency + i * CELL, z * this.frequency + j * CELL);
+				if (atoll != null && !atoll.drowned && Math.hypot(atoll.x / this.frequency - x, atoll.z / this.frequency - z) < nearest) {
+					nearest = Math.hypot(atoll.x / this.frequency - x, atoll.z / this.frequency - z);
+					best = new float[] {atoll.x / this.frequency, atoll.z / this.frequency, atoll.radius / this.frequency};
+				}
+			}
+		}
+		return best;
+	}
+
 	// 1 in a pass through the ring
 	private static float gap(Atoll atoll, float dx, float dz, float bend) {
 		float gap = 0.0F;

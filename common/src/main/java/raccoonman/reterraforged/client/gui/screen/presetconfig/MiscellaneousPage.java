@@ -46,6 +46,10 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider oceanRidges;
 	private Slider atolls;
 	private Slider oases;
+	private Slider calderaLakes;
+	private Slider lavaFlows;
+	private Slider basaltColumns;
+	private Slider plateauTiers;
 	private Slider shingleBeaches;
 	private Slider blackBeaches;
 	private Slider seaStacks;
@@ -205,6 +209,26 @@ public class MiscellaneousPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
+		this.calderaLakes = PresetWidgets.createFloatSlider(miscellaneous.calderaLakes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_CALDERA_LAKES, (slider, value) -> {
+			miscellaneous.calderaLakes = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.lavaFlows = PresetWidgets.createFloatSlider(miscellaneous.lavaFlows, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LAVA_FLOWS, (slider, value) -> {
+			miscellaneous.lavaFlows = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.basaltColumns = PresetWidgets.createFloatSlider(miscellaneous.basaltColumns, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_BASALT_COLUMNS, (slider, value) -> {
+			miscellaneous.basaltColumns = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.plateauTiers = PresetWidgets.createFloatSlider(miscellaneous.plateauTiers, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_PLATEAU_TIERS, (slider, value) -> {
+			miscellaneous.plateauTiers = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
 		this.oases = PresetWidgets.createFloatSlider(miscellaneous.oases, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_OASES, (slider, value) -> {
 			miscellaneous.oases = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -295,6 +319,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.duneHeight);
 		this.left.addWidget(this.dryRivers);
 		this.left.addWidget(this.oases);
+		this.left.addWidget(this.plateauTiers);
 		this.left.addWidget(this.fallenTrees);
 		this.left.addWidget(this.boulders);
 		this.left.addWidget(this.fjords);
@@ -314,6 +339,9 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.vanillaLavaSprings);
 		this.left.addWidget(this.mountainBiomeUsage);
 		this.left.addWidget(this.volcanoBiomeUsage);
+		this.left.addWidget(this.calderaLakes);
+		this.left.addWidget(this.lavaFlows);
+		this.left.addWidget(this.basaltColumns);
 	}
 	
 	@Override
