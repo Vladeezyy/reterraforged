@@ -135,7 +135,8 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_CREATE_WORLD_SETTINGS_TOOLTIP, "Choose a preset and change the terrain of the new world");
 			this.add(RTFTranslationKeys.GUI_CREATE_WORLD_PRESET, "Preset: %s");
 			this.add(RTFTranslationKeys.GUI_CREATE_WORLD_VANILLA, "Normal Minecraft world generation");
-			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, "⚠ Mods with known problems: %s (hover to see)");
+			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, "⚠ Known problems: %s");
+			this.add(RTFTranslationKeys.GUI_MOD_WARNING_UNKNOWN, "another mod");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN, "%s makes the terrain itself: the world gets its land, not ReTerraForged's. Use only one of them.");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNKNOWN, "Another mod or datapack makes the terrain itself: the world will not have ReTerraForged's land.");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_SLOW_CREATION, "%s: creating the world stops for one to two minutes. The game is not frozen, wait.");
