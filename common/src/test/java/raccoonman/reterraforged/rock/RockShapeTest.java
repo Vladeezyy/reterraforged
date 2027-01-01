@@ -30,6 +30,11 @@ class RockShapeTest {
 	}
 
 	@Test
+	void iceStands() {
+		check(seed -> RockShape.ice(0.0F, 0.0F, seed, HILLS));
+	}
+
+	@Test
 	void mushroomsStand() {
 		check(seed -> RockShape.mushrooms(0.0F, 0.0F, seed, HILLS));
 	}

@@ -14,6 +14,7 @@ import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.DesertGround;
+import raccoonman.reterraforged.world.worldgen.densityfunction.tile.filter.DuneField;
 
 /**
  * "rtf dunes &lt;tiles&gt;" (DUNES=&lt;tiles&gt; tools/servertest.sh): whether the dunes and the dry rivers lie on their own land. Tiles
@@ -31,6 +32,11 @@ public final class RTFDuneTest {
 			var random = server.overworld().getChunkSource().randomState();
 			GeneratorContext context = (Object) random instanceof RTFRandomState s ? s.generatorContext() : null;
 			result = context == null ? "[RTF dunes] FAIL not a ReTerraForged world" : test(context, tiles);
+			if (context != null) {
+				String wind = wind(server, context);
+				RTFCommon.LOGGER.info(wind);
+				result = wind.contains("FAIL") ? wind : result;
+			}
 		} catch (Throwable t) {
 			RTFCommon.LOGGER.error("[RTF dunes] exception", t);
 			return "[RTF dunes] FAIL exception: " + t;
@@ -62,6 +68,32 @@ public final class RTFDuneTest {
 		String before = count(world, context(world, WorldSettings.Properties.DESERT_GROUND_VERSION - 1, 1.0F), bare, without);
 		String after = count(world, context(world, WorldSettings.Properties.DESERT_GROUND_VERSION, 1.0F), bare, without);
 		return String.format(Locale.ROOT, "[RTF dunes] %d tiles of %d blocks at the edges of deserts: before %s; now %s", without.size(), size, before, after);
+	}
+
+	// Dune Wind: a map of 4 x 4 km of dunes with one wind and with one that turns (rtf-dunefield-0.png, -1.png), which ways the
+	// slopes face, and no slopes steeper than with one wind
+	private static String wind(MinecraftServer server, GeneratorContext world) throws java.io.IOException {
+		float[] steepest = new float[2], oneWay = new float[2];
+		for (int k = 0; k < 2; k++) {
+			DuneField field = new DuneField(world.seed.offset(6571), 120.0F, k);
+			int[] ways = new int[4];
+			float[] slopes = new float[1000 * 1000];
+			var image = new java.awt.image.BufferedImage(1000, 1000, java.awt.image.BufferedImage.TYPE_BYTE_GRAY);
+			for (int i = 0; i < slopes.length; i++) {
+				int x = i % 1000 * 4, z = i / 1000 * 4;
+				float here = field.at(x, z), east = (field.at(x + 2, z) - here) * 0.5F, south = (field.at(x, z + 2) - here) * 0.5F;
+				slopes[i] = (float) Math.hypot(east, south);
+				if (slopes[i] > 0.003F) {
+					ways[(int) ((Math.atan2(south, east) / Math.PI + 1.0) * 4.0) & 3]++;
+				}
+				image.getRaster().setSample(i % 1000, i / 1000, 0, Math.max(0, Math.min(255, Math.round(128 - 4000 * (east + south)))));
+			}
+			java.util.Arrays.sort(slopes);
+			steepest[k] = slopes[slopes.length * 999 / 1000];
+			oneWay[k] = java.util.Arrays.stream(ways).max().getAsInt() / (float) java.util.Arrays.stream(ways).sum();
+			javax.imageio.ImageIO.write(image, "png", RTFSurfaceMap.outputFile(server, "rtf-dunefield-", String.valueOf(k), ".png").toFile());
+		}
+		return String.format(Locale.ROOT, "[RTF dunes] wind %s: slopes of one way %.0f%%, with Dune Wind %.0f%%; the steepest %.4f and %.4f", oneWay[1] < oneWay[0] && steepest[1] < steepest[0] * 1.25F ? "ok" : "FAIL", oneWay[0] * 100.0F, oneWay[1] * 100.0F, steepest[0], steepest[1]);
 	}
 
 	private static GeneratorContext context(GeneratorContext world, int version, float amount) {
