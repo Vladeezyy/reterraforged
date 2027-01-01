@@ -20,12 +20,15 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 
 /**
  * What the volcanoes have beyond their cone: a caldera with a lake in it instead of the crater, or lava flows down the slopes
- * (LavaFlows). Each terrain region with a volcano is measured once, from its summit outwards; a caldera is in the ground itself
+ * (LavaFlows). Each cone (VolcanoPopulator sets them on a grid of their own, not in the
+ * middles of the terrain regions) is measured once, from its summit outwards; a caldera is in the ground itself
  * (Heightmap.applyRivers) and, after the erosion, once more in the tiles. VolcanoFeature puts the blocks.
  */
 public final class Volcanoes {
 	// the rays the cone is measured on, blocks between the places on them
 	private static final int RAYS = 32;
+	// the narrowest lake there is
+	private static final float LEAST_LAKE = 20.0F;
 	// the rays to each side the shore is smoothed over
 	private static final int ROUND = 3;
 	private static final float STEP = 6.0F;
@@ -40,8 +43,9 @@ public final class Volcanoes {
 
 	private final Levels levels;
 	private final int seed;
-	private final int regionSeed;
-	private final float frequency;
+	private final int coneSeed;
+	// of the cones' grid, and the blocks to a place of the terrain's noises
+	private final float frequency, scale;
 	private final Domain warp;
 	private final float calderaLakes;
 	private final float lavaFlows;
@@ -60,26 +64,48 @@ public final class Volcanoes {
 	public record Caldera(float x, float z, float[] shore, float widest, int level, int depth, float islandX, float islandZ, float islandRadius, float islandHeight, long seed) {
 	}
 
-	private Volcanoes(Levels levels, int seed, RegionConfig region, float calderaLakes, float lavaFlows) {
+	private Volcanoes(Levels levels, int seed, RegionConfig region, float scale, float calderaLakes, float lavaFlows) {
 		this.levels = levels;
 		this.seed = seed;
-		this.regionSeed = region.seed() + 7;
-		this.frequency = 1.0F / region.scale();
+		this.coneSeed = region.seed();
+		this.scale = scale;
+		this.frequency = 1.0F / (region.scale() * scale);
 		this.warp = Domains.domain(region.warpX(), region.warpZ(), Noises.constant(region.warpStrength()));
 		this.calderaLakes = calderaLakes;
 		this.lavaFlows = lavaFlows;
-		this.reach = NoiseUtil.clamp(region.scale() * 0.5F, MIN_REACH, MAX_REACH);
+		this.reach = NoiseUtil.clamp(region.scale() * scale * 0.5F, MIN_REACH, MAX_REACH);
 		this.outline = Noises.simplex(seed + 1, 42, 2);
 		this.floor = Noises.simplex(seed + 2, 17, 2);
 	}
 
-	/** Null: nothing but their cones */
+	/** scale: the global horizontal scale; null: nothing but their cones */
 	@Nullable
-	public static Volcanoes make(Levels levels, int seed, RegionConfig region, float calderaLakes, float lavaFlows) {
-		return calderaLakes > 0.0F || lavaFlows > 0.0F ? new Volcanoes(levels, seed + 15739, region, Math.min(1.0F, calderaLakes), Math.min(1.0F, lavaFlows)) : null;
+	public static Volcanoes make(Levels levels, int seed, RegionConfig region, float scale, float calderaLakes, float lavaFlows) {
+		return calderaLakes > 0.0F || lavaFlows > 0.0F ? new Volcanoes(levels, seed + 15739, region, scale, Math.min(1.0F, calderaLakes), Math.min(1.0F, lavaFlows)) : null;
 	}
 
-	/** The volcano of a cell's terrain region, null: none, or only its cone */
+	/** The volcano whose cone a place belongs to, null: none, or only its cone */
+	@Nullable
+	private Volcano coneAt(Heightmap heightmap, float x, float z) {
+		float px = x / this.scale, pz = z / this.scale;
+		float atX = (px + this.warp.getOffsetX(px, pz, 0)) * this.scale * this.frequency, atZ = (pz + this.warp.getOffsetZ(px, pz, 0)) * this.scale * this.frequency;
+		int cellX = NoiseUtil.floor(atX), cellZ = NoiseUtil.floor(atZ);
+		float nearest = Float.MAX_VALUE, centerX = 0.0F, centerZ = 0.0F;
+		for (int j = cellZ - 1; j <= cellZ + 1; j++) {
+			for (int i = cellX - 1; i <= cellX + 1; i++) {
+				Vec2f vec = NoiseUtil.cell(this.coneSeed, i, j);
+				float dx = i + vec.x() - atX, dz = j + vec.y() - atZ, distance = dx * dx + dz * dz;
+				if (distance < nearest) {
+					nearest = distance;
+					centerX = (i + vec.x()) / this.frequency;
+					centerZ = (j + vec.y()) / this.frequency;
+				}
+			}
+		}
+		return this.at(heightmap, centerX, centerZ);
+	}
+
+	/** The volcano with its summit at a middle of the cones' grid, in blocks before the warp */
 	@Nullable
 	private Volcano at(Heightmap heightmap, float centerX, float centerZ) {
 		long key = (long) Float.floatToIntBits(centerX) << 32 | Float.floatToIntBits(centerZ) & 0xFFFFFFFFL;
@@ -98,14 +124,14 @@ public final class Volcanoes {
 	/** Those with something in the area, in blocks */
 	public List<Volcano> around(Heightmap heightmap, float minX, float minZ, float maxX, float maxZ) {
 		List<Volcano> found = List.of();
-		// a region's middle is warped away from its place by the warp's strength at most
-		float far = this.reach + 220.0F;
-		int x1 = NoiseUtil.floor((maxX + far) * this.frequency), z1 = NoiseUtil.floor((maxZ + far) * this.frequency);
+		// a summit is warped away from its place in the grid by the warp's strength at most
+		float far = this.reach + 220.0F * this.scale;
+		int x1 = NoiseUtil.floor((maxX + far) * this.frequency) + 1, z1 = NoiseUtil.floor((maxZ + far) * this.frequency) + 1;
 		for (int cellZ = NoiseUtil.floor((minZ - far) * this.frequency) - 1; cellZ <= z1; cellZ++) {
 			for (int cellX = NoiseUtil.floor((minX - far) * this.frequency) - 1; cellX <= x1; cellX++) {
-				// as RegionModule has it
-				Vec2f vec = NoiseUtil.cell(this.regionSeed, cellX, cellZ);
-				float centerX = (cellX + vec.x() * 0.7F) / this.frequency, centerZ = (cellZ + vec.y() * 0.7F) / this.frequency;
+				// as VolcanoPopulator's cone has it
+				Vec2f vec = NoiseUtil.cell(this.coneSeed, cellX, cellZ);
+				float centerX = (cellX + vec.x()) / this.frequency, centerZ = (cellZ + vec.y()) / this.frequency;
 				if (centerX < minX - far || centerX > maxX + far || centerZ < minZ - far || centerZ > maxZ + far) {
 					continue;
 				}
@@ -126,7 +152,7 @@ public final class Volcanoes {
 		if (this.calderaLakes <= 0.0F || !cell.terrain.isVolcano()) {
 			return;
 		}
-		Volcano volcano = this.at(heightmap, cell.terrainRegionCenterX, cell.terrainRegionCenterZ);
+		Volcano volcano = this.coneAt(heightmap, x, z);
 		if (volcano != null && volcano.caldera != null) {
 			this.shape(volcano.caldera, cell, x, z);
 		}
@@ -156,25 +182,24 @@ public final class Volcanoes {
 	}
 
 	/** The Y of the water's top block in a cell of VOLCANO_LAKE */
-	public int lakeLevel(Heightmap heightmap, Cell cell) {
-		Volcano volcano = this.at(heightmap, cell.terrainRegionCenterX, cell.terrainRegionCenterZ);
+	public int lakeLevel(Heightmap heightmap, Cell cell, float x, float z) {
+		Volcano volcano = this.coneAt(heightmap, x, z);
 		return volcano == null || volcano.caldera == null ? this.levels.scale(cell.height) : volcano.caldera.level;
 	}
 
-	/** The nearest one with a caldera (or with lava flows) whose region's middle is within the radius */
+	/** The nearest one with a caldera (or with lava flows) whose summit is within the radius */
 	@Nullable
 	public Volcano nearest(Heightmap heightmap, int x, int z, int radius, boolean caldera, java.util.function.BooleanSupplier stopped) {
 		Volcano best = null;
 		double nearest = radius;
 		int middleX = NoiseUtil.floor(x * this.frequency), middleZ = NoiseUtil.floor(z * this.frequency), rings = (int) (radius * this.frequency) + 2;
 		for (int ring = 0; ring <= rings && !stopped.getAsBoolean(); ring++) {
-			// a region's middle is in its square
-			if ((ring - 2) / this.frequency > nearest) {
+			if ((ring - 3) / this.frequency > nearest) {
 				break;
 			}
 			for (int j = -ring; j <= ring; j++) for (int i = -ring; i <= ring; i += Math.abs(j) == ring ? 1 : Math.max(1, 2 * ring)) {
-				Vec2f vec = NoiseUtil.cell(this.regionSeed, middleX + i, middleZ + j);
-				Volcano volcano = this.at(heightmap, (middleX + i + vec.x() * 0.7F) / this.frequency, (middleZ + j + vec.y() * 0.7F) / this.frequency);
+				Vec2f vec = NoiseUtil.cell(this.coneSeed, middleX + i, middleZ + j);
+				Volcano volcano = this.at(heightmap, (middleX + i + vec.x()) / this.frequency, (middleZ + j + vec.y()) / this.frequency);
 				if (volcano == null || (caldera ? volcano.caldera == null : volcano.flows.length == 0)) {
 					continue;
 				}
@@ -186,6 +211,30 @@ public final class Volcanoes {
 			}
 		}
 		return best;
+	}
+
+	/** For the tests: the volcanoes whose summit is within the radius, those with a caldera, those with flows, those with lava */
+	public int[] census(Heightmap heightmap, int radius) {
+		int[] count = new int[4];
+		int cells = (int) (radius * this.frequency);
+		Cell cell = new Cell();
+		for (int j = -cells; j <= cells; j++) for (int i = -cells; i <= cells; i++) {
+			Vec2f vec = NoiseUtil.cell(this.coneSeed, i, j);
+			float centerX = (i + vec.x()) / this.frequency, centerZ = (j + vec.y()) / this.frequency;
+			float[] middle = this.middle(centerX, centerZ);
+			heightmap.applyPlainGround(cell.reset(), middle[0], middle[1]);
+			if (!cell.terrain.isVolcano()) {
+				continue;
+			}
+			count[0]++;
+			Volcano volcano = this.at(heightmap, centerX, centerZ);
+			if (volcano != null) {
+				count[1] += volcano.caldera != null ? 1 : 0;
+				count[2] += volcano.flows.length > 0 ? 1 : 0;
+				count[3] += java.util.Arrays.stream(volcano.flows).anyMatch((flow) -> flow.live() > 0) ? 1 : 0;
+			}
+		}
+		return count;
 	}
 
 	/** The blocks from the water's edge: negative in the lake (its island too) */
@@ -258,7 +307,7 @@ public final class Volcanoes {
 		float x = middle[0], z = middle[1];
 		Cell cell = new Cell();
 		heightmap.applyPlainGround(cell, x, z);
-		if (!cell.terrain.isVolcano() || cell.terrainRegionCenterX != centerX || cell.terrainRegionCenterZ != centerZ) {
+		if (!cell.terrain.isVolcano()) {
 			return null;
 		}
 		int places = (int) (this.reach / STEP);
@@ -274,8 +323,8 @@ public final class Volcanoes {
 					out = !cell.terrain.isVolcano() || cell.riverMask < 0.7F;
 				}
 				heights[ray][i] = out ? 0.0F : cell.height / this.levels.unit;
-				top = Math.max(top, heights[ray][i]);
 			}
+			top = Math.max(top, heights[ray][crest(heights[ray], this.levels.waterLevel)]);
 		}
 		if (lake) {
 			Caldera caldera = this.caldera(heights, places, x, z, top, random);
@@ -294,66 +343,82 @@ public final class Volcanoes {
 		return new Volcano(x, z, top, null, flows, far);
 	}
 
-	// the lake as wide as the cone is at the rim's height: the highest rim that leaves room for it
+	// the lake as wide as the cone is at the rim's height: the highest rim that leaves room for it,
+	// or the one with the most room
 	@Nullable
 	private Caldera caldera(float[][] heights, int places, float x, float z, float top, Random random) {
 		float foot = this.levels.waterLevel;
 		float wanted = 30.0F + random.nextFloat() * 26.0F;
 		int drop = 9 + random.nextInt(6);
 		float wall = SHORE + drop / WALL_SLOPE + WAVES;
-		float[] radius = new float[RAYS];
+		float[] radius = null;
+		float rim = 0.0F, narrowest = LEAST_LAKE;
 		for (float part = 0.84F; part > 0.4F; part -= 0.04F) {
-			float rim = foot + (top - foot) * part;
-			if (rim - drop < foot + 12.0F) {
-				return null;
+			float height = foot + (top - foot) * part;
+			if (height - drop < foot + 8.0F) {
+				break;
 			}
+			float[] wide = new float[RAYS];
+			float least = Float.MAX_VALUE;
 			for (int ray = 0; ray < RAYS; ray++) {
 				float[] line = heights[ray];
-				int crest = 0;
-				for (int i = 1; i < places; i++) {
-					if (line[i] > line[crest]) {
-						crest = i;
-					}
-				}
-				int i = crest;
-				while (i < places && line[i] >= rim) {
+				int crest = crest(line, foot), i = crest;
+				while (i < places && line[i] >= height) {
 					i++;
 				}
-				radius[ray] = i == crest || i == places ? 0.0F : line[i] <= 0.0F ? (i - 1) * STEP : (i - 1 + (line[i - 1] - rim) / (line[i - 1] - line[i])) * STEP;
+				wide[ray] = i == crest || i == places ? 0.0F : line[i] <= 0.0F ? (i - 1) * STEP : (i - 1 + (line[i - 1] - height) / (line[i - 1] - line[i])) * STEP;
+				least = Math.min(least, wide[ray] - wall);
 			}
-			float narrowest = Float.MAX_VALUE, widest = 0.0F;
-			for (float here : radius) {
-				narrowest = Math.min(narrowest, here - wall);
+			if (least > narrowest) {
+				narrowest = least;
+				radius = wide;
+				rim = height;
 			}
-			if (narrowest < wanted) {
-				continue;
+			if (least >= wanted) {
+				break;
 			}
-			// round, and no wider than the cone anywhere: the least of the rays beside, then their mean
-			float[] least = new float[RAYS], shore = new float[RAYS];
-			for (int ray = 0; ray < RAYS; ray++) {
-				least[ray] = Math.min(radius[ray] - wall, narrowest * 1.5F);
-				for (int side = 1; side <= ROUND; side++) {
-					least[ray] = Math.min(least[ray], Math.min(radius[(ray + side) % RAYS], radius[(ray + RAYS - side) % RAYS]) - wall);
-				}
-			}
-			for (int ray = 0; ray < RAYS; ray++) {
-				for (int side = -ROUND; side <= ROUND; side++) {
-					shore[ray] += least[(ray + RAYS + side) % RAYS] / (2 * ROUND + 1);
-				}
-				widest = Math.max(widest, shore[ray]);
-			}
-			float islandRadius = 0.0F, islandHeight = 0.0F, angle = random.nextFloat() * NoiseUtil.PI2, off = narrowest * 0.35F * random.nextFloat();
-			if (random.nextFloat() < 0.45F) {
-				islandRadius = narrowest * (0.22F + random.nextFloat() * 0.16F);
-				islandHeight = islandRadius * (0.6F + random.nextFloat() * 0.3F);
-			}
-			return new Caldera(x, z, shore, widest, NoiseUtil.floor(rim) - drop, 7 + random.nextInt(8), x + NoiseUtil.cos(angle) * off, z + NoiseUtil.sin(angle) * off, islandRadius, islandHeight, random.nextLong());
 		}
-		return null;
+		if (radius == null) {
+			return null;
+		}
+		// round, and no wider than the cone anywhere: the least of the rays beside, then their mean
+		float[] least = new float[RAYS], shore = new float[RAYS];
+		float widest = 0.0F;
+		for (int ray = 0; ray < RAYS; ray++) {
+			least[ray] = Math.min(radius[ray] - wall, narrowest * 1.5F);
+			for (int side = 1; side <= ROUND; side++) {
+				least[ray] = Math.min(least[ray], Math.min(radius[(ray + side) % RAYS], radius[(ray + RAYS - side) % RAYS]) - wall);
+			}
+		}
+		for (int ray = 0; ray < RAYS; ray++) {
+			for (int side = -ROUND; side <= ROUND; side++) {
+				shore[ray] += least[(ray + RAYS + side) % RAYS] / (2 * ROUND + 1);
+			}
+			widest = Math.max(widest, shore[ray]);
+		}
+		float islandRadius = 0.0F, islandHeight = 0.0F, angle = random.nextFloat() * NoiseUtil.PI2, off = narrowest * 0.35F * random.nextFloat();
+		if (random.nextFloat() < 0.45F) {
+			islandRadius = narrowest * (0.22F + random.nextFloat() * 0.16F);
+			islandHeight = islandRadius * (0.6F + random.nextFloat() * 0.3F);
+		}
+		return new Caldera(x, z, shore, widest, NoiseUtil.floor(rim) - drop, 7 + random.nextInt(8), x + NoiseUtil.cos(angle) * off, z + NoiseUtil.sin(angle) * off, islandRadius, islandHeight, random.nextLong());
 	}
 
-	// the place the warp moves to the region's middle: the summit
+	// the place of the rim on a ray: the highest before the ground falls by a third, what comes after is another cone
+	static int crest(float[] line, float foot) {
+		int crest = 0;
+		for (int i = 1; i < line.length && line[i] > line[crest] - (line[crest] - foot) * 0.35F; i++) {
+			if (line[i] > line[crest]) {
+				crest = i;
+			}
+		}
+		return crest;
+	}
+
+	// the place the warp moves to the middle in the grid: the summit
 	private float[] middle(float centerX, float centerZ) {
+		centerX /= this.scale;
+		centerZ /= this.scale;
 		float bestX = centerX, bestZ = centerZ, best = Float.MAX_VALUE;
 		float fromX = centerX, fromZ = centerZ;
 		for (float step = 25.0F, side = 225.0F; step > 0.5F; side = step * 1.5F, step /= 4.0F) {
@@ -372,7 +437,7 @@ public final class Volcanoes {
 			fromX = bestX;
 			fromZ = bestZ;
 		}
-		return new float[] {bestX, bestZ};
+		return new float[] {bestX * this.scale, bestZ * this.scale};
 	}
 
 	static float fade(float value) {
