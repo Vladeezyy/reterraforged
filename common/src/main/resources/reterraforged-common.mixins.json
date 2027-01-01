@@ -52,6 +52,7 @@
 		"MixinMinecraft",
 		"MixinCreateWorldScreen",
 		"MixinCreateWorldGameTab",
+    "MixinWorldOpenFlows",
 		"MixinWindow"
   	],
   	"injectors": {

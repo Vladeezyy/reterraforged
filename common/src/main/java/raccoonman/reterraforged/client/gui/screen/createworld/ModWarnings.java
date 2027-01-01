@@ -1,0 +1,78 @@
+package raccoonman.reterraforged.client.gui.screen.createworld;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import raccoonman.reterraforged.client.data.RTFTranslationKeys;
+import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
+
+/**
+ * The installed mods that are known to spoil a ReTerraForged world, for a line on the create world screen. It only tells:
+ * the world can be made all the same. Only mods whose problem was seen in a test are listed.
+ */
+public final class ModWarnings {
+	private static final List<Entry> KNOWN = List.of(
+		// its noise router takes the place of ours (3.0.28 on 1.21.1, 3.0.19 on 1.21.11)
+		new Entry("tectonic", "Tectonic", RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN),
+		// one to two minutes before "Preparing spawn area"
+		new Entry("roadweaver", "Road Weaver", RTFTranslationKeys.GUI_MOD_WARNING_SLOW_CREATION)
+	);
+
+	private ModWarnings() {
+	}
+
+	private record Entry(String id, String name, String reason) {
+	}
+
+	/** One line per problem, empty without one */
+	public static List<Component> find(Predicate<String> loaded, RegistryAccess registries) {
+		List<Component> lines = new ArrayList<>();
+		boolean terrain = false;
+		for (Entry entry : KNOWN) {
+			if (loaded.test(entry.id())) {
+				lines.add(Component.translatable(entry.reason(), entry.name()));
+				terrain |= entry.reason().equals(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN);
+			}
+		}
+		// any other mod or datapack with overworld noise settings of its own on top of the preset's
+		if (!terrain && isTerrainReplaced(registries)) {
+			lines.add(Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNKNOWN));
+		}
+		return lines;
+	}
+
+	private static boolean isTerrainReplaced(RegistryAccess registries) {
+		return registries.lookup(Registries.NOISE_SETTINGS).flatMap((settings) -> settings.get(NoiseGeneratorSettings.OVERWORLD)).filter((settings) -> {
+			boolean[] ours = { false };
+			settings.value().noiseRouter().mapAll(new DensityFunction.Visitor() {
+
+				@Override
+				public DensityFunction apply(DensityFunction function) {
+					ours[0] |= function instanceof CellSampler.Marker;
+					return function;
+				}
+			});
+			return !ours[0];
+		}).isPresent();
+	}
+
+	public static Component title(List<Component> lines) {
+		return Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, lines.size()).withStyle(ChatFormatting.GOLD);
+	}
+
+	public static Component tooltip(List<Component> lines) {
+		MutableComponent text = Component.empty();
+		for (Component line : lines) {
+			text.append(line).append("\n\n");
+		}
+		return text.append(Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_HINT).withStyle(ChatFormatting.GRAY));
+	}
+}
