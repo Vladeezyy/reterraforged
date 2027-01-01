@@ -309,7 +309,7 @@ public final class SeaStack {
 	}
 
 	// smooth noise in 0 to 1
-	static float value(int seed, float x, float y, float z) {
+	public static float value(int seed, float x, float y, float z) {
 		int x0 = floor(x), y0 = floor(y), z0 = floor(z);
 		float fx = smooth(x - x0), fy = smooth(y - y0), fz = smooth(z - z0);
 		int low = seed + y0 * 7919, high = low + 7919;
@@ -333,14 +333,14 @@ public final class SeaStack {
 		return f < i ? i - 1 : i;
 	}
 
-	static int hash(int seed, int x, int z) {
+	public static int hash(int seed, int x, int z) {
 		int h = seed * 0x9E3779B9 ^ x * 0x85EBCA6B ^ z * 0xC2B2AE35;
 		h = (h ^ (h >>> 16)) * 0x7FEB352D;
 		h = (h ^ (h >>> 15)) * 0x846CA68B;
 		return h ^ (h >>> 16);
 	}
 
-	static float unit(int hash) {
+	public static float unit(int hash) {
 		return (hash >>> 8) / (float) (1 << 24);
 	}
 }

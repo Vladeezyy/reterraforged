@@ -7,6 +7,8 @@ import org.jetbrains.annotations.Nullable;
 
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.rock.RockFormations;
+import raccoonman.reterraforged.world.worldgen.rock.RockShape;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Oases;
 import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverRouter;
@@ -27,7 +29,13 @@ public final class PlaceFinder {
 		DELTA("delta", "river delta", "Delta Chance"),
 		FJORD("fjord", "fjord", "Fjords"),
 		ATOLL("atoll", "atoll", "Atolls"),
-		OASIS("oasis", "oasis", "Oases");
+		OASIS("oasis", "oasis", "Oases"),
+		LAND_ARCH("land_arch", "land arch", "Land Arches"),
+		JUNGLE_PILLARS("jungle_pillars", "group of jungle pillars", "Jungle Pillars"),
+		ROCK_SPIRES("rock_spires", "group of rock spires", "Rock Spires"),
+		MUSHROOM_ROCKS("mushroom_rocks", "group of mushroom rocks", "Mushroom Rocks"),
+		TILTED_STRATA("tilted_strata", "field of tilted strata", "Tilted Strata"),
+		UNDERCUT_CLIFF("undercut_cliff", "undercut cliff", "Undercut Cliffs");
 
 		public final String id;
 		public final String title;
@@ -80,6 +88,12 @@ public final class PlaceFinder {
 			case FJORD -> misc.fjords > 0.0F;
 			case ATOLL -> misc.atolls > 0.0F;
 			case OASIS -> misc.oases > 0.0F;
+			case LAND_ARCH -> misc.landArches > 0.0F;
+			case JUNGLE_PILLARS -> misc.junglePillars > 0.0F;
+			case ROCK_SPIRES -> misc.rockSpires > 0.0F;
+			case MUSHROOM_ROCKS -> misc.mushroomRocks > 0.0F;
+			case TILTED_STRATA -> misc.tiltedStrata > 0.0F;
+			case UNDERCUT_CLIFF -> misc.undercutCliffs > 0.0F;
 		};
 	}
 
@@ -160,6 +174,43 @@ public final class PlaceFinder {
 				float[] atoll = heightmap.atolls() == null ? null : heightmap.atolls().nearestWithin(x, z, radius, stopped);
 				return atoll == null ? null : at(ctx, Math.round(atoll[0]), Math.round(atoll[1]));
 			}
+			case LAND_ARCH:
+				return formation(ctx, RockFormations.Kind.ARCH, x, z, radius, stopped);
+			case JUNGLE_PILLARS:
+				return formation(ctx, RockFormations.Kind.PILLARS, x, z, radius, stopped);
+			case ROCK_SPIRES:
+				return formation(ctx, RockFormations.Kind.SPIRES, x, z, radius, stopped);
+			case MUSHROOM_ROCKS:
+				return formation(ctx, RockFormations.Kind.MUSHROOMS, x, z, radius, stopped);
+			case TILTED_STRATA: {
+				var strata = heightmap.rocks() == null ? null : heightmap.rocks().tiltedStrata();
+				var field = strata == null ? null : strata.nearest(heightmap, x, z, radius, stopped);
+				if (field == null) {
+					return null;
+				}
+				Place place = at(ctx, field.x(), field.z());
+				return new Place(place.x, place.y + Math.round(field.height()) + 1, place.z);
+			}
+			case UNDERCUT_CLIFF: {
+				var cliffs = heightmap.rocks() == null ? null : heightmap.rocks().undercutCliffs();
+				return cliffs == null ? null : scan(ctx, x, z, radius, 48, stopped, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					return Math.abs(cell.height - ctx.levels.water) < 14.0F * ctx.levels.unit && cell.continentEdge < ctx.preset.world().controlPoints.inland && cliffs.strength(px, pz) > 0.8F;
+				}, 6, 4, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					if (cell.height >= ctx.levels.water || cell.terrain.isRiver() || cell.terrain.isLake()) {
+						return false;
+					}
+					// in the water right at the foot of a high wall
+					for (int i = 0; i < 4; i++) {
+						heightmap.applyGround(cell.reset(), px + (i < 2 ? i * 16 - 8 : 0), pz + (i < 2 ? 0 : i * 16 - 40));
+						if (cell.height > ctx.levels.water(16) && !cell.terrain.isRiver()) {
+							return true;
+						}
+					}
+					return false;
+				});
+			}
 			default: {
 				if (heightmap.oases() == null) {
 					return null;
@@ -179,6 +230,15 @@ public final class PlaceFinder {
 				return best == null ? null : new Place(best.x(), best.level() + 1, best.z());
 			}
 		}
+	}
+
+	// beside it: its middle may be solid rock
+	@Nullable
+	private static Place formation(GeneratorContext ctx, RockFormations.Kind kind, int x, int z, int radius, BooleanSupplier stopped) {
+		Heightmap heightmap = ctx.generator.getHeightmap();
+		var formations = heightmap.rocks() == null ? null : heightmap.rocks().formations();
+		RockFormations.Site site = formations == null ? null : formations.nearest(heightmap, kind, x, z, radius, stopped);
+		return site == null ? null : at(ctx, site.x + RockShape.REACH, site.z);
 	}
 
 	private static Place at(GeneratorContext ctx, int x, int z) {
