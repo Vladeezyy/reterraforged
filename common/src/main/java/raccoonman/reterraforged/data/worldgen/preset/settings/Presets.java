@@ -27,6 +27,13 @@ public class Presets {
 		preset.miscellaneous().lavaFlows = 0.5F;
 		preset.miscellaneous().basaltColumns = 0.5F;
 		preset.miscellaneous().plateauTiers = 0.5F;
+		preset.miscellaneous().landArches = 0.5F;
+		preset.miscellaneous().junglePillars = 0.5F;
+		preset.miscellaneous().rockSpires = 0.5F;
+		preset.miscellaneous().mushroomRocks = 0.5F;
+		preset.miscellaneous().tiltedStrata = 0.5F;
+		preset.miscellaneous().undercutCliffs = 0.5F;
+		preset.miscellaneous().weathering = 0.5F;
 		return preset;
 	}
 
