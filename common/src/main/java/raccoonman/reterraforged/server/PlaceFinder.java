@@ -1,0 +1,229 @@
+package raccoonman.reterraforged.server;
+
+import java.util.Locale;
+import java.util.function.BooleanSupplier;
+
+import org.jetbrains.annotations.Nullable;
+
+import raccoonman.reterraforged.world.worldgen.GeneratorContext;
+import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap;
+import raccoonman.reterraforged.world.worldgen.cell.heightmap.Oases;
+import raccoonman.reterraforged.world.worldgen.cell.rivermap.river.RiverRouter;
+import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
+
+/**
+ * Where the nearest of the mod's own landmarks is, from the generator alone: no chunk is made or read, so it may run on any
+ * thread ("/reterraforged locate").
+ */
+public final class PlaceFinder {
+	public enum Kind {
+		VOLCANO("volcano", "volcano", "Volcano weight"),
+		CALDERA_LAKE("caldera_lake", "caldera lake", "Caldera Lakes"),
+		LAVA_FLOW("lava_flow", "lava flow", "Lava Flows"),
+		BASALT_COLUMNS("basalt_columns", "field of basalt columns", "Basalt Columns"),
+		PLATEAU("plateau", "plateau", "Plateau weight"),
+		CANYON("canyon", "canyon", "River Canyons"),
+		DELTA("delta", "river delta", "Delta Chance"),
+		FJORD("fjord", "fjord", "Fjords"),
+		ATOLL("atoll", "atoll", "Atolls"),
+		OASIS("oasis", "oasis", "Oases");
+
+		public final String id;
+		public final String title;
+		// the setting that is at 0 when there are none
+		public final String setting;
+
+		Kind(String id, String title, String setting) {
+			this.id = id;
+			this.title = title;
+			this.setting = setting;
+		}
+
+		@Nullable
+		public static Kind of(String id) {
+			for (Kind kind : values()) {
+				if (kind.id.equals(id.toLowerCase(Locale.ROOT))) {
+					return kind;
+				}
+			}
+			return null;
+		}
+	}
+
+	/** y: the first free block above the ground or the water */
+	public record Place(int x, int y, int z) {
+		public double distance(int fromX, int fromZ) {
+			return Math.hypot(this.x - fromX, this.z - fromZ);
+		}
+	}
+
+	private interface Test {
+		boolean at(Cell cell, int x, int z);
+	}
+
+	private PlaceFinder() {
+	}
+
+	/** Whether the world's preset can have any */
+	public static boolean exists(GeneratorContext ctx, Kind kind) {
+		var preset = ctx.preset;
+		var misc = preset.miscellaneous();
+		return switch (kind) {
+			case VOLCANO -> preset.terrain().volcano.weight > 0.0F;
+			case CALDERA_LAKE -> misc.calderaLakes > 0.0F && preset.terrain().volcano.weight > 0.0F;
+			case LAVA_FLOW -> misc.lavaFlows > 0.0F && preset.terrain().volcano.weight > 0.0F;
+			case BASALT_COLUMNS -> misc.basaltColumns > 0.0F;
+			case PLATEAU -> preset.terrain().plateau.weight > 0.0F;
+			case CANYON -> preset.rivers().course.canyons > 0.0F;
+			case DELTA -> preset.rivers().deltas.chance > 0.0F;
+			case FJORD -> misc.fjords > 0.0F;
+			case ATOLL -> misc.atolls > 0.0F;
+			case OASIS -> misc.oases > 0.0F;
+		};
+	}
+
+	/** Null: none within the radius, or it was stopped before it found one */
+	@Nullable
+	public static Place find(GeneratorContext ctx, Kind kind, int x, int z, int radius, BooleanSupplier stopped) {
+		Heightmap heightmap = ctx.generator.getHeightmap();
+		switch (kind) {
+			case VOLCANO:
+				return scan(ctx, x, z, radius, 96, stopped, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					return cell.terrain == TerrainType.VOLCANO_CONE || cell.terrain == TerrainType.VOLCANO_CRATER || cell.terrain == TerrainType.VOLCANO_PIPE || cell.terrain == TerrainType.VOLCANO_SHORE;
+				});
+			case CALDERA_LAKE:
+			case LAVA_FLOW: {
+				var volcano = heightmap.volcanoes() == null ? null : heightmap.volcanoes().nearest(heightmap, x, z, radius, kind == Kind.CALDERA_LAKE, stopped);
+				if (volcano == null) {
+					return null;
+				}
+				if (volcano.caldera() != null) {
+					return new Place(Math.round(volcano.x()), volcano.caldera().level() + 1, Math.round(volcano.z()));
+				}
+				// beside the flow, not in the lava
+				float[] points = volcano.flows()[0].points();
+				int at = points.length / 4 / 4 * 4;
+				float dx = points[at + 4] - points[at], dz = points[at + 5] - points[at + 1], length = Math.max(0.01F, (float) Math.hypot(dx, dz)), off = points[at + 3] + 5.0F;
+				return at(ctx, Math.round(points[at] - dz / length * off), Math.round(points[at + 1] + dx / length * off));
+			}
+			case BASALT_COLUMNS: {
+				var field = heightmap.basaltColumns() == null ? null : heightmap.basaltColumns().nearest(heightmap, x, z, radius, stopped);
+				return field == null ? null : new Place(field.x(), at(ctx, field.x(), field.z()).y + Math.round(field.lift()) + 2, field.z());
+			}
+			case PLATEAU:
+				return scan(ctx, x, z, radius, 96, stopped, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					return cell.terrain == TerrainType.PLATEAU && cell.height > ctx.levels.water(45);
+				});
+			case CANYON: {
+				float wall = 20.0F * ctx.levels.unit;
+				Cell beside = new Cell();
+				return scan(ctx, x, z, radius, 96, stopped, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					return RiverRouter.isPlateau(cell.terrain) && cell.height > ctx.levels.water(18);
+				}, 12, 4, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					if (!cell.terrain.isRiver()) {
+						return false;
+					}
+					// walls on two sides across it
+					float height = cell.height + wall;
+					for (int i = 0; i < 4; i++) {
+						int dx = i == 1 ? 0 : 26, dz = i == 0 ? 0 : i == 3 ? -26 : 26;
+						heightmap.applyGround(beside.reset(), px + dx, pz + dz);
+						if (beside.height > height) {
+							heightmap.applyGround(beside.reset(), px - dx, pz - dz);
+							if (beside.height > height) {
+								return true;
+							}
+						}
+					}
+					return false;
+				});
+			}
+			case DELTA:
+				return scan(ctx, x, z, radius, 64, stopped, (cell, px, pz) -> {
+					heightmap.applyGround(cell.reset(), px, pz);
+					return cell.terrain == TerrainType.DELTA;
+				});
+			case FJORD:
+				return heightmap.fjords() == null ? null : scan(ctx, x, z, radius, 48, stopped, (cell, px, pz) -> {
+					if (!heightmap.fjords().near(px, pz, 0.0F)) {
+						return false;
+					}
+					heightmap.applyGround(cell.reset(), px, pz);
+					return cell.height < ctx.levels.water;
+				});
+			case ATOLL: {
+				float[] atoll = heightmap.atolls() == null ? null : heightmap.atolls().nearestWithin(x, z, radius, stopped);
+				return atoll == null ? null : at(ctx, Math.round(atoll[0]), Math.round(atoll[1]));
+			}
+			default: {
+				if (heightmap.oases() == null) {
+					return null;
+				}
+				// ring by ring: each square looks for its oasis once
+				Oases.Oasis best = null;
+				double nearest = radius;
+				for (int ring = 0; ring <= radius / Oases.CELL + 1 && (ring - 1) * Oases.CELL <= nearest && !stopped.getAsBoolean(); ring++) {
+					for (int j = -ring; j <= ring; j++) for (int i = -ring; i <= ring; i += Math.abs(j) == ring ? 1 : Math.max(1, 2 * ring)) {
+						Oases.Oasis oasis = heightmap.oases().at(heightmap, x + i * Oases.CELL, z + j * Oases.CELL);
+						if (oasis != null && Math.hypot(oasis.x() - x, oasis.z() - z) < nearest) {
+							nearest = Math.hypot(oasis.x() - x, oasis.z() - z);
+							best = oasis;
+						}
+					}
+				}
+				return best == null ? null : new Place(best.x(), best.level() + 1, best.z());
+			}
+		}
+	}
+
+	private static Place at(GeneratorContext ctx, int x, int z) {
+		Cell cell = new Cell();
+		ctx.generator.getHeightmap().applyGroundColumn(cell, x, z);
+		return new Place(x, Math.max(ctx.levels.scale(cell.height), ctx.levels.waterY) + 1, z);
+	}
+
+	@Nullable
+	private static Place scan(GeneratorContext ctx, int x, int z, int radius, int step, BooleanSupplier stopped, Test test) {
+		return scan(ctx, x, z, radius, step, stopped, test, 0, 0, null);
+	}
+
+	// squares around the place, one ring after another; around a place that passes, closer ones are tried with the second test
+	@Nullable
+	private static Place scan(GeneratorContext ctx, int x, int z, int radius, int step, BooleanSupplier stopped, Test test, int closeStep, int close, @Nullable Test second) {
+		Cell cell = new Cell();
+		int[] best = null;
+		double nearest = radius;
+		for (int ring = 0; ring * step <= nearest; ring++) {
+			for (int j = -ring; j <= ring; j++) {
+				if (stopped.getAsBoolean()) {
+					return null;
+				}
+				for (int i = -ring; i <= ring; i += Math.abs(j) == ring ? 1 : Math.max(1, 2 * ring)) {
+					int px = x + i * step, pz = z + j * step;
+					double distance = Math.hypot(px - x, pz - z);
+					if (distance - (second == null ? 0 : step) >= nearest || !test.at(cell, px, pz)) {
+						continue;
+					}
+					if (second == null) {
+						nearest = distance;
+						best = new int[] {px, pz};
+						continue;
+					}
+					for (int b = -close; b < close; b++) for (int a = -close; a < close; a++) {
+						double here = Math.hypot(px + a * closeStep - x, pz + b * closeStep - z);
+						if (here < nearest && second.at(cell, px + a * closeStep, pz + b * closeStep)) {
+							nearest = here;
+							best = new int[] {px + a * closeStep, pz + b * closeStep};
+						}
+					}
+				}
+			}
+		}
+		return best == null ? null : at(ctx, best[0], best[1]);
+	}
+}

@@ -23,7 +23,7 @@ import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Oases;
 
 /**
- * "rtf places atoll|oasis" (with -Drtf.selftest=true): the nearest one built: its blocks and biomes, a map from above with
+ * "rtf places atoll|oasis|..." (with -Drtf.selftest=true, also what "/reterraforged locate" knows): the nearest one built: its blocks and biomes, a map from above with
  * the water's depth (rtf-place-<kind>.png in the server's folder), and whether an oasis holds its water: a source block with
  * nothing solid or wet beside or under it would run out.
  */
@@ -59,7 +59,7 @@ public final class RTFPlacesTest {
 				z = Math.round(atoll[1]);
 				reach = Math.round(atoll[2] * 1.2F) + 40;
 			}
-		} else {
+		} else if (kind.equals("oasis")) {
 			var oasis = heightmap.oases() == null ? null : heightmap.oases().nearest(heightmap, 0, 0, 25);
 			if (oasis != null) {
 				x = oasis.x();
@@ -67,11 +67,44 @@ public final class RTFPlacesTest {
 				reach = 56;
 			}
 		}
+		var landmark = PlaceFinder.Kind.of(kind);
+		if (reach == 0 && landmark != null) {
+			long start = System.nanoTime();
+			var place = PlaceFinder.find(s.generatorContext(), landmark, 0, 0, 20000, () -> false);
+			RTFCommon.LOGGER.info("[RTF places] search for {}: {} in {} ms", kind, place, (System.nanoTime() - start) / 1000000L);
+			if (landmark == PlaceFinder.Kind.PLATEAU) {
+				// one with a second step, where it is not cold
+				var cell = new raccoonman.reterraforged.world.worldgen.cell.Cell();
+				float wall = 14.0F * s.generatorContext().levels.unit;
+				search:
+				for (int ring = 0; ring < 160; ring++) for (int i = -ring; i <= ring; i++) for (int side = 0; side < 4; side++) {
+					int px = (side < 2 ? i : side == 2 ? ring : -ring) * 64, pz = (side < 2 ? side == 0 ? ring : -ring : i) * 64;
+					heightmap.applyColumn(cell.reset(), px, pz, true);
+					if (cell.terrain != raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType.PLATEAU || cell.temperature < 0.0F || cell.altitudeBiome != 0 || cell.biome == raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType.DESERT || cell.riverMask < 0.8F || cell.height < s.generatorContext().levels.water(25)) continue;
+					float here = cell.height;
+					int high = 0, flat = 0;
+					for (int j = 0; j < 8; j++) {
+						heightmap.applyGround(cell.reset(), px + (int) (Math.cos(j * Math.PI / 4) * 24), pz + (int) (Math.sin(j * Math.PI / 4) * 24));
+						if (cell.height > here + wall) high++; else if (Math.abs(cell.height - here) < 0.3F * wall) flat++;
+					}
+					if (high >= 2 && flat >= 3) {
+						place = new PlaceFinder.Place(px, s.generatorContext().levels.scale(here) + 1, pz);
+						RTFCommon.LOGGER.info("[RTF places] plateau step at {}", place);
+						break search;
+					}
+				}
+			}
+			if (place != null) {
+				x = place.x();
+				z = place.z();
+				reach = landmark == PlaceFinder.Kind.BASALT_COLUMNS ? 48 : 150;
+			}
+		}
 		if (reach == 0) {
 			return "[RTF places] " + kind + " FAIL none near 0 0";
 		}
 		int cx0 = x - reach >> 4, cz0 = z - reach >> 4, chunks = (x + reach >> 4) - cx0 + 1, size = chunks * 16;
-		int sea = level.getSeaLevel(), leaks = 0, water = 0, land = 0, bare = 0, notBeach = 0, wetBiome = 0;
+		int sea = level.getSeaLevel(), leaks = 0, water = 0, land = 0, bare = 0, notBeach = 0, wetBiome = 0, lavas = 0, burns = 0;
 		int[][] ground = new int[size][size];
 		Map<String, Integer> tops = new TreeMap<>(), biomes = new TreeMap<>(), all = new TreeMap<>(), other = new TreeMap<>();
 		BufferedImage image = new BufferedImage(size * SCALE, size * SCALE, BufferedImage.TYPE_INT_RGB);
@@ -107,7 +140,37 @@ public final class RTFPlacesTest {
 			for (int y = floor + 1; y <= surface + 1 && y < floor + 90; y++) {
 				if (c.getFluidState(pos.set(px, y, pz)).is(Fluids.WATER)) wet++;
 			}
-			int col = top.getBlock().defaultMapColor().col;
+			boolean lava = false;
+			if (landmark == PlaceFinder.Kind.CALDERA_LAKE || landmark == PlaceFinder.Kind.LAVA_FLOW) {
+				// the lava and the lake hold: nothing beside or under a source is empty but what lies over more of the same
+				for (int y = surface + 1; y > surface - 24; y--) {
+					int fy = y;
+					var fluid = c.getFluidState(pos.set(px, y, pz));
+					if (fluid.isEmpty() || !fluid.isSource() || y <= sea) continue;
+					boolean hot = fluid.is(Fluids.LAVA);
+					// the game's own springs and ponds are elsewhere
+					var volcanoes = heightmap.volcanoes().around(heightmap, px, pz, px, pz);
+					if (!hot && volcanoes.stream().noneMatch((v) -> v.caldera() != null && fy <= v.caldera().level() && heightmap.volcanoes().fromWater(v.caldera(), px, pz) < 0.0F)) continue;
+					if (hot && volcanoes.stream().noneMatch((v) -> {
+						var area = raccoonman.reterraforged.world.worldgen.cell.heightmap.LavaFlows.area(v.flows(), px, pz, 1, 1.0F);
+						return area != null && area.fromLava(0) < 1.0F;
+					})) continue;
+					lava |= hot;
+					if (hot) lavas++; else water++;
+					if (a == 0 || b == 0 || a == size - 1 || b == size - 1) continue;
+					for (int[] side : SIDES) {
+						pos.set(px + side[0], y + side[1], pz + side[2]);
+						if (level.getBlockState(pos).isAir() && !(hot && level.getFluidState(pos.below()).is(Fluids.LAVA))) {
+							leaks++;
+							if (leaks < 6) RTFCommon.LOGGER.info("[RTF places] open side of {} at {}", hot ? "lava" : "water", pos);
+						}
+					}
+					if (hot) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = 0; dy <= 3; dy++) {
+						if (level.hasChunkAt(pos.set(px + dx, y + dy, pz + dz)) && level.getBlockState(pos).ignitedByLava()) { burns++; other.merge("burns " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath() + (dy < 2 ? " low" : " high"), 1, Integer::sum); }
+					}
+				}
+			}
+			int col = lava ? 0xFF7000 : top.getBlock().defaultMapColor().col;
 			int slope = b > 0 ? ground[a][b] - ground[a][b - 1] : 0;
 			float light = slope > 0 ? 1.12F : slope < 0 ? 0.82F : 1.0F, deep = Math.min(0.85F, wet == 0 ? 0.0F : 0.25F + wet * 0.02F);
 			int rgb = 0;
@@ -159,6 +222,6 @@ public final class RTFPlacesTest {
 		all.forEach((name, n) -> {
 			if (name.contains("coral") || name.contains("palm") || name.contains("log") || name.contains("leaves") || name.contains("sugar") || name.contains("grass") || name.contains("pickle")) plants.append(' ').append(name).append('=').append(n);
 		});
-		return String.format(Locale.ROOT, "[RTF places] %s %s at %d %d: ground %s biomes %s plants%s; islets %d columns, %d without sand, %d no beach %s, %d the sea's biome; oases %d: water %d, open sides %d, no open water in %d of %d columns", kind, (bare + notBeach + wetBiome) * 20 > land ? "FAIL islets (" + bare + " columns without sand, " + notBeach + " no beach, of " + land + ")" : leaks > 0 ? "FAIL leaks" : dry > 0 ? "FAIL dry" : "ok", x, z, tops, biomes, plants, land, bare, notBeach, other, wetBiome, oases, water, leaks, dry, pond);
+		return String.format(Locale.ROOT, "[RTF places] %s %s at %d %d: ground %s biomes %s plants%s; islets %d columns, %d without sand, %d no beach %s, %d the sea's biome; lava %d, %d that burn near it; oases %d: water %d, open sides %d, no open water in %d of %d columns", kind, (bare + notBeach + wetBiome) * 20 > land ? "FAIL islets (" + bare + " columns without sand, " + notBeach + " no beach, of " + land + ")" : leaks > 0 ? "FAIL leaks" : dry > 0 ? "FAIL dry" : "ok", x, z, tops, biomes, plants, land, bare, notBeach, other, wetBiome, lavas, burns, oases, water, leaks, dry, pond);
 	}
 }

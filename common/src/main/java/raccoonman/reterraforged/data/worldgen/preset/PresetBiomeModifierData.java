@@ -31,6 +31,8 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_OCEAN_FORMATIONS = createKey("add_ocean_formations");
 	public static final ResourceKey<BiomeModifier> ADD_OASES = createKey("add_oases");
 	public static final ResourceKey<BiomeModifier> ADD_ATOLL_REEFS = createKey("add_atoll_reefs");
+	public static final ResourceKey<BiomeModifier> ADD_VOLCANOES = createKey("add_volcanoes");
+	public static final ResourceKey<BiomeModifier> ADD_PLATEAU_GARDENS = createKey("add_plateau_gardens");
 	public static final ResourceKey<BiomeModifier> ADD_OASIS_PLANTS = createKey("add_oasis_plants");
 	public static final ResourceKey<BiomeModifier> ADD_ICE_SHEETS = createKey("add_ice_sheets");
 	public static final ResourceKey<BiomeModifier> ADD_WINDFALL = createKey("add_windfall");
@@ -212,6 +214,12 @@ public class PresetBiomeModifierData {
 		}
 		if(miscellaneous.atolls > 0.0F) {
 			ctx.register(ADD_ATOLL_REEFS, prepend(GenerationStep.Decoration.VEGETAL_DECORATION, placedFeatures.getOrThrow(PresetPlacedFeatures.ATOLL_REEFS)));
+		}
+		if(miscellaneous.hasVolcanoFeatures()) {
+			ctx.register(ADD_VOLCANOES, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.VOLCANOES)));
+		}
+		if(miscellaneous.plateauTiers > 0.0F) {
+			ctx.register(ADD_PLATEAU_GARDENS, prepend(GenerationStep.Decoration.VEGETAL_DECORATION, placedFeatures.getOrThrow(PresetPlacedFeatures.PLATEAU_GARDENS)));
 		}
 		if(miscellaneous.oases > 0.0F) {
 			// the pond before all else; the palms before the plants, which then grow around them

@@ -43,6 +43,9 @@ public class TerrainType {
     public static final Terrain VOLCANO_SLOPE = registerVolcano("volcano_slope", TerrainCategory.HIGHLAND);
     public static final Terrain VOLCANO_CONE = registerVolcano("volcano_cone", TerrainCategory.HIGHLAND);
     public static final Terrain VOLCANO_CRATER = registerVolcano("volcano_crater", TerrainCategory.HIGHLAND);
+    // a caldera's lake (high above the sea) and the ground at its water (Volcanoes)
+    public static final Terrain VOLCANO_LAKE = registerVolcano("volcano_lake", TerrainCategory.HIGHLAND);
+    public static final Terrain VOLCANO_SHORE = registerVolcano("volcano_shore", TerrainCategory.HIGHLAND);
 
     public static void forEach(Consumer<Terrain> action) {
         TerrainType.REGISTRY.forEach(action);
