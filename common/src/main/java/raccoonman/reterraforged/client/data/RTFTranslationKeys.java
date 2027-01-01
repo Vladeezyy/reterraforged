@@ -20,6 +20,11 @@ public final class RTFTranslationKeys {
 	public static final String GUI_CREATE_WORLD_SETTINGS_TOOLTIP = resolve("gui.createWorld.settings.tooltip");
 	public static final String GUI_CREATE_WORLD_PRESET = resolve("gui.createWorld.preset");
 	public static final String GUI_CREATE_WORLD_VANILLA = resolve("gui.createWorld.vanilla");
+	public static final String GUI_MOD_WARNING_TITLE = resolve("gui.modWarning.title");
+	public static final String GUI_MOD_WARNING_TERRAIN = resolve("gui.modWarning.terrain");
+	public static final String GUI_MOD_WARNING_TERRAIN_UNKNOWN = resolve("gui.modWarning.terrainUnknown");
+	public static final String GUI_MOD_WARNING_SLOW_CREATION = resolve("gui.modWarning.slowCreation");
+	public static final String GUI_MOD_WARNING_HINT = resolve("gui.modWarning.hint");
 	public static final String GUI_CREATE_WORLD_APPLY_FAILED = resolve("gui.createWorld.applyFailed");
 	public static final String GUI_TAB_PRESETS = resolve("gui.tab.presets");
 	public static final String GUI_TAB_WORLD = resolve("gui.tab.world");

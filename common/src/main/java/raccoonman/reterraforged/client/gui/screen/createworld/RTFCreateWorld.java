@@ -33,6 +33,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.world.flag.FeatureFlags;
 import raccoonman.reterraforged.client.data.RTFTranslationKeys;
 import raccoonman.reterraforged.client.gui.Toasts;
 import raccoonman.reterraforged.client.gui.screen.presetconfig.PresetConfigScreen;
@@ -40,6 +41,7 @@ import raccoonman.reterraforged.concurrent.LatestTask;
 import raccoonman.reterraforged.data.worldgen.PresetExport;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Preset;
 import raccoonman.reterraforged.data.worldgen.preset.settings.Presets;
+import raccoonman.reterraforged.platform.ModLoaderUtil;
 import raccoonman.reterraforged.registries.RTFRegistries;
 
 /**
@@ -99,7 +101,16 @@ public final class RTFCreateWorld {
 	public static boolean isEnabled(CreateWorldScreen screen) {
 		// the preset in the screen's registries, whichever pack brought it: an exported preset chosen on the Data Packs
 		// screen, under its own name, was shown as vanilla generation
-		return screen.getUiState().getSettings().worldgenLoadContext().registry(RTFRegistries.PRESET).map((presets) -> presets.containsKey(Preset.KEY)).orElse(false);
+		return hasPreset(screen.getUiState().getSettings().worldgenLoadContext());
+	}
+
+	public static boolean hasPreset(RegistryAccess registries) {
+		return registries.lookup(RTFRegistries.PRESET).flatMap((presets) -> presets.get(Preset.KEY)).isPresent();
+	}
+
+	// the game's experimental features (a datapack the player chose) still get its question
+	public static boolean isOnlyPresetExperimental(CreateWorldScreen screen) {
+		return isEnabled(screen) && !FeatureFlags.isExperimental(screen.getUiState().getSettings().dataConfiguration().enabledFeatures());
 	}
 
 	// an export for the screen is on its way (the tests wait for it)
@@ -316,12 +327,29 @@ public final class RTFCreateWorld {
 		layout.addChild(settings, rows[0] + 1, 0, layout.newCellSettings().alignHorizontallyCenter());
 		layout.addChild(status, rows[0] + 2, 0, layout.newCellSettings().alignHorizontallyCenter());
 		settings.active = enabled;
+		StringWidget warning = new StringWidget(210, 9, Component.empty(), minecraft.font);
+		layout.addChild(warning, rows[0] + 3, 0, layout.newCellSettings().alignHorizontallyCenter());
+		warn(warning, screen, enabled);
+		RegistryAccess[] warned = { screen.getUiState().getSettings().worldgenLoadContext() };
 		screen.getUiState().addListener((state) -> {
 			boolean on = isEnabled(screen);
 			generation.setValue(on);
 			settings.active = on;
 			status.setMessage(status(screen, on));
+			// the listener runs for every letter of the world's name
+			if (warned[0] != state.getSettings().worldgenLoadContext()) {
+				warned[0] = state.getSettings().worldgenLoadContext();
+				warn(warning, screen, on);
+			}
 		});
+	}
+
+	// the mods that spoil a ReTerraForged world, in the tooltip of one line; nothing is blocked
+	private static void warn(StringWidget warning, CreateWorldScreen screen, boolean enabled) {
+		List<Component> lines = enabled ? ModWarnings.find(ModLoaderUtil::isLoaded, screen.getUiState().getSettings().worldgenLoadContext()) : List.of();
+		warning.visible = !lines.isEmpty();
+		warning.setMessage(lines.isEmpty() ? Component.empty() : ModWarnings.title(lines));
+		warning.setTooltip(lines.isEmpty() ? null : Tooltip.create(ModWarnings.tooltip(lines)));
 	}
 
 	private static Component status(CreateWorldScreen screen, boolean enabled) {

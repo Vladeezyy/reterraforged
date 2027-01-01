@@ -472,9 +472,9 @@ public final class RTFGuiTest {
 			}
 			case 12 -> {
 				if (mc.player == null) {
-					// a question before the world is made (experimental settings): answered as a player does, logged
+					// the "experimental settings" question is not asked for a world with our preset (MixinWorldOpenFlows)
 					if (mc.screen instanceof ConfirmScreen confirm && timeout % 20 == 0) {
-						log("{}: {}", name(mc.screen), confirm.getTitle().getString());
+						fail("a question before a ReTerraForged world is made: " + confirm.getTitle().getString());
 						RTFClientTest.confirm(mc.screen);
 					}
 					if (--timeout <= 0) {
