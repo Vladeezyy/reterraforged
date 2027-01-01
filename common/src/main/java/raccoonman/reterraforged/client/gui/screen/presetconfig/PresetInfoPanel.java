@@ -47,6 +47,8 @@ final class PresetInfoPanel {
 	private int boxWidth, boxHeight, mapSize;
 	@Nullable
 	private String drawn;
+	// the frames with room for a map and none in it
+	private int emptyFrames;
 
 	PresetInfoPanel(PresetMaps<PresetMapDrawer.Input> maps) {
 		this.maps = maps;
@@ -63,6 +65,10 @@ final class PresetInfoPanel {
 	/** The selected preset's map is on the screen (the GUI test waits for it) */
 	boolean mapShown() {
 		return this.shown != null && this.shown.mapKey().equals(this.drawn);
+	}
+
+	int emptyFrames() {
+		return this.emptyFrames;
 	}
 
 	boolean mapFailed() {
@@ -112,13 +118,19 @@ final class PresetInfoPanel {
 		this.mapSize = size;
 		if(size >= MIN_MAP) {
 			int left = x + (width - size) / 2;
-			// the same box while the picture is made: nothing below it moves when it comes
+			// the same box before the first picture: nothing below it moves when it comes
 			graphics.fill(left, top, left + size, top + size, BACKGROUND);
 			int[] picture = this.maps.get(shown.mapKey(), shown.input());
 			if(picture != null) {
 				this.upload(shown.mapKey(), picture);
+			}
+			// the map before stays until the next one is made: an empty box in between flickered at each click. Not for a
+			// preset whose map could not be made, it would be another's for good
+			if(this.uploaded != null && !this.mapFailed()) {
 				graphics.blit(RenderPipelines.GUI_TEXTURED, this.textureId, left + 1, top + 1, 0, 0, size - 2, size - 2, size - 2, size - 2);
-				this.drawn = shown.mapKey();
+				this.drawn = this.uploaded;
+			} else {
+				this.emptyFrames++;
 			}
 			graphics.renderOutline(left, top, size, size, FRAME);
 			top += size + 4;
