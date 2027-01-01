@@ -24,6 +24,7 @@ public class RTFFeatures {
 	public static final Feature<OasisFeature.Config> OASIS = register("oasis", new OasisFeature(OasisFeature.Config.CODEC));
 	public static final Feature<NoneFeatureConfiguration> VOLCANO = register("volcano", new VolcanoFeature(NoneFeatureConfiguration.CODEC));
 	public static final Feature<NoneFeatureConfiguration> ROCKS = register("rocks", new raccoonman.reterraforged.world.worldgen.rock.RocksFeature(NoneFeatureConfiguration.CODEC));
+	public static final Feature<NoneFeatureConfiguration> WATERS = register("waters", new raccoonman.reterraforged.world.worldgen.water.WatersFeature(NoneFeatureConfiguration.CODEC));
 	public static final Feature<NoneFeatureConfiguration> PLATEAU_GARDENS = register("plateau_gardens", new PlateauGardensFeature(NoneFeatureConfiguration.CODEC));
 	public static final Feature<BeachesFeature.Config> BEACHES = register("beaches", new BeachesFeature(BeachesFeature.Config.CODEC));
 	
