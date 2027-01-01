@@ -21,6 +21,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_CREATE_WORLD_PRESET = resolve("gui.createWorld.preset");
 	public static final String GUI_CREATE_WORLD_VANILLA = resolve("gui.createWorld.vanilla");
 	public static final String GUI_MOD_WARNING_TITLE = resolve("gui.modWarning.title");
+	public static final String GUI_MOD_WARNING_UNKNOWN = resolve("gui.modWarning.unknown");
 	public static final String GUI_MOD_WARNING_TERRAIN = resolve("gui.modWarning.terrain");
 	public static final String GUI_MOD_WARNING_TERRAIN_UNKNOWN = resolve("gui.modWarning.terrainUnknown");
 	public static final String GUI_MOD_WARNING_SLOW_CREATION = resolve("gui.modWarning.slowCreation");
