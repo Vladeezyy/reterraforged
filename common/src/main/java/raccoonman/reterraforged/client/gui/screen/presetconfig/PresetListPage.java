@@ -437,6 +437,10 @@ public class PresetListPage extends BisectedPage<PresetConfigScreen, PresetEntry
 		return this.screen.infoPanel.mapShown();
 	}
 
+	public int infoEmptyFrames() {
+		return this.screen.infoPanel.emptyFrames();
+	}
+
 	public boolean infoMapFailed() {
 		return this.screen.infoPanel.mapFailed();
 	}
