@@ -101,7 +101,15 @@ public final class RTFPlacesTest {
 			if (place != null) {
 				x = place.x();
 				z = place.z();
-				reach = landmark == PlaceFinder.Kind.BASALT_COLUMNS ? 48 : 150;
+				reach = switch (landmark) {
+					case BASALT_COLUMNS, LAND_ARCH, JUNGLE_PILLARS, ROCK_SPIRES, MUSHROOM_ROCKS -> 48;
+					case UNDERCUT_CLIFF -> 64;
+					default -> 150;
+				};
+				if (reach == 48 && landmark != PlaceFinder.Kind.BASALT_COLUMNS) {
+					// the answer is a place beside it
+					x -= raccoonman.reterraforged.world.worldgen.rock.RockShape.REACH;
+				}
 			}
 		}
 		if (reach == 0) {
@@ -176,6 +184,24 @@ public final class RTFPlacesTest {
 						if (level.hasChunkAt(pos.set(px + dx, y + dy, pz + dz)) && level.getBlockState(pos).ignitedByLava()) { burns++; other.merge("burns " + BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath() + (dy < 2 ? " low" : " high"), 1, Integer::sum); }
 					}
 				}
+			}
+			if (landmark == PlaceFinder.Kind.UNDERCUT_CLIFF && a > 0 && b > 0 && a < size - 1 && b < size - 1) {
+				// under the overhangs: the sea does not run into a cave
+				int roof = 0;
+				for (int y = sea - 5; y < floor; y++) {
+					boolean open = c.getBlockState(pos.set(px, y, pz)).isAir(), source = c.getFluidState(pos).is(Fluids.WATER);
+					if (open && y >= sea) roof++;
+					// above the sea there are springs
+					if (!source || y > sea) continue;
+					water++;
+					for (int[] side : SIDES) {
+						if (level.getBlockState(pos.set(px + side[0], y + side[1], pz + side[2])).isAir()) {
+							leaks++;
+							if (leaks < 6) RTFCommon.LOGGER.info("[RTF places] open side of water at {}", pos);
+						}
+					}
+				}
+				if (roof > 0) tops.merge("(under a roof)", 1, Integer::sum);
 			}
 			int col = lava ? 0xFF7000 : top.getBlock().defaultMapColor().col;
 			int slope = b > 0 ? ground[a][b] - ground[a][b - 1] : 0;
