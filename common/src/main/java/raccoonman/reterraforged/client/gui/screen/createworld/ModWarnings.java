@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -32,21 +33,25 @@ public final class ModWarnings {
 	private record Entry(String id, String name, String reason) {
 	}
 
-	/** One line per problem, empty without one */
-	public static List<Component> find(Predicate<String> loaded, RegistryAccess registries) {
-		List<Component> lines = new ArrayList<>();
+	/** What the line names and what its tooltip says about it */
+	public record Warning(Component name, Component text) {
+	}
+
+	/** One per problem, empty without one */
+	public static List<Warning> find(Predicate<String> loaded, RegistryAccess registries) {
+		List<Warning> warnings = new ArrayList<>();
 		boolean terrain = false;
 		for (Entry entry : KNOWN) {
 			if (loaded.test(entry.id())) {
-				lines.add(Component.translatable(entry.reason(), entry.name()));
+				warnings.add(new Warning(Component.literal(entry.name()), Component.translatable(entry.reason(), entry.name())));
 				terrain |= entry.reason().equals(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN);
 			}
 		}
 		// any other mod or datapack with overworld noise settings of its own on top of the preset's
 		if (!terrain && isTerrainReplaced(registries)) {
-			lines.add(Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNKNOWN));
+			warnings.add(new Warning(Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_UNKNOWN), Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNKNOWN)));
 		}
-		return lines;
+		return warnings;
 	}
 
 	private static boolean isTerrainReplaced(RegistryAccess registries) {
@@ -64,14 +69,23 @@ public final class ModWarnings {
 		}).isPresent();
 	}
 
-	public static Component title(List<Component> lines) {
-		return Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, lines.size()).withStyle(ChatFormatting.GOLD);
+	/** The names, or how many when they do not fit */
+	public static Component title(List<Warning> warnings, Font font, int width) {
+		MutableComponent names = Component.empty();
+		for (Warning warning : warnings) {
+			if (warning != warnings.get(0)) {
+				names.append(", ");
+			}
+			names.append(warning.name());
+		}
+		Component title = Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, names).withStyle(ChatFormatting.GOLD);
+		return font.width(title) <= width ? title : Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, warnings.size()).withStyle(ChatFormatting.GOLD);
 	}
 
-	public static Component tooltip(List<Component> lines) {
+	public static Component tooltip(List<Warning> warnings) {
 		MutableComponent text = Component.empty();
-		for (Component line : lines) {
-			text.append(line).append("\n\n");
+		for (Warning warning : warnings) {
+			text.append(warning.text()).append("\n\n");
 		}
 		return text.append(Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_HINT).withStyle(ChatFormatting.GRAY));
 	}
