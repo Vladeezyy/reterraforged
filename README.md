@@ -58,8 +58,9 @@ on protected branches `release/<version>-<minecraft>` (for example `release/0.0.
 ## Usage
 
 **Singleplayer.** Create World: ReTerraForged is on by default with the Default preset. To pick another preset or change
-settings, press **ReTerraForged Settings** on the Game tab, then Done. The experimental settings warning is expected,
-press Proceed.
+settings, press **ReTerraForged Settings** on the Game tab, then Done. Since 0.0.50 the
+game no longer asks about experimental settings for a ReTerraForged world (0.0.49 and older: press Proceed). A yellow line
+on the Game tab names installed mods with known problems; the world can be made all the same.
 
 **Server.** For a new world, put the datapack `reterraforged-preset-<Minecraft version>.zip` (from the release) into
 `world/datapacks/` before the first start. Your own preset can be exported with the "Export As Datapack" button on the
@@ -938,6 +939,8 @@ them without a crash.
 | **YUNG's** (Dungeons, Mineshafts, Strongholds, Ocean Monuments, Desert and Jungle Temples, Witch Huts, Bridges, Extras), **When Dungeons Arise**, **Towns and Towers**, **Dungeons and Taverns**, **ChoiceTheorem's Overhauled Village**, **Structory** and its **Towers**, **Explorify**, **Moog's Voyager Structures**, **Trek**, **Philip's Ruins**, **Villages & Pillages**, **Waystones** | together on 1.21.1 NeoForge | works, their structures generate; those that need a beach are rarer than in a vanilla world: with the Beach Width of the Default preset (0.0.49) buried treasure and beached shipwrecks come about half as often, without it 10 to 20 times less often |
 | **Cobblemon** | 1.8.4 on 1.21.1 NeoForge | works, Pokémon spawn in every biome as in a vanilla world |
 | **L_Ender's Cataclysm**, **Mowzie's Mobs**, **Naturalist**, **Friends & Foes**, **Creeper Overhaul**, **Enderman Overhaul**, **Species**, **Critters and Companions**, **Hybrid Aquatic**, **Mutant Monsters**, **Wilder Nature**, **Illager Invasion**, **Aquamirae**, **Spawn**, **Legendary Monsters**, **Bosses of Mass Destruction**, **Deeper and Darker**, **The Graveyard**, **Ribbits**, **Guard Villagers** | together on 1.21.1 NeoForge | works, their mobs find places to spawn; the Naga of Mowzie's Mobs (stony shores from Y 68 up) found none in the test, lower its `height_min` |
+| **Large Ore Deposits** (with ForgeEndertech) | 9.1.7.1 on 1.21.1 and 26.4.1.0 on 26.4.1 (NeoForge) | works; on 1.21.1 measured: its deposits generate as often as in a vanilla world. The flowers that mark them grow only on grass, so there are none on beaches and in the sea |
+| **Tectonic** | 3.0.28 on 1.21.1 NeoForge | not together: both make the terrain. In singleplayer the world gets ReTerraForged's. On a server Tectonic's datapack is loaded after the preset and replaces it; for ReTerraForged's land set `initial-enabled-packs=vanilla,mod_data,tectonic,file/reterraforged-preset.zip` (your preset's file name) in `server.properties` before the first start |
 | **RoadWeaver**, **Featurify**, **Structure Compass** | 1.21.1 NeoForge | works; RoadWeaver takes about a minute when a world is made |
 | **Biome Sizes** | 1.6 on 1.21.1 NeoForge | loads, but does not change ReTerraForged's overworld: set the biome size in the preset |
 | **Biomes O' Plenty**, **Terralith** | together on 1.21.1 to 26.3 (NeoForge and Fabric) | works, their biomes generate |
@@ -1238,8 +1241,9 @@ License: **LGPL-3.0-only** ([LICENSE](LICENSE), with the GPL-3.0 text in [COPYIN
 ## Как пользоваться
 
 **Одиночная игра.** При создании мира ReTerraForged включён сразу, с пресетом «По умолчанию». Чтобы выбрать другой
-пресет или изменить настройки, нажмите **«Настройки ReTerraForged»** на вкладке «Игра», затем «Готово». Предупреждение
-об экспериментальных настройках — нормально, нажмите «Продолжить».
+пресет или изменить настройки, нажмите **«Настройки ReTerraForged»** на вкладке «Игра», затем «Готово». С 0.0.50
+игра больше не спрашивает об экспериментальных настройках для мира ReTerraForged (в 0.0.49 и старше нажмите «Продолжить»).
+Жёлтая строка на вкладке «Игра» называет установленные моды с известными проблемами; создать мир она не мешает.
 
 **Сервер.** Для нового мира положите датапак `reterraforged-preset-<версия Minecraft>.zip` (из релиза) в
 `world/datapacks/` до первого запуска. Свой пресет можно выгрузить кнопкой «Экспорт в датапак» на экране пресетов. Датапак, выгруженный этой версией, работает на NeoForge и на Fabric. Выгруженный на NeoForge более старой версией работает и на Fabric; выгруженный на Fabric более старой версией не получает модификаторов биомов на NeoForge (см. «Известные ограничения»).
@@ -2047,6 +2051,8 @@ y 0, так что рельеф не меняется. Чанки, создан�
 | **YUNG's** (Dungeons, Mineshafts, Strongholds, Ocean Monuments, Desert and Jungle Temples, Witch Huts, Bridges, Extras), **When Dungeons Arise**, **Towns and Towers**, **Dungeons and Taverns**, **ChoiceTheorem's Overhauled Village**, **Structory** and its **Towers**, **Explorify**, **Moog's Voyager Structures**, **Trek**, **Philip's Ruins**, **Villages & Pillages**, **Waystones** | вместе на 1.21.1 NeoForge | работают, их структуры появляются; те, которым нужен пляж, встречаются реже, чем в ванильном мире: с шириной пляжей из пресета Default (0.0.49) клады и корабли на берегу попадаются примерно вдвое реже, без неё в 10–20 раз |
 | **Cobblemon** | 1.8.4 на 1.21.1 NeoForge | работает, покемоны появляются во всех биомах, как в ванильном мире |
 | **L_Ender's Cataclysm**, **Mowzie's Mobs**, **Naturalist**, **Friends & Foes**, **Creeper Overhaul**, **Enderman Overhaul**, **Species**, **Critters and Companions**, **Hybrid Aquatic**, **Mutant Monsters**, **Wilder Nature**, **Illager Invasion**, **Aquamirae**, **Spawn**, **Legendary Monsters**, **Bosses of Mass Destruction**, **Deeper and Darker**, **The Graveyard**, **Ribbits**, **Guard Villagers** | вместе на 1.21.1 NeoForge | работают, их мобам есть где появиться; нага из Mowzie's Mobs (каменистый берег от высоты 68) в проверке места не нашла, уменьшите её `height_min` |
+| **Large Ore Deposits** (с ForgeEndertech) | 9.1.7.1 на 1.21.1 и 26.4.1.0 на 26.4.1 (NeoForge) | работает; на 1.21.1 измерено: залежи встречаются так же часто, как в ванильном мире. Цветы-указатели растут только на траве, поэтому на пляжах и в море их нет |
+| **Tectonic** | 3.0.28 на 1.21.1 NeoForge | вместе не нужны: оба строят рельеф. В одиночной игре мир получает рельеф ReTerraForged. На сервере датапак Tectonic загружается после пресета и заменяет его; чтобы остался рельеф ReTerraForged, до первого запуска укажите в `server.properties` `initial-enabled-packs=vanilla,mod_data,tectonic,file/reterraforged-preset.zip` (имя файла вашего пресета) |
 | **RoadWeaver**, **Featurify**, **Structure Compass** | 1.21.1 NeoForge | работают; RoadWeaver около минуты считает при создании мира |
 | **Biome Sizes** | 1.6 на 1.21.1 NeoForge | запускается, но верхний мир ReTerraForged не меняет: размер биомов задаётся в пресете |
 | **Biomes O' Plenty**, **Terralith** | вместе на 1.21.1–26.3 (NeoForge и Fabric) | работают, их биомы появляются |
