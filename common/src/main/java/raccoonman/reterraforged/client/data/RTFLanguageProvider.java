@@ -138,6 +138,7 @@ public final class RTFLanguageProvider {
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TITLE, "⚠ Known problems: %s");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_UNKNOWN, "another mod");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN, "%s makes the terrain itself: the world gets its land, not ReTerraForged's. Use only one of them.");
+			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNUSED, "%s makes the terrain itself, and a ReTerraForged world does not use its land. Use only one of them.");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNKNOWN, "Another mod or datapack makes the terrain itself: the world will not have ReTerraForged's land.");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_SLOW_CREATION, "%s: creating the world stops for one to two minutes. The game is not frozen, wait.");
 			this.add(RTFTranslationKeys.GUI_MOD_WARNING_HINT, "The world can be made all the same.");

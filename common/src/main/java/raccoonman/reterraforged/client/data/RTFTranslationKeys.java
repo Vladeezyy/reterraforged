@@ -23,6 +23,7 @@ public final class RTFTranslationKeys {
 	public static final String GUI_MOD_WARNING_TITLE = resolve("gui.modWarning.title");
 	public static final String GUI_MOD_WARNING_UNKNOWN = resolve("gui.modWarning.unknown");
 	public static final String GUI_MOD_WARNING_TERRAIN = resolve("gui.modWarning.terrain");
+	public static final String GUI_MOD_WARNING_TERRAIN_UNUSED = resolve("gui.modWarning.terrainUnused");
 	public static final String GUI_MOD_WARNING_TERRAIN_UNKNOWN = resolve("gui.modWarning.terrainUnknown");
 	public static final String GUI_MOD_WARNING_SLOW_CREATION = resolve("gui.modWarning.slowCreation");
 	public static final String GUI_MOD_WARNING_HINT = resolve("gui.modWarning.hint");
