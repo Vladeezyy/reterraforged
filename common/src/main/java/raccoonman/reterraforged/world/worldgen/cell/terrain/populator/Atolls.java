@@ -125,6 +125,17 @@ public final class Atolls {
 		return atoll != null && (x - atoll.x) * (x - atoll.x) + (z - atoll.z) * (z - atoll.z) < atoll.radius * atoll.radius * (1.0F + WAVES) * (1.0F + WAVES);
 	}
 
+	/** Whether anything of one is within the distance: x, z in the terrain's scale, at most a square away */
+	boolean isNear(float x, float z, float distance) {
+		for (int i = 0; i < 9; i++) {
+			Atoll atoll = this.at(x + (i % 3 - 1) * CELL, z + (i / 3 - 1) * CELL);
+			if (atoll != null && Math.hypot(atoll.x - x, atoll.z - z) < distance + REACH) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Whether corals grow at the block: on the reef and the upper part of its slope */
 	public boolean isReef(int blockX, int blockZ) {
 		float x = blockX * this.frequency, z = blockZ * this.frequency;

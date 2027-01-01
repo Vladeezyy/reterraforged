@@ -292,4 +292,25 @@ public final class RockShape {
 		}
 		return shape;
 	}
+
+	/** Spires of ice, straight and sharp, that lean out from the highest in the middle, with shards at their feet */
+	public static RockShape ice(float x, float z, int seed, Ground ground) {
+		Random random = new Random(seed * 31L + 23);
+		RockShape shape = new RockShape(x, z, seed, 9.0F, 0.15F, 1.1F, 0.2F);
+		int count = 3 + random.nextInt(5), shards = 4 + random.nextInt(7);
+		float tallest = 22.0F + random.nextFloat() * 24.0F, turn = random.nextFloat() * 6.2831855F;
+		for (int i = 0; i < count + shards; i++) {
+			boolean shard = i >= count;
+			float height = shard ? 3.0F + random.nextFloat() * 6.0F : tallest * (i == 0 ? 1.0F : 0.35F + random.nextFloat() * 0.45F);
+			float angle = turn + i * 2.4F + random.nextFloat() * 0.5F, away = i == 0 ? random.nextFloat() * 2.0F : shard ? 7.0F + random.nextFloat() * 15.0F : 5.0F + random.nextFloat() * 10.0F;
+			float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle), lean = height * (i == 0 ? 0.05F : shard ? 0.35F : 0.1F + random.nextFloat() * 0.14F);
+			float px = x + cos * away, pz = z + sin * away, at = ground.at(px, pz), r = shard ? 1.1F + height * 0.09F : 1.9F + height * 0.085F;
+			shape.add(px, at - 9.0F, pz, r * 1.2F, px, at, pz, r, 1.0F);
+			// a shoulder, then the point
+			float mid = 0.5F + random.nextFloat() * 0.15F, mx = px + cos * lean * mid, mz = pz + sin * lean * mid, my = at + height * mid;
+			shape.add(px, at, pz, r, mx, my, mz, r * 0.72F, 1.0F);
+			shape.add(mx, my, mz, r * 0.72F, px + cos * lean, at + height, pz + sin * lean, 0.35F, 1.0F);
+		}
+		return shape;
+	}
 }
