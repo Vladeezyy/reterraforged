@@ -40,6 +40,8 @@ public class PresetPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> OCEAN_FORMATIONS = createKey("ocean_formations");
 	public static final ResourceKey<PlacedFeature> OASES = createKey("oases");
 	public static final ResourceKey<PlacedFeature> ATOLL_REEFS = createKey("atoll_reefs");
+	public static final ResourceKey<PlacedFeature> VOLCANOES = createKey("volcanoes");
+	public static final ResourceKey<PlacedFeature> PLATEAU_GARDENS = createKey("plateau_gardens");
 	public static final ResourceKey<PlacedFeature> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<PlacedFeature> ICE_SHEETS = createKey("ice_sheets");
 	public static final ResourceKey<PlacedFeature> WINDFALL = createKey("windfall");
@@ -128,6 +130,12 @@ public class PresetPlacedFeatures {
 
 		if(miscellaneous.atolls > 0.0F) {
 			PlacementUtils.register(ctx, ATOLL_REEFS, features.getOrThrow(PresetConfiguredFeatures.ATOLL_REEFS));
+		}
+		if(miscellaneous.hasVolcanoFeatures()) {
+			PlacementUtils.register(ctx, VOLCANOES, features.getOrThrow(PresetConfiguredFeatures.VOLCANOES));
+		}
+		if(miscellaneous.plateauTiers > 0.0F) {
+			PlacementUtils.register(ctx, PLATEAU_GARDENS, features.getOrThrow(PresetConfiguredFeatures.PLATEAU_GARDENS));
 		}
 		if(miscellaneous.oases > 0.0F) {
 			PlacementUtils.register(ctx, OASES, features.getOrThrow(PresetConfiguredFeatures.OASES));

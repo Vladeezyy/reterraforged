@@ -64,7 +64,7 @@ public class MiscellaneousSettings {
 		settings.boulders = boulders;
 		return settings;
 	}));
-	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	private static final MapCodec<MiscellaneousSettings> THIRD_FIELDS = RecordCodecBuilder.mapCodec(instance -> instance.group(
 		SECOND_FIELDS.forGetter((s) -> s),
 		// added in 0.0.43 (#65, #66, #67, #69), 0 (none) for presets saved before
 		Codec.FLOAT.optionalFieldOf("dunes", 0.0F).forGetter((s) -> s.dunes),
@@ -94,6 +94,20 @@ public class MiscellaneousSettings {
 		settings.atolls = atolls;
 		settings.oases = oases;
 		settings.beachWidth = beachWidth;
+		return settings;
+	}));
+	public static final Codec<MiscellaneousSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		THIRD_FIELDS.forGetter((s) -> s),
+		// added in 0.0.50, 0 (none) for presets saved before
+		Codec.FLOAT.optionalFieldOf("calderaLakes", 0.0F).forGetter((s) -> s.calderaLakes),
+		Codec.FLOAT.optionalFieldOf("lavaFlows", 0.0F).forGetter((s) -> s.lavaFlows),
+		Codec.FLOAT.optionalFieldOf("basaltColumns", 0.0F).forGetter((s) -> s.basaltColumns),
+		Codec.FLOAT.optionalFieldOf("plateauTiers", 0.0F).forGetter((s) -> s.plateauTiers)
+	).apply(instance, (settings, calderaLakes, lavaFlows, basaltColumns, plateauTiers) -> {
+		settings.calderaLakes = calderaLakes;
+		settings.lavaFlows = lavaFlows;
+		settings.basaltColumns = basaltColumns;
+		settings.plateauTiers = plateauTiers;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -154,6 +168,13 @@ public class MiscellaneousSettings {
 	public float oases = 0.0F;
 	// WideBeaches: how wide the beaches of the continents' low coasts are, 0 as narrow as they were
 	public float beachWidth = 0.0F;
+	// Volcanoes: the share of the volcanoes with a lake in a caldera; of the others, the share with lava flows
+	public float calderaLakes = 0.0F;
+	public float lavaFlows = 0.0F;
+	// BasaltColumns: the share of the places on volcanoes and on the coasts beside them that have a field of columns
+	public float basaltColumns = 0.0F;
+	// Populators.makePlateau: the share of the plateaus' tops with a second step on them
+	public float plateauTiers = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateTreeFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -242,7 +263,15 @@ public class MiscellaneousSettings {
 		copy.atolls = this.atolls;
 		copy.oases = this.oases;
 		copy.beachWidth = this.beachWidth;
+		copy.calderaLakes = this.calderaLakes;
+		copy.lavaFlows = this.lavaFlows;
+		copy.basaltColumns = this.basaltColumns;
+		copy.plateauTiers = this.plateauTiers;
 		return copy;
+	}
+
+	public boolean hasVolcanoFeatures() {
+		return this.calderaLakes > 0.0F || this.lavaFlows > 0.0F || this.basaltColumns > 0.0F;
 	}
 
 	public boolean hasBeaches() {

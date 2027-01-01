@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.RandomState;
 import raccoonman.reterraforged.data.worldgen.preset.PresetPlacedFeatures;
@@ -15,6 +16,7 @@ import raccoonman.reterraforged.world.worldgen.OverworldRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.Cell;
+import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
 
@@ -63,7 +65,12 @@ public final class FarLand {
 			return found;
 		}
 		// DH has just asked the density functions about this place: the thread's cache has its cell
-		int y = context.levels.scale(CellSampler.cell(context.lookup, x, z).height) + 1;
+		Cell cell = CellSampler.cell(context.lookup, x, z);
+		if (cell.terrain == TerrainType.VOLCANO_LAKE) {
+			// the water of a caldera's lake comes with the chunk's features
+			return lakeLevel(context, cell, x, z) + 1;
+		}
+		int y = context.levels.scale(cell.height) + 1;
 		return Math.abs(y - found) <= STEP ? y : found;
 	}
 
@@ -80,12 +87,20 @@ public final class FarLand {
 			return top;
 		}
 		Cell cell = CellSampler.cell(context.lookup, x, z);
+		if (cell.terrain == TerrainType.VOLCANO_LAKE && yAboveSurface == lakeLevel(context, cell, x, z) + 1) {
+			return Blocks.WATER.defaultBlockState();
+		}
 		boolean flat = gradientX == 0 && gradientZ == 0;
 		// DH also grows a flat sample forest per biome at a made up height, near 0 0: that is not this land
 		if (flat && Math.abs(context.levels.scale(cell.height) + 1 - yAboveSurface) > 2) {
 			return top;
 		}
 		return ErodeFeature.farGround(config, context, cell, biome, x, z, top, flat);
+	}
+
+	private static int lakeLevel(GeneratorContext context, Cell cell, int x, int z) {
+		var heightmap = context.generator.getHeightmap();
+		return heightmap.volcanoes() == null ? context.levels.scale(cell.height) : heightmap.volcanoes().lakeLevel(heightmap, cell);
 	}
 
 	@Nullable

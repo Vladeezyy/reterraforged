@@ -133,7 +133,9 @@ public class Populators {
 	
 	// plateauBiomes (ClimateSettings.plateauBiomes): the weirdness reaches from -0.42 (0.0.6, just short of the slice of
 	// vanilla's plateau biomes) at 0 down to -0.62 at 1
-	public static TerrainPopulator makePlateau(Seed seed, Noise ground, TerrainSettings.Terrain settings, float verticalScale, float plateauBiomes) {
+	// tiers (MiscellaneousSettings.plateauTiers): this share of the tops has a second step with an outline of its own, 16 to 29
+	// blocks high at a vertical scale of 1
+	public static TerrainPopulator makePlateau(Seed seed, Noise ground, TerrainSettings.Terrain settings, float verticalScale, float plateauBiomes, float tiers) {
 		Noise valley = Noises.perlinRidge(seed.next(), 500, 1);
 		valley = Noises.invert(valley);
 		valley = Noises.warpPerlin(valley, seed.next(), 100, 1, 150.0F);
@@ -162,6 +164,16 @@ public class Populators {
 		
 		Noise height = Noises.terrace(valleyBase, 0.9F, 0.15F, 0.35F, 0.4F, 4);
 		height = Noises.add(height, surface);
+		if (tiers > 0.0F) {
+			// its own seeds: no other noise changes
+			int tierSeed = seed.root() + 21893;
+			Noise outline = Noises.warpPerlin(Noises.simplex(tierSeed, 260, 2), tierSeed + 1, 45, 2, 30.0F);
+			float edge = 0.8F - 0.6F * Math.min(1.0F, tiers);
+			Noise tier = Noises.map(Noises.clamp(outline, edge, edge + 0.02F), 0.0F, 1.0F);
+			Noise top2 = Noises.map(Noises.clamp(valleyBase, 0.36F, 0.44F), 0.0F, 1.0F);
+			Noise step = Noises.map(Noises.simplex(tierSeed + 2, 600, 1), 0.13F, 0.24F);
+			height = Noises.add(height, Noises.mul(Noises.mul(tier, top2), step));
+		}
 		height = Noises.mul(height, 0.475F * verticalScale);
 		height = Noises.cache2d(height);
 		
