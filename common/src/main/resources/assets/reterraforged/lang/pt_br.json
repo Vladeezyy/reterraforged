@@ -546,6 +546,7 @@
   "reterraforged.gui.modWarning.title": "⚠ Problemas conhecidos: %s",
   "reterraforged.gui.modWarning.unknown": "outro mod",
   "reterraforged.gui.modWarning.terrain": "%s cria o terreno por conta própria: o mundo terá a terra dele, não a do ReTerraForged. Use só um dos dois.",
+  "reterraforged.gui.modWarning.terrainUnused": "%s cria o terreno por conta própria, e um mundo do ReTerraForged não o usa. Use apenas um dos dois.",
   "reterraforged.gui.modWarning.terrainUnknown": "Outro mod ou pacote de dados cria o terreno por conta própria: o mundo não terá a terra do ReTerraForged.",
   "reterraforged.gui.modWarning.slowCreation": "%s: a criação do mundo para por um a dois minutos. O jogo não travou, aguarde.",
   "reterraforged.gui.modWarning.hint": "O mundo pode ser criado mesmo assim.",
