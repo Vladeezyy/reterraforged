@@ -21,7 +21,7 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
  */
 public final class ModWarnings {
 	private static final List<Entry> KNOWN = List.of(
-		// its noise router takes the place of ours (3.0.28 on 1.21.1, 3.0.19 on 1.21.11)
+		// its noise router takes the place of ours when its datapack is above the preset (3.0.28 on 1.21.1, 3.0.19 on 1.21.11)
 		new Entry("tectonic", "Tectonic", RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN),
 		// one to two minutes before "Preparing spawn area"
 		new Entry("roadweaver", "Road Weaver", RTFTranslationKeys.GUI_MOD_WARNING_SLOW_CREATION)
@@ -40,24 +40,27 @@ public final class ModWarnings {
 	/** One per problem, empty without one */
 	public static List<Warning> find(Predicate<String> loaded, RegistryAccess registries) {
 		List<Warning> warnings = new ArrayList<>();
-		boolean terrain = false;
+		boolean replaced = isTerrainReplaced(registries), named = false;
 		for (Entry entry : KNOWN) {
 			if (loaded.test(entry.id())) {
-				warnings.add(new Warning(Component.literal(entry.name()), Component.translatable(entry.reason(), entry.name())));
-				terrain |= entry.reason().equals(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN);
+				// whose land it is depends on the order of the datapacks: on this screen the preset usually lies on top
+				boolean terrain = entry.reason().equals(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN);
+				String reason = terrain && !replaced ? RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNUSED : entry.reason();
+				warnings.add(new Warning(Component.literal(entry.name()), Component.translatable(reason, entry.name())));
+				named |= terrain;
 			}
 		}
 		// any other mod or datapack with overworld noise settings of its own on top of the preset's
-		if (!terrain && isTerrainReplaced(registries)) {
+		if (replaced && !named) {
 			warnings.add(new Warning(Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_UNKNOWN), Component.translatable(RTFTranslationKeys.GUI_MOD_WARNING_TERRAIN_UNKNOWN)));
 		}
 		return warnings;
 	}
 
-	private static boolean isTerrainReplaced(RegistryAccess registries) {
+	public static boolean isTerrainReplaced(RegistryAccess registries) {
 		return registries.lookup(Registries.NOISE_SETTINGS).flatMap((settings) -> settings.get(NoiseGeneratorSettings.OVERWORLD)).filter((settings) -> {
 			boolean[] ours = { false };
-			settings.value().noiseRouter().mapAll(new DensityFunction.Visitor() {
+			settings.value().noiseRouter().finalDensity().mapAll(new DensityFunction.Visitor() {
 
 				@Override
 				public DensityFunction apply(DensityFunction function) {
