@@ -65,23 +65,23 @@ public final class LavaFlows {
 		int[] crests = new int[rays];
 		float top = 0.0F;
 		for (int ray = 0; ray < rays; ray++) {
-			for (int j = 1; j < heights[ray].length; j++) {
-				if (heights[ray][j] > heights[ray][crests[ray]]) {
-					crests[ray] = j;
-				}
-			}
+			crests[ray] = Volcanoes.crest(heights[ray], levels.waterLevel);
 			top = Math.max(top, heights[ray][crests[ray]]);
 		}
 		for (int i = 0; i < wanted; i++) {
 			float angle = turn + (i + random.nextFloat() * 0.6F) * NoiseUtil.PI2 / wanted;
-			int ray = Math.floorMod(Math.round(angle / NoiseUtil.PI2 * rays), rays), crest = crests[ray];
-			// from the rim, not from a low side of the volcano
-			if (heights[ray][crest] < top - 12.0F) {
-				continue;
-			}
-			Flow flow = trace(heightmap, levels, x, z, ray * NoiseUtil.PI2 / rays, (crest + 0.5F) * raysStep, reach, random);
-			if (flow != null) {
-				flows.add(flow);
+			int first = Math.round(angle / NoiseUtil.PI2 * rays);
+			for (int attempt = 0; attempt < 3; attempt++) {
+				int ray = Math.floorMod(first + attempt * 2, rays), crest = crests[ray];
+				// from the rim, not from a low side of the volcano
+				if (heights[ray][crest] < top - 12.0F) {
+					continue;
+				}
+				Flow flow = trace(heightmap, levels, x, z, ray * NoiseUtil.PI2 / rays, (crest + 0.5F) * raysStep, reach, random);
+				if (flow != null) {
+					flows.add(flow);
+					break;
+				}
 			}
 		}
 		return flows.toArray(NONE);
@@ -105,6 +105,10 @@ public final class LavaFlows {
 			float here = ground(heightmap, levels, cell, x, z);
 			// into water, a valley or off the volcano: it ends
 			if (!cell.terrain.isVolcano() || cell.riverMask < 0.7F || here < levels.waterLevel + 2 || Math.abs(x - middleX) > reach || Math.abs(z - middleZ) > reach) {
+				break;
+			}
+			// the rock is only put on the volcano: no grass beside the lava
+			if (!isVolcano(heightmap, cell, x - dirZ * half, z + dirX * half) || !isVolcano(heightmap, cell, x + dirZ * half, z - dirX * half)) {
 				break;
 			}
 			flat = y - here < 0.35F ? flat + 1 : 0;
@@ -159,6 +163,11 @@ public final class LavaFlows {
 		float far = half * 1.6F + FADE + 2.0F;
 		int live = Math.min(Math.round(liveLength / STEP), count - 8);
 		return new Flow(line, Math.max(0, live), channel, age, minX - far, minZ - far, maxX + far, maxZ + far, seed);
+	}
+
+	private static boolean isVolcano(Heightmap heightmap, Cell cell, float x, float z) {
+		heightmap.applyPlainGround(cell.reset(), x, z);
+		return cell.terrain.isVolcano();
 	}
 
 	private static float ground(Heightmap heightmap, Levels levels, Cell cell, float x, float z) {
