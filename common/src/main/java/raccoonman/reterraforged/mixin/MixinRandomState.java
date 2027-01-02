@@ -43,6 +43,7 @@ import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.RTFCompileContext;
+import raccoonman.reterraforged.world.worldgen.densityfunction.SharedFunction;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBClimateSampler;
@@ -78,6 +79,9 @@ class MixinRandomState {
 	@Unique
 	@Nullable
 	private volatile DensityFunction tbUniqueness;
+	@Unique
+	@Nullable
+	private volatile Boolean presetGround;
 	// initialize started (also while it runs: a call back into it from the same thread gets no context, not a loop)
 	@Unique
 	private volatile boolean initialized;
@@ -232,7 +236,7 @@ class MixinRandomState {
 		};
 		NoiseRouter router = this.router;
 		for(DensityFunction function : new DensityFunction[] { router.temperature(), router.vegetation(), router.continents(), router.erosion(), router.depth(), router.ridges(), router.chunkSurfaceLevel(), router.finalDensity() }) {
-			finder.rewrite(function);
+			finder.rewrite(SharedFunction.resolve(function, !((RTFRandomState) (Object) this).hasPresetGround()));
 		}
 		if(additionalFunctions && !found[0]) {
 			registries.lookupOrThrow(Registries.DENSITY_FUNCTION).get(RTFDensityFunctionTags.ADDITIONAL_NOISE_ROUTER_FUNCTIONS).ifPresent((set) -> {
@@ -254,6 +258,14 @@ class MixinRandomState {
 			context = this.lazyContext();
 		}
 		return context;
+	}
+
+	public boolean reterraforged$RTFRandomState$hasPresetGround() {
+		Boolean ground = this.presetGround;
+		if(ground == null) {
+			this.presetGround = ground = SharedFunction.isPresetGround(this.router.finalDensity());
+		}
+		return ground;
 	}
 
 	@Nullable
