@@ -25,6 +25,11 @@ public class CaveSettingsPage extends PresetEditorPage {
 	private CycleButton<Boolean> largeOreVeins;
 	private CycleButton<Boolean> legacyCarverDistribution;
 	private CycleButton<CaveSettings.CompatibilityMode> compatibilityMode;
+	private Slider undergroundRivers;
+	private Slider greatCaverns;
+	private Slider lavaTunnels;
+	private Slider caveSurfaceGap;
+	private Slider caveThemes;
 	
 	public CaveSettingsPage(PresetConfigScreen screen, PresetEntry preset) {
 		super(screen, preset);
@@ -84,6 +89,27 @@ public class CaveSettingsPage extends PresetEditorPage {
 			caves.compatibilityMode = value;
 		});
 
+		this.undergroundRivers = PresetWidgets.createFloatSlider(caves.undergroundRivers, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_UNDERGROUND_RIVERS, (slider, value) -> {
+			caves.undergroundRivers = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.greatCaverns = PresetWidgets.createFloatSlider(caves.greatCaverns, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_GREAT_CAVERNS, (slider, value) -> {
+			caves.greatCaverns = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.lavaTunnels = PresetWidgets.createFloatSlider(caves.lavaTunnels, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_LAVA_TUNNELS, (slider, value) -> {
+			caves.lavaTunnels = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.caveThemes = PresetWidgets.createFloatSlider(caves.caveThemes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_CAVE_THEMES, (slider, value) -> {
+			caves.caveThemes = (float) slider.scaleValue(value);
+			return value;
+		});
+		this.caveSurfaceGap = PresetWidgets.createIntSlider(caves.caveSurfaceGap, 0, 64, RTFTranslationKeys.GUI_SLIDER_CAVE_SURFACE_GAP, (slider, value) -> {
+			caves.caveSurfaceGap = (int) slider.scaleValue(value);
+			return value;
+		});
+
 		this.left.addWidget(PresetWidgets.createLabel(RTFTranslationKeys.GUI_LABEL_NOISE_CAVES));
 		this.left.addWidget(this.entranceCaveProbability);
 		this.left.addWidget(this.cheeseCaveDepthOffset);
@@ -98,6 +124,13 @@ public class CaveSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.largeOreVeins);
 		this.left.addWidget(this.legacyCarverDistribution);
 		this.left.addWidget(this.compatibilityMode);
+
+		this.left.addWidget(PresetWidgets.createLabel(RTFTranslationKeys.GUI_LABEL_UNDERGROUND_PLACES));
+		this.left.addWidget(this.undergroundRivers);
+		this.left.addWidget(this.greatCaverns);
+		this.left.addWidget(this.lavaTunnels);
+		this.left.addWidget(this.caveThemes);
+		this.left.addWidget(this.caveSurfaceGap);
 	}
 
 	private static Component compatibilityModeName(CaveSettings.CompatibilityMode mode) {

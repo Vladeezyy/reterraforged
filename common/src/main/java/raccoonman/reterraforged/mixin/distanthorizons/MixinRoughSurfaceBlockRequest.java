@@ -22,6 +22,11 @@ class MixinRoughSurfaceBlockRequest {
 	@Shadow(remap = false)
 	public BlockState blockState;
 
+	@Inject(method = "calculateSurfaceBlock", at = @At("HEAD"), require = 0)
+	private void reterraforged$column(Holder<Biome> biome, int blockX, int blockZ, int yAboveSurface, int yAboveWater, int gradientX, int gradientZ, CallbackInfo callback) {
+		if (this.ruleContext != null) FarLand.column(this.ruleContext.randomState, blockX, blockZ);
+	}
+
 	@Inject(method = "runSurfaceRules", at = @At("RETURN"), require = 0)
 	private void reterraforged$erode(Holder<Biome> biome, int blockX, int blockZ, int yAboveSurface, int yAboveWater, int gradientX, int gradientZ, CallbackInfo callback) {
 		if (this.blockState != null) {

@@ -17,7 +17,12 @@ public class CaveSettings {
 		Codec.FLOAT.fieldOf("ravineCarverProbability").forGetter((o) -> o.ravineCarverProbability),
 		Codec.BOOL.fieldOf("largeOreVeins").forGetter((o) -> o.largeOreVeins),
 		Codec.BOOL.fieldOf("legacyCarverDistribution").forGetter((o) -> o.legacyCarverDistribution),
-		CompatibilityMode.CODEC.optionalFieldOf("compatibilityMode", CompatibilityMode.AUTO).forGetter((o) -> o.compatibilityMode)
+		CompatibilityMode.CODEC.optionalFieldOf("compatibilityMode", CompatibilityMode.AUTO).forGetter((o) -> o.compatibilityMode),
+		Codec.FLOAT.optionalFieldOf("undergroundRivers", 0.0F).forGetter((o) -> o.undergroundRivers),
+		Codec.FLOAT.optionalFieldOf("greatCaverns", 0.0F).forGetter((o) -> o.greatCaverns),
+		Codec.FLOAT.optionalFieldOf("lavaTunnels", 0.0F).forGetter((o) -> o.lavaTunnels),
+		Codec.INT.optionalFieldOf("caveSurfaceGap", 0).forGetter((o) -> o.caveSurfaceGap),
+		Codec.FLOAT.optionalFieldOf("caveThemes", 0.0F).forGetter((o) -> o.caveThemes)
 	).apply(instance, CaveSettings::new));
 
 	public float entranceCaveProbability;
@@ -31,12 +36,24 @@ public class CaveSettings {
 	public boolean largeOreVeins;
 	public boolean legacyCarverDistribution;
 	public CompatibilityMode compatibilityMode;
+	// tunnels with a river, halls and tunnels with lava (Underground), 0: none
+	public float undergroundRivers;
+	public float greatCaverns;
+	public float lavaTunnels;
+	// the blocks under the ground without caves, 0: they come out where they do
+	public int caveSurfaceGap;
+	// how much of the caves' rock is the climate's above them, 0: none
+	public float caveThemes;
 
 	public CaveSettings(float entranceCaveProbability, float cheeseCaveDepthOffset, float cheeseCaveProbability, float spaghettiCaveProbability, float noodleCaveProbability, float caveCarverProbability, float deepCaveCarverProbability, float ravineProbability, boolean largeOreVeins, boolean legacyCarverDistribution) {
 		this(entranceCaveProbability, cheeseCaveDepthOffset, cheeseCaveProbability, spaghettiCaveProbability, noodleCaveProbability, caveCarverProbability, deepCaveCarverProbability, ravineProbability, largeOreVeins, legacyCarverDistribution, CompatibilityMode.AUTO);
 	}
 
 	public CaveSettings(float entranceCaveProbability, float cheeseCaveDepthOffset, float cheeseCaveProbability, float spaghettiCaveProbability, float noodleCaveProbability, float caveCarverProbability, float deepCaveCarverProbability, float ravineProbability, boolean largeOreVeins, boolean legacyCarverDistribution, CompatibilityMode compatibilityMode) {
+		this(entranceCaveProbability, cheeseCaveDepthOffset, cheeseCaveProbability, spaghettiCaveProbability, noodleCaveProbability, caveCarverProbability, deepCaveCarverProbability, ravineProbability, largeOreVeins, legacyCarverDistribution, compatibilityMode, 0.0F, 0.0F, 0.0F, 0, 0.0F);
+	}
+
+	public CaveSettings(float entranceCaveProbability, float cheeseCaveDepthOffset, float cheeseCaveProbability, float spaghettiCaveProbability, float noodleCaveProbability, float caveCarverProbability, float deepCaveCarverProbability, float ravineProbability, boolean largeOreVeins, boolean legacyCarverDistribution, CompatibilityMode compatibilityMode, float undergroundRivers, float greatCaverns, float lavaTunnels, int caveSurfaceGap, float caveThemes) {
 		this.entranceCaveProbability = entranceCaveProbability;
 		this.cheeseCaveDepthOffset = cheeseCaveDepthOffset;
 		this.cheeseCaveProbability = cheeseCaveProbability;
@@ -48,10 +65,19 @@ public class CaveSettings {
 		this.largeOreVeins = largeOreVeins;
 		this.legacyCarverDistribution = legacyCarverDistribution;
 		this.compatibilityMode = compatibilityMode != null ? compatibilityMode : CompatibilityMode.AUTO;
+		this.undergroundRivers = undergroundRivers;
+		this.greatCaverns = greatCaverns;
+		this.lavaTunnels = lavaTunnels;
+		this.caveSurfaceGap = caveSurfaceGap;
+		this.caveThemes = caveThemes;
+	}
+
+	public boolean hasVoids() {
+		return this.undergroundRivers > 0.0F || this.greatCaverns > 0.0F || this.lavaTunnels > 0.0F;
 	}
 	
 	public CaveSettings copy() {
-		return new CaveSettings(this.entranceCaveProbability, this.cheeseCaveDepthOffset, this.cheeseCaveProbability, this.spaghettiCaveProbability, this.noodleCaveProbability, this.caveCarverProbability, this.deepCaveCarverProbability, this.ravineCarverProbability, this.largeOreVeins, this.legacyCarverDistribution, this.compatibilityMode);
+		return new CaveSettings(this.entranceCaveProbability, this.cheeseCaveDepthOffset, this.cheeseCaveProbability, this.spaghettiCaveProbability, this.noodleCaveProbability, this.caveCarverProbability, this.deepCaveCarverProbability, this.ravineCarverProbability, this.largeOreVeins, this.legacyCarverDistribution, this.compatibilityMode, this.undergroundRivers, this.greatCaverns, this.lavaTunnels, this.caveSurfaceGap, this.caveThemes);
 	}
 
 	public enum CompatibilityMode implements StringRepresentable {

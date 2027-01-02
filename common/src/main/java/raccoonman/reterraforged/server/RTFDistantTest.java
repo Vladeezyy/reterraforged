@@ -90,7 +90,7 @@ public final class RTFDistantTest {
 						if (real.containsKey(at)) far.put(at, far(level, (List<?>) column.invoke(source, cx, cz)));
 					}
 				}
-				String line = compare("detail=" + detail, area, real, far) + timing(times) + (surfaceRules(generator) ? "" : " | surface rules OFF");
+				String line = compare("detail=" + detail, area, real, far) + floating(level, far.size()) + timing(times) + (surfaceRules(generator) ? "" : " | surface rules OFF");
 				RTFCommon.LOGGER.info(line);
 				report.append(line).append('\n');
 			}
@@ -170,6 +170,17 @@ public final class RTFDistantTest {
 			return generator.getClass().getField("roughGenerator").get(generator);
 		}
 		return null;
+	}
+
+	// a floating world: far columns whose rock goes down to the bottom of the world
+	private static int pillars;
+	private static long depths;
+
+	private static String floating(ServerLevel level, int columns) {
+		String line = RTFSelfTest.floating(level) ? String.format(Locale.ROOT, " | to the bottom of the world=%d of %d, %.0f blocks thick", pillars, columns, depths / (double) Math.max(1, columns)) : "";
+		pillars = 0;
+		depths = 0;
+		return line;
 	}
 
 	private static String compare(String name, int[] area, Map<Long, Column> reals, Map<Long, Column> fars) {
@@ -257,7 +268,9 @@ public final class RTFDistantTest {
 			water |= state.getFluidState().is(FluidTags.WATER) || state.is(Blocks.ICE);
 			leaves |= state.is(BlockTags.LEAVES);
 			snow |= state.is(BlockTags.SNOW);
-			int y = point.getClass().getField("topYBlockPos").getInt(point);
+			int y = point.getClass().getField("topYBlockPos").getInt(point), bottom = point.getClass().getField("bottomYBlockPos").getInt(point);
+			if (bottom == 0) pillars++;
+			if (state.canOcclude()) depths += y - bottom;
 			if (!cover(state) && y > highest) {
 				highest = y;
 				top = state;

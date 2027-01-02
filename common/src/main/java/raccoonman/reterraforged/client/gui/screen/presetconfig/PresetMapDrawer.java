@@ -10,6 +10,7 @@ import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
+import raccoonman.reterraforged.world.worldgen.sky.FloatingLand;
 
 /**
  * A whole preset as a small picture for the preset list: 512 points of 25 blocks around the origin (the area the settings
@@ -30,6 +31,9 @@ public final class PresetMapDrawer {
 	public static final int VIEW = 288;
 	// its blocks per point, the pixels a point further back lies higher, and how many times higher than wide the land is drawn
 	private static final float VIEW_ZOOM = 4.5F, SLANT = 0.46F, RAISE = 1.5F;
+	private static final float VOID = Float.NEGATIVE_INFINITY;
+	// the floating land in the view: how many pixels of rock show under its edge, and their colour
+	private static final int THICK = 11, ROCK = 0xFF5E6266;
 	private static final int SKY = 0xFFE8BE96, HORIZON = 0xFFF6E6D2;
 
 	private PresetMapDrawer() {
@@ -54,11 +58,11 @@ public final class PresetMapDrawer {
 		return picture;
 	}
 
-	// blocks above the sea
+	// blocks above the sea; VOID where a floating world has no land
 	private static float[] heights(Tile tile, Levels levels) {
 		int width = tile.getBlockSize().size();
 		float[] heights = new float[width * width];
-		tile.iterate((cell, x, z) -> heights[z * width + x] = (cell.height - levels.water) * levels.worldHeight);
+		tile.iterate((cell, x, z) -> heights[z * width + x] = FloatingLand.isVoid(cell) ? VOID : (cell.height - levels.water) * levels.worldHeight);
 		return heights;
 	}
 
@@ -95,7 +99,12 @@ public final class PresetMapDrawer {
 		for (int y = 0; y < rows; y++) {
 			Arrays.fill(picture, start + y * n, start + (y + 1) * n, y < rows / 8 ? blend(SKY, HORIZON, 8.0F * y / rows) : HORIZON);
 		}
+		boolean[] seen = new boolean[rows];
 		for (int x = 0; x < n; x++) {
+			if (hasVoid(n, height, x)) {
+				floating(n, rows, height, colors, picture, start, x, front, seen);
+				continue;
+			}
 			int drawn = rows;
 			for (int z = n - 1; z >= 0 && drawn > 0; z--) {
 				int y = Math.max(0, Math.round(rows - 1 + front - (n - 1 - z) * SLANT - Math.max(0.0F, height[z * n + x]) * raise));
@@ -104,6 +113,28 @@ public final class PresetMapDrawer {
 				for (; drawn > y; drawn--) {
 					picture[start + (drawn - 1) * n + x] = color;
 				}
+			}
+		}
+	}
+
+	private static boolean hasVoid(int n, float[] height, int x) {
+		for (int z = 0; z < n; z++) {
+			if (height[z * n + x] == VOID) return true;
+		}
+		return false;
+	}
+
+	// a column of the view with air in it: the land is a slab, and what lies further off shows under it
+	private static void floating(int n, int rows, float[] height, int[] colors, int[] picture, int start, int x, float front, boolean[] seen) {
+		Arrays.fill(seen, false);
+		for (int z = n - 1; z >= 0; z--) {
+			float h = height[z * n + x];
+			if (h == VOID) continue;
+			int y = Math.max(0, Math.round(rows - 1 + front - (n - 1 - z) * SLANT - Math.max(0.0F, h) * RAISE / VIEW_ZOOM));
+			for (int row = y; row < Math.min(rows, y + THICK); row++) {
+				if (seen[row]) continue;
+				seen[row] = true;
+				picture[start + row * n + x] = blend(row < y + 2 ? colors[z * n + x] : ROCK, HORIZON, 0.3F * (n - 1 - z) / n);
 			}
 		}
 	}

@@ -54,10 +54,13 @@ public class TerrainSettings {
     		Codec.BOOL.fieldOf("fancyMountains").forGetter((o) -> o.fancyMountains),
     		Codec.BOOL.optionalFieldOf("legacyMountainScaling", true).forGetter((o) -> o.legacyMountainScaling),
     		// added in 0.0.40 (#49): presets saved before have the terrain as it was
-    		Codec.floatRange(0.25F, 4.0F).optionalFieldOf("terrainSize", 1.0F).forGetter((o) -> o.terrainSize)
-    	).apply(instance, (terrainSeedOffset, terrainRegionSize, globalVerticalScale, globalHorizontalScale, fancyMountains, legacyMountainScaling, terrainSize) -> {
+    		Codec.floatRange(0.25F, 4.0F).optionalFieldOf("terrainSize", 1.0F).forGetter((o) -> o.terrainSize),
+    		// added in 0.0.50, 0 (each region on its own) for presets saved before
+    		Codec.FLOAT.optionalFieldOf("terrainRegions", 0.0F).forGetter((o) -> o.terrainRegions)
+    	).apply(instance, (terrainSeedOffset, terrainRegionSize, globalVerticalScale, globalHorizontalScale, fancyMountains, legacyMountainScaling, terrainSize, terrainRegions) -> {
     		General general = new General(terrainSeedOffset, terrainRegionSize, globalVerticalScale, globalHorizontalScale, fancyMountains, legacyMountainScaling);
     		general.terrainSize = terrainSize;
+    		general.terrainRegions = terrainRegions;
     		return general;
     	}));
     	
@@ -70,6 +73,8 @@ public class TerrainSettings {
         // the shapes of the land (hills, plateaus, mountains) this many times wider and taller, in proportion; where the
         // terrains are (their regions, the mountain chains) stays: the global horizontal scale moves them apart too (#49)
         public float terrainSize = 1.0F;
+        // how much terrains of one kind keep together in countries several regions wide (RegionSelector), 0: not at all
+        public float terrainRegions = 0.0F;
         
         public General(int terrainSeedOffset, int terrainRegionSize, float globalVerticalScale, float globalHorizontalScale, boolean fancyMountains, boolean legacyMountainScaling) {
         	this.terrainSeedOffset = terrainSeedOffset;
@@ -83,6 +88,7 @@ public class TerrainSettings {
         public General copy() {
         	General copy = new General(this.terrainSeedOffset, this.terrainRegionSize, this.globalVerticalScale, this.globalHorizontalScale, this.fancyMountains, this.legacyMountainScaling);
         	copy.terrainSize = this.terrainSize;
+        	copy.terrainRegions = this.terrainRegions;
         	return copy;
         }
     }
