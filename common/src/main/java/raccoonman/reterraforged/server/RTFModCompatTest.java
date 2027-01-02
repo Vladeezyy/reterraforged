@@ -2,6 +2,7 @@ package raccoonman.reterraforged.server;
 
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -56,6 +57,8 @@ import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
 /**
  * "rtf modcompat live <radius>" and then "rtf modcompat next 8" again and again: a player without a client visits a place of
  * every surface biome, and what really spawned around it is counted (mods with a spawner of their own, Cobblemon).
+ * "rtf modcompat dims <radius>": the biomes and the ground of every other dimension, which a mod may build from the
+ * overworld's functions that the preset replaces.
  * "rtf modcompat structures|mobs|blocks <radius in chunks>" (with -Drtf.selftest=true): the structures and the natural spawns of all
  * mods in this world, to compare with a vanilla world of the same seed (NOPRESET=1, tools/comparemods.py). Structures: every
  * place of every set around 0 0 is tried as the game does, no chunk is built, then the nearest of each is built. Mobs: in
@@ -82,7 +85,7 @@ public final class RTFModCompatTest {
 				return r;
 			}
 			STEPS.clear();
-			List<String> lines = what.equals("mobs") ? mobs(server.overworld(), radius) : what.equals("blocks") ? blocks(server.overworld(), radius) : structures(server.overworld(), radius, what.equals("beaches"));
+			List<String> lines = what.equals("dims") ? dims(server, radius) : what.equals("mobs") ? mobs(server.overworld(), radius) : what.equals("blocks") ? blocks(server.overworld(), radius) : structures(server.overworld(), radius, what.equals("beaches"));
 			STEPS.add(() -> {
 				Files.write(server.getServerDirectory().toAbsolutePath().resolve("rtf-modcompat-" + what + ".txt"), lines);
 				RTFCommon.LOGGER.info("[RTF modcompat] {} done, {} lines", what, lines.size());
@@ -350,6 +353,29 @@ public final class RTFModCompatTest {
 
 	private static String name(BlockState state) {
 		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+	}
+
+	// no chunk is built: the biomes of a grid of places at four heights, and the height of the ground
+	private static List<String> dims(MinecraftServer server, int radius) {
+		List<String> lines = new ArrayList<>();
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) continue;
+			ChunkGenerator generator = level.getChunkSource().getGenerator();
+			var random = level.getChunkSource().randomState();
+			Map<String, Integer> biomes = new java.util.concurrent.ConcurrentHashMap<>();
+			int blocks = radius * 16;
+			java.util.stream.IntStream.range(0, 64).parallel().forEach((i) -> {
+				for (int j = 0; j < 64; j++) for (int k = 0; k < 4; k++) {
+					int x = -blocks + i * blocks / 32, z = -blocks + j * blocks / 32, y = level.getMinBuildHeight() + (2 * k + 1) * level.getHeight() / 8;
+					biomes.merge(generator.getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, random.sampler()).unwrapKey().get().location().toString(), 1, Integer::sum);
+				}
+			});
+			int[] ground = java.util.stream.IntStream.range(0, 400).parallel().map((i) -> generator.getFirstFreeHeight(-blocks + i % 20 * blocks / 10, -blocks + i / 20 * blocks / 10, Heightmap.Types.OCEAN_FLOOR_WG, level, random)).sorted().toArray();
+			double mean = Arrays.stream(ground).average().orElse(0), step = Math.sqrt(Arrays.stream(ground).mapToDouble((h) -> (h - mean) * (h - mean)).average().orElse(0));
+			lines.add(String.format(Locale.ROOT, "%s ground=%d..%.1f..%d spread=%.1f biomes=%s", level.dimension().location(), ground[0], mean, ground[399], step, new TreeMap<>(biomes)));
+		}
+		lines.add("# radius " + radius + " seed " + server.overworld().getSeed());
+		return lines;
 	}
 
 	private static List<String> mobs(ServerLevel level, int radius) {
