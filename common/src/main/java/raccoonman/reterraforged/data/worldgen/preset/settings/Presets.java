@@ -34,6 +34,12 @@ public class Presets {
 		preset.miscellaneous().tiltedStrata = 0.5F;
 		preset.miscellaneous().undercutCliffs = 0.5F;
 		preset.miscellaneous().weathering = 0.5F;
+		preset.miscellaneous().canyonWaterfalls = 0.5F;
+		preset.miscellaneous().hotSprings = 0.5F;
+		preset.miscellaneous().largeLakes = 0.5F;
+		preset.miscellaneous().iceSpires = 0.5F;
+		preset.miscellaneous().duneWind = 0.5F;
+		preset.miscellaneous().farIslands = 0.5F;
 		return preset;
 	}
 
