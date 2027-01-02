@@ -32,13 +32,13 @@ public class PresetNoiseGeneratorSettings {
 
 		ctx.register(NoiseGeneratorSettings.OVERWORLD, new NoiseGeneratorSettings(
 			NoiseSettings.create(-worldDepth, worldDepth + worldHeight, 1, 2), 
-			Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), 
+			Blocks.STONE.defaultBlockState(), (properties.floatingIslands ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 
 			PresetNoiseRouterData.overworld(preset, densityFunctions, noiseParams, noises),
 			PresetSurfaceRuleData.overworld(preset, noises, baseSurface),
 			properties.spawnType.getParameterPoints(), 
 			properties.seaLevel, 
 			false, 
-			true, 
+			!properties.floatingIslands, 
 			caveSettings.largeOreVeins, 
 			// the legacy random source of ReTerraForged 0.0.6 (surface, aquifers, ore veins)
 			true

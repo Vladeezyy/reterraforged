@@ -2,6 +2,9 @@ package raccoonman.reterraforged.mixin;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -16,6 +19,7 @@ import net.minecraft.world.level.levelgen.structure.Structure.GenerationContext;
 import net.minecraft.world.level.levelgen.structure.Structure.GenerationStub;
 import raccoonman.reterraforged.registries.RTFRegistries;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
+import raccoonman.reterraforged.world.worldgen.sky.FloatingLand;
 import raccoonman.reterraforged.world.worldgen.structure.rule.StructureRule;
 
 @Mixin(Structure.class)
@@ -25,6 +29,22 @@ public class MixinStructure {
 	// (a pair, not a record of its own: a class in the mixin package cannot be loaded)
 	@Unique
 	private static volatile Map.Entry<RegistryLookup<StructureRule>, List<StructureRule>> reterraforged$rules;
+
+	// a floating world: no village half over the edge, no mineshaft in the open air
+	@ModifyReturnValue(
+		at = @At("RETURN"),
+		method = "findValidGenerationPoint"
+	)
+	private Optional<GenerationStub> onFloatingLand(Optional<GenerationStub> point, GenerationContext generationContext) {
+		if(point.isPresent() && (Object) generationContext.randomState() instanceof RTFRandomState rtfRandomState && rtfRandomState.generatorContext() != null) {
+			FloatingLand land = rtfRandomState.generatorContext().generator.getHeightmap().floatingLand();
+			Structure structure = (Structure) (Object) this;
+			if(land != null && !land.holds(rtfRandomState.generatorContext(), point.get().position(), structure.step(), structure.terrainAdaptation())) {
+				return Optional.empty();
+			}
+		}
+		return point;
+	}
 
 	@Inject(
 		at = @At("HEAD"), 

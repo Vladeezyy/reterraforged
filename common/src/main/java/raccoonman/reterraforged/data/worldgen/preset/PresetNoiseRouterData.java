@@ -22,6 +22,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.platform.ModLoaderUtil;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.RTFDensityFunctions;
+import raccoonman.reterraforged.world.worldgen.densityfunction.ShapeFunction;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBCompat;
 
@@ -101,6 +102,30 @@ public class PresetNoiseRouterData {
 
         DensityFunction slopedCheeseRange = DensityFunctions.mul(DensityFunctions.rangeChoice(slopedCheese, -1000000.0D, cheeseCaveDepthOffset, entrances, DensityFunctions.interpolated(slideOverworld(underground(caves.cheeseCaveProbability, densityFunctions, noiseParams, slopedCheese), -worldDepth))), DensityFunctions.constant(0.64)).squeeze();
         DensityFunction finalDensity = DensityFunctions.min(slopedCheeseRange, NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.NOODLE));
+        if(caves.caveSurfaceGap > 0) {
+            // right under the ground nothing but the ground itself; the depth is 0 there and grows by 1 in 128 blocks
+            DensityFunction ragged = DensityFunctions.mul(DensityFunctions.constant(caves.caveSurfaceGap * 0.25D * UNIT), DensityFunctions.flatCache(DensityFunctions.noise(noiseParams.getOrThrow(Noises.SURFACE), 1.0D, 0.0D)));
+            DensityFunction ground = DensityFunctions.mul(slopedCheese, DensityFunctions.constant(0.64D)).squeeze();
+            finalDensity = DensityFunctions.rangeChoice(DensityFunctions.add(depth, ragged), -1000000.0D, caves.caveSurfaceGap * UNIT, ground, finalDensity);
+        }
+        if(caves.hasVoids()) {
+            finalDensity = RTFDensityFunctions.shape(ShapeFunction.Kind.VOIDS, finalDensity);
+            aquiferFluidLevelFloodedness = RTFDensityFunctions.shape(ShapeFunction.Kind.DRY, aquiferFluidLevelFloodedness);
+        }
+        if(properties.floatingIslands) {
+            finalDensity = RTFDensityFunctions.shape(ShapeFunction.Kind.FLOATING, finalDensity);
+        }
+        DensityFunction continents = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.CONTINENTS);
+        DensityFunction erosion = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.EROSION);
+        DensityFunction ridges = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.RIDGES);
+        if(preset.miscellaneous().skyIslands > 0.0F) {
+            finalDensity = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY, finalDensity);
+            temperature = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_TEMPERATURE, temperature);
+            vegetation = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_MOISTURE, vegetation);
+            continents = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_CONTINENTS, continents);
+            erosion = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_EROSION, erosion);
+            ridges = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_RIDGES, ridges);
+        }
         DensityFunction y = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.Y);
         int minY = Stream.of(OreVeinifier.VeinType.values()).mapToInt(veinType -> veinType.minY).min().orElse(-DimensionType.MIN_Y * 2);
         int maxY = Stream.of(OreVeinifier.VeinType.values()).mapToInt(veinType -> veinType.maxY).max().orElse(-DimensionType.MIN_Y * 2);
@@ -109,7 +134,12 @@ public class PresetNoiseRouterData {
         DensityFunction oreVeinB = NoiseRouterData.yLimitedInterpolatable(y, DensityFunctions.noise(noiseParams.getOrThrow(Noises.ORE_VEIN_B), 4.0, 4.0), minY, maxY, 0).abs();
         DensityFunction oreVein = DensityFunctions.add(DensityFunctions.constant(-0.08F), DensityFunctions.max(oreVeinA, oreVeinB));
         DensityFunction oreGap = DensityFunctions.noise(noiseParams.getOrThrow(Noises.ORE_GAP));
-        return new NoiseRouter(aquiferBarrier, aquiferFluidLevelFloodedness, aquiferFluidLevelSpread, aquiferLava, temperature, vegetation, NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.CONTINENTS), NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.EROSION), climateDepth(caves, depth, y, worldDepth), NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.RIDGES), preliminarySurfaceLevel(slideOverworld(DensityFunctions.add(initialDensity, DensityFunctions.constant(UNIT * -90)).clamp(-64.0, 64.0), -worldDepth), worldDepth, worldHeight), finalDensity, oreVeininess, oreVein, oreGap);
+        DensityFunction preliminary = slideOverworld(DensityFunctions.add(initialDensity, DensityFunctions.constant(UNIT * -90)).clamp(-64.0, 64.0), -worldDepth);
+        if(properties.floatingIslands) {
+            // beside the edge of the land too there is a surface to cover: where there is no land the game takes it for endlessly high
+            preliminary = DensityFunctions.max(preliminary, DensityFunctions.yClampedGradient(-worldDepth, -worldDepth + 16, 1.0D, 0.0D));
+        }
+        return new NoiseRouter(aquiferBarrier, aquiferFluidLevelFloodedness, aquiferFluidLevelSpread, aquiferLava, temperature, vegetation, continents, erosion, climateDepth(caves, depth, y, worldDepth), ridges, preliminarySurfaceLevel(preliminary, worldDepth, properties.worldHeight), finalDensity, oreVeininess, oreVein, oreGap);
 	}
 
 	// Since 1.21.9 the router has the preliminary surface height itself instead of the density without jaggedness that

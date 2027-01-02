@@ -47,7 +47,7 @@ import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
-public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns, float badlandsRegions, boolean biomeBalance, float lowlandGroves, @org.jetbrains.annotations.Nullable AltitudeBiomes altitudeBiomes, @org.jetbrains.annotations.Nullable Fjords fjords, @org.jetbrains.annotations.Nullable CoastalCliffs coastalCliffs, boolean lowGroundBiomes, @org.jetbrains.annotations.Nullable Atolls atolls, @org.jetbrains.annotations.Nullable Oases oases, @org.jetbrains.annotations.Nullable WideBeaches wideBeaches, @org.jetbrains.annotations.Nullable Volcanoes volcanoes, @org.jetbrains.annotations.Nullable BasaltColumns basaltColumns, @org.jetbrains.annotations.Nullable raccoonman.reterraforged.world.worldgen.rock.Rocks rocks, @org.jetbrains.annotations.Nullable LargeLakes largeLakes, @org.jetbrains.annotations.Nullable FarIslands farIslands, @org.jetbrains.annotations.Nullable raccoonman.reterraforged.world.worldgen.water.Waters waters) {
+public record Heightmap(CellPopulator terrain, CellPopulator region, Continent continent, Climate climate, Levels levels, ControlPoints controlPoints, float terrainFrequency, Noise beachNoise, FakeWaterBiomeResolver fakeWaterBiomeResolver, float mountainBiomeUsage, Noise mountainBiomeMask, float lowlandSwampTop, SwampBasins swampBasins, boolean mixedLowlands, boolean farColumns, float badlandsRegions, boolean biomeBalance, float lowlandGroves, @org.jetbrains.annotations.Nullable AltitudeBiomes altitudeBiomes, @org.jetbrains.annotations.Nullable Fjords fjords, @org.jetbrains.annotations.Nullable CoastalCliffs coastalCliffs, boolean lowGroundBiomes, @org.jetbrains.annotations.Nullable Atolls atolls, @org.jetbrains.annotations.Nullable Oases oases, @org.jetbrains.annotations.Nullable WideBeaches wideBeaches, @org.jetbrains.annotations.Nullable Volcanoes volcanoes, @org.jetbrains.annotations.Nullable BasaltColumns basaltColumns, @org.jetbrains.annotations.Nullable raccoonman.reterraforged.world.worldgen.rock.Rocks rocks, @org.jetbrains.annotations.Nullable LargeLakes largeLakes, @org.jetbrains.annotations.Nullable FarIslands farIslands, @org.jetbrains.annotations.Nullable raccoonman.reterraforged.world.worldgen.water.Waters waters, @org.jetbrains.annotations.Nullable raccoonman.reterraforged.world.worldgen.sky.FloatingLand floatingLand) {
 
 	// in blocks above the sea, with the beach noise (lowerMountainBiomes)
 	private static final int LOW_GROUND = 18, PEAK_GROUND = 36;
@@ -63,8 +63,11 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 	}
 
 	private void sampleColumn(Cell cell, float x, float z, boolean applyClimate) {
-		this.applyGround(cell, x, z);
+		this.applyWholeGround(cell, x, z);
 		this.applyClimate(cell, x, z, applyClimate);
+		if (this.floatingLand != null) {
+			this.floatingLand.apply(cell, x, z);
+		}
 	}
 
 	// a value in [0, 1) of a biome region's id that does not follow the id (the id also picks the region's climate pair)
@@ -96,8 +99,7 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 	}
 
 	public void apply(Cell cell, float x, float z, boolean applyClimate) {
-		this.applyGround(cell, x, z);
-		this.applyClimate(cell, x, z, applyClimate);
+		this.sampleColumn(cell, x, z, applyClimate);
 		// after the climate: the same climate as a tile's cell (TileGenerator), so a biome asked here is the chunk's
 		if (cell.terrain == TerrainType.ISLAND_BEACH) {
 			cell.terrain = TerrainType.BEACH;
@@ -106,6 +108,14 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 	
 	// the terrain and the rivers: the height and the terrain type, before the climate and the tile's filters
 	public void applyGround(Cell cell, float x, float z) {
+		this.applyWholeGround(cell, x, z);
+		if (this.floatingLand != null) {
+			this.floatingLand.apply(cell, x, z);
+		}
+	}
+
+	// the land as it is before a floating world cuts it into pieces
+	private void applyWholeGround(Cell cell, float x, float z) {
 		this.applyTerrain(cell, x, z);
 		this.applyRivers(cell, x, z, this.continent.getRivermap(cell));
 	}
@@ -358,7 +368,7 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
 
         Noise ground = PresetNoiseData.getNoise(noiseLookup, PresetTerrainTypeNoise.GROUND);
         
-        CellPopulator terrainRegions = new RegionSelector(TerrainProvider.generateTerrain(ctx.seed, terrainSettings, regionConfig, levels, noiseLookup, preset.climate().plateauBiomes, world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION), world.properties.fixes(WorldSettings.Properties.VOLCANO_CONE_VERSION), preset.miscellaneous().plateauTiers));
+        CellPopulator terrainRegions = new RegionSelector(TerrainProvider.generateTerrain(ctx.seed, terrainSettings, regionConfig, levels, noiseLookup, preset.climate().plateauBiomes, world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION), world.properties.fixes(WorldSettings.Properties.VOLCANO_CONE_VERSION), preset.miscellaneous().plateauTiers), terrainSettings.general.terrainRegions, general.terrainRegionSize, ctx.seed.root());
         CellPopulator terrainRegionBorders = Populators.makeBorder(ctx.seed, ground, terrainSettings.plains, terrainSettings.steppe, globalVerticalScale);
         CellPopulator mountains = Populators.makeMountainChain(mountainSeed, ground, terrainSettings.mountains, terrainSettings.general.legacyMountainScaling ? 1.0F : terrainSettings.mountains.horizontalScale * 2.25F, terrainSettings.general.legacyMountainScaling ? globalVerticalScale : globalVerticalScale * terrainSettings.mountains.verticalScale, general.fancyMountains, general.legacyMountainScaling).sized(general.terrainSize).sized(terrainSettings.mountains.size);
         Continent continent = world.continent.continentType.create(ctx.seed, ctx);
@@ -397,7 +407,8 @@ public record Heightmap(CellPopulator terrain, CellPopulator region, Continent c
         return new Heightmap(terrain, region, continent, climate, levels, controlPoints, terrainFrequency, beachNoise, fakeWaterBiomeResolver, Math.min(1.0F, preset.miscellaneous().mountainBiomeUsage), mountainBiomeMask, lowlandSwampTop, swampBasins, world.properties.generationFixes, world.properties.fixes(1), NoiseUtil.clamp(preset.climate().badlands, 0.0F, 1.0F), world.properties.fixes(WorldSettings.Properties.BIOME_BALANCE_VERSION), NoiseUtil.clamp(preset.climate().lowlandGroves, 0.0F, 1.0F), AltitudeBiomes.make(Math.min(preset.climate().altitudeBiomes, ClimateSettings.MAX_ALTITUDE_BIOMES), levels, ctx.seed), Fjords.make(continent, climate, levels, ctx.seed.root(), preset.miscellaneous().fjords, controlPoints.beach), CoastalCliffs.make(levels, ctx.seed.root(), preset.miscellaneous().coastalCliffs, controlPoints.coast, controlPoints.inland), world.properties.fixes(WorldSettings.Properties.LOW_GROUND_VERSION), atolls, Oases.make(levels, ctx.seed.root(), preset.miscellaneous().oases), WideBeaches.make(levels, ctx.seed.root(), preset.miscellaneous().beachWidth, world.continent.continentScale, controlPoints.shallowOcean, controlPoints.beach, controlPoints.inland),
         	Volcanoes.make(levels, ctx.seed.root(), regionConfig, terrainSettings.general.globalHorizontalScale, preset.miscellaneous().calderaLakes, preset.miscellaneous().lavaFlows), BasaltColumns.make(levels, ctx.seed.root(), preset.miscellaneous().basaltColumns),
         	raccoonman.reterraforged.world.worldgen.rock.Rocks.make(levels, ctx.seed.root(), preset.miscellaneous(), controlPoints.inland),
-        	LargeLakes.make(levels, ctx.seed.root(), preset.miscellaneous().largeLakes, controlPoints.coast), farIslands, raccoonman.reterraforged.world.worldgen.water.Waters.make(levels, ctx.seed.root(), preset.miscellaneous()));
+        	LargeLakes.make(levels, ctx.seed.root(), preset.miscellaneous().largeLakes, controlPoints.coast), farIslands, raccoonman.reterraforged.world.worldgen.water.Waters.make(levels, ctx.seed.root(), preset.miscellaneous()),
+        	raccoonman.reterraforged.world.worldgen.sky.FloatingLand.make(levels, ctx.seed.root(), world));
 	}
 
 	// the noise of the continents' mountains for the islands, at the islands' scale; its own seed, so the other noises keep theirs

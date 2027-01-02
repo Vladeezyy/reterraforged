@@ -70,6 +70,10 @@ public class PresetConfiguredFeatures {
 	public static final ResourceKey<ConfiguredFeature<?, ?>> VOLCANOES = createKey("volcanoes");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ROCKS = createKey("rocks");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> WATERS = createKey("waters");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> SKY_ISLANDS = createKey("sky_islands");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> LOOSE_BLOCKS = createKey("loose_blocks");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> UNDERGROUND = createKey("underground");
+	public static final ResourceKey<ConfiguredFeature<?, ?>> CAVE_THEMES = createKey("cave_themes");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> PLATEAU_GARDENS = createKey("plateau_gardens");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<ConfiguredFeature<?, ?>> ICE_SHEETS = createKey("ice_sheets");
@@ -162,6 +166,18 @@ public class PresetConfiguredFeatures {
 		}
 		if(miscellaneous.hasWaters()) {
 			FeatureUtils.register(ctx, WATERS, RTFFeatures.WATERS, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
+		}
+		if(preset.world().properties.fixes(raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings.Properties.LOOSE_BLOCKS_VERSION)) {
+			FeatureUtils.register(ctx, LOOSE_BLOCKS, RTFFeatures.LOOSE_BLOCKS, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
+		}
+		if(preset.caves().hasVoids()) {
+			FeatureUtils.register(ctx, UNDERGROUND, RTFFeatures.UNDERGROUND, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
+		}
+		if(preset.miscellaneous().skyIslands > 0.0F) {
+			FeatureUtils.register(ctx, SKY_ISLANDS, RTFFeatures.SKY_ISLANDS, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
+		}
+		if(preset.caves().caveThemes > 0.0F) {
+			FeatureUtils.register(ctx, CAVE_THEMES, RTFFeatures.CAVE_THEMES, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);
 		}
 		if(miscellaneous.hasVolcanoFeatures()) {
 			FeatureUtils.register(ctx, VOLCANOES, RTFFeatures.VOLCANO, net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration.NONE);

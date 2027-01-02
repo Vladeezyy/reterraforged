@@ -11,6 +11,8 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.tile.TileCache;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.generation.TileGenerator;
 import raccoonman.reterraforged.world.worldgen.feature.OceanFormations;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
+import raccoonman.reterraforged.world.worldgen.sky.SkyIslands;
+import raccoonman.reterraforged.world.worldgen.underground.Underground;
 import raccoonman.reterraforged.world.worldgen.util.Seed;
 
 public final class GeneratorContext {
@@ -27,8 +29,16 @@ public final class GeneratorContext {
     public final WorldLookup lookup;
     // what the sea stacks and the ice need of the coasts around, kept between the chunks
     public final OceanFormations.Cache oceanFormations = new OceanFormations.Cache();
+    // the tunnels and halls under the ground, null: none
+    @Nullable
+    public final Underground underground;
 
-    private GeneratorContext(Preset preset, HolderGetter<Noise> noiseLookup, int seed, int tileSize, int tileBorder, int batchCount, boolean cached, boolean queue) {
+    // the islands in the air over the sea, null: none
+    @Nullable
+    public final SkyIslands skyIslands;
+
+    private GeneratorContext(Preset worldPreset, HolderGetter<Noise> noiseLookup, int seed, int tileSize, int tileBorder, int batchCount, boolean cached, boolean queue) {
+        Preset preset = worldPreset.withoutSea();
         this.preset = preset;
         this.noiseLookup = noiseLookup;
         this.seed = new Seed(seed);
@@ -37,6 +47,8 @@ public final class GeneratorContext {
         this.generator = new TileGenerator(heightmap, new WorldFilters(this, heightmap), tileSize, tileBorder, batchCount);
         this.cache = cached ? new TileCache(tileSize, queue, this.generator) : null;
         this.lookup = new WorldLookup(this);
+        this.underground = cached ? Underground.make(preset, this.levels, this.seed.root()) : null;
+        this.skyIslands = cached ? SkyIslands.make(this.levels, this.seed.root(), preset.miscellaneous().skyIslands, preset.world().properties.worldHeight) : null;
     }
 
     /** The same land in tiles of half as many chunks a side, for a preview that needs some of it with fewer points */

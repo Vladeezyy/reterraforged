@@ -28,6 +28,11 @@ final class PresetStressTable {
 		Setting.ofFloat("caves().ravineCarverProbability", 0.0F, 1.0F, (p, v) -> p.caves().ravineCarverProbability = v),
 		Setting.ofBoolean("caves().largeOreVeins", (p, v) -> p.caves().largeOreVeins = v),
 		Setting.ofBoolean("caves().legacyCarverDistribution", (p, v) -> p.caves().legacyCarverDistribution = v),
+		Setting.ofFloat("caves().undergroundRivers", 0.0F, 1.0F, (p, v) -> p.caves().undergroundRivers = v),
+		Setting.ofFloat("caves().greatCaverns", 0.0F, 1.0F, (p, v) -> p.caves().greatCaverns = v),
+		Setting.ofFloat("caves().lavaTunnels", 0.0F, 1.0F, (p, v) -> p.caves().lavaTunnels = v),
+		Setting.ofFloat("caves().caveThemes", 0.0F, 1.0F, (p, v) -> p.caves().caveThemes = v),
+		Setting.ofInt("caves().caveSurfaceGap", 0, 64, (p, v) -> p.caves().caveSurfaceGap = v),
 		Setting.ofSeed("climate().temperature.seedOffset", (p, v) -> p.climate().temperature.seedOffset = v),
 		Setting.ofInt("climate().temperature.scale", 1, 20, (p, v) -> p.climate().temperature.scale = v),
 		Setting.ofInt("climate().temperature.falloff", 1, 10, (p, v) -> p.climate().temperature.falloff = v),
@@ -145,6 +150,7 @@ final class PresetStressTable {
 		Setting.ofFloat("miscellaneous().largeLakes", 0.0F, 1.0F, (p, v) -> p.miscellaneous().largeLakes = v),
 		Setting.ofFloat("miscellaneous().iceSpires", 0.0F, 1.0F, (p, v) -> p.miscellaneous().iceSpires = v),
 		Setting.ofFloat("miscellaneous().farIslands", 0.0F, 1.0F, (p, v) -> p.miscellaneous().farIslands = v),
+		Setting.ofFloat("miscellaneous().skyIslands", 0.0F, 1.0F, (p, v) -> p.miscellaneous().skyIslands = v),
 		Setting.ofFloat("miscellaneous().calderaLakes", 0.0F, 1.0F, (p, v) -> p.miscellaneous().calderaLakes = v),
 		Setting.ofFloat("miscellaneous().lavaFlows", 0.0F, 1.0F, (p, v) -> p.miscellaneous().lavaFlows = v),
 		Setting.ofFloat("miscellaneous().basaltColumns", 0.0F, 1.0F, (p, v) -> p.miscellaneous().basaltColumns = v),
@@ -217,6 +223,7 @@ final class PresetStressTable {
 		Setting.ofFloat("terrain().general.globalVerticalScale", 0.01F, 1.0F, (p, v) -> p.terrain().general.globalVerticalScale = v),
 		Setting.ofFloat("terrain().general.globalHorizontalScale", 0.01F, 5.0F, (p, v) -> p.terrain().general.globalHorizontalScale = v),
 		Setting.ofFloat("terrain().general.terrainSize", 0.25F, 4.0F, (p, v) -> p.terrain().general.terrainSize = v),
+		Setting.ofFloat("terrain().general.terrainRegions", 0.0F, 1.0F, (p, v) -> p.terrain().general.terrainRegions = v),
 		Setting.ofBoolean("terrain().general.fancyMountains", (p, v) -> p.terrain().general.fancyMountains = v),
 		Setting.ofBoolean("terrain().general.legacyMountainScaling", (p, v) -> p.terrain().general.legacyMountainScaling = v),
 		Setting.ofFloat("terrain().steppe.weight", 0.0F, 10.0F, (p, v) -> p.terrain().steppe.weight = v),
@@ -295,6 +302,7 @@ final class PresetStressTable {
 		Setting.ofInt("world().properties.lavaLevel", -1024, 128, (p, v) -> p.world().properties.lavaLevel = v),
 		Setting.ofInt("world().properties.deepslateLevel", -1024, 256, (p, v) -> p.world().properties.deepslateLevel = v),
 		Setting.ofBoolean("world().properties.oresFollowDepth", (p, v) -> p.world().properties.oresFollowDepth = v),
+		Setting.ofBoolean("world().properties.floatingIslands", (p, v) -> p.world().properties.floatingIslands = v),
 		Setting.ofBoolean("world().properties.generationFixes", (p, v) -> p.world().properties.generationFixes = v)
 	);
 

@@ -134,14 +134,16 @@ public class MiscellaneousSettings {
 		Codec.FLOAT.optionalFieldOf("canyonWaterfalls", 0.0F).forGetter((s) -> s.canyonWaterfalls),
 		Codec.FLOAT.optionalFieldOf("largeLakes", 0.0F).forGetter((s) -> s.largeLakes),
 		Codec.FLOAT.optionalFieldOf("iceSpires", 0.0F).forGetter((s) -> s.iceSpires),
-		Codec.FLOAT.optionalFieldOf("farIslands", 0.0F).forGetter((s) -> s.farIslands)
-	).apply(instance, (settings, duneWind, hotSprings, canyonWaterfalls, largeLakes, iceSpires, farIslands) -> {
+		Codec.FLOAT.optionalFieldOf("farIslands", 0.0F).forGetter((s) -> s.farIslands),
+		Codec.FLOAT.optionalFieldOf("skyIslands", 0.0F).forGetter((s) -> s.skyIslands)
+	).apply(instance, (settings, duneWind, hotSprings, canyonWaterfalls, largeLakes, iceSpires, farIslands, skyIslands) -> {
 		settings.duneWind = duneWind;
 		settings.hotSprings = hotSprings;
 		settings.canyonWaterfalls = canyonWaterfalls;
 		settings.largeLakes = largeLakes;
 		settings.iceSpires = iceSpires;
 		settings.farIslands = farIslands;
+		settings.skyIslands = skyIslands;
 		return settings;
 	}));
 	public static final int SETTINGS_VERSION = 2;
@@ -234,6 +236,8 @@ public class MiscellaneousSettings {
 	public float iceSpires = 0.0F;
 	// FarIslands: the share of the places in the open sea with a lone island
 	public float farIslands = 0.0F;
+	// how many places over the open sea have a group of islands in the air (SkyIslands), 0: none
+	public float skyIslands = 0.0F;
 	// with custom biome features: how much the mod's template trees differ from tree to tree (TemplateTreeFeature: a
 	// taller trunk, some outer leaves gone), 0 the templates as they are
 	public float treeVariety = 0.0F;
@@ -340,6 +344,7 @@ public class MiscellaneousSettings {
 		copy.largeLakes = this.largeLakes;
 		copy.iceSpires = this.iceSpires;
 		copy.farIslands = this.farIslands;
+		copy.skyIslands = this.skyIslands;
 		return copy;
 	}
 
