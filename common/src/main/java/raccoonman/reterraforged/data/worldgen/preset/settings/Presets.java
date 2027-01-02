@@ -597,6 +597,20 @@ public class Presets {
 		return preset;
 	}
 
+	// land in pieces that float in the air, with every climate; no sea, and no rivers but the gaps they would run in
+	public static Preset makeFloatingIslands() {
+		Preset preset = makeBase();
+		preset.world().properties.floatingIslands = true;
+		preset.world().continent.continentType = ContinentType.INFINITE;
+		preset.climate().biomeShape.biomeSize = 200;
+		preset.climate().lowlandSwamps = 0;
+		preset.terrain().general.terrainRegionSize = 900;
+		preset.terrain().mountains.weight = 2.0F;
+		preset.rivers().riverCount = 6;
+		preset.rivers().branchAmount = 0.6F;
+		return preset;
+	}
+
 	// the fastest to generate: less erosion, simpler mountains and none of the extra features
 	public static Preset makeLite() {
 		Preset preset = makeBase();

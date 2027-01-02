@@ -32,6 +32,7 @@ public final class BuiltinPresets {
 		builtin("frozenNorth", RTFTranslationKeys.GUI_FROZEN_NORTH_PRESET_NAME, Presets::makeFrozenNorth),
 		builtin("desertCanyons", RTFTranslationKeys.GUI_DESERT_CANYONS_PRESET_NAME, Presets::makeDesertCanyons),
 		builtin("vastLands", RTFTranslationKeys.GUI_VAST_LANDS_PRESET_NAME, Presets::makeVastLands),
+		builtin("floatingIslands", RTFTranslationKeys.GUI_FLOATING_ISLANDS_PRESET_NAME, Presets::makeFloatingIslands),
 		builtin("lite", RTFTranslationKeys.GUI_LITE_PRESET_NAME, Presets::makeLite)
 	);
 

@@ -13,7 +13,7 @@ import raccoonman.reterraforged.world.worldgen.cell.heightmap.Heightmap;
  * A grid over the world with at most one place to a square, from the seed and the terrain alone, found once. A place belongs to
  * the square its middle is in and may reach out of it.
  */
-abstract class Sites<T extends Sites.Site> {
+public abstract class Sites<T extends Sites.Site> {
 	private static final int MAX_SITES = 1 << 14;
 
 	public interface Site {
@@ -25,14 +25,14 @@ abstract class Sites<T extends Sites.Site> {
 	private final int cell, reach;
 	private final ConcurrentHashMap<Long, Optional<T>> sites = new ConcurrentHashMap<>();
 
-	Sites(int cell, int reach) {
+	protected Sites(int cell, int reach) {
 		this.cell = cell;
 		this.reach = reach;
 	}
 
 	/** The one with its middle in the square, null: none */
 	@Nullable
-	abstract T find(Heightmap heightmap, int cellX, int cellZ);
+	protected abstract T find(Heightmap heightmap, int cellX, int cellZ);
 
 	@Nullable
 	private T at(Heightmap heightmap, int cellX, int cellZ) {

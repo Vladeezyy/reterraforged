@@ -14,6 +14,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.MiscellaneousSetti
 import raccoonman.reterraforged.world.worldgen.AltitudeCooling;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
+import raccoonman.reterraforged.world.worldgen.sky.FloatingLand;
 
 /**
  * The land of one tile, or of several side by side, for the modes that draw it as a whole (RenderMode.isWhole): their
@@ -31,7 +32,7 @@ final class MapSketch {
 	private final Land land;
 	private final float cooling;
 	private final Map<Holder<Biome>, Look> looks = new IdentityHashMap<>();
-	private final boolean[] tooHigh;
+	private final boolean[] tooHigh, empty;
 	// the relief map's
 	private final int[] climate;
 	private final boolean[] mountain;
@@ -43,6 +44,7 @@ final class MapSketch {
 		this.land = new Land(width, zoom, centerX - width / 2 * zoom, centerZ - width / 2 * zoom, miscellaneous.iceSheets, miscellaneous.iceSheetSize);
 		this.cooling = COOLING * AltitudeCooling.of(scene.preset());
 		this.tooHigh = new boolean[width * width];
+		this.empty = new boolean[width * width];
 		this.climate = new int[width * width];
 		this.mountain = new boolean[width * width];
 	}
@@ -58,6 +60,7 @@ final class MapSketch {
 			land.height[i] = (cell.height - levels.water) * levels.worldHeight;
 			land.fresh[i] = cell.terrain.isRiver() || cell.terrain.isLake();
 			this.tooHigh[i] = y > this.scene.topY();
+			this.empty[i] = FloatingLand.isVoid(cell);
 			if(slope == null) {
 				this.climate[i] = PresetMapDrawer.climateColor(cell);
 				this.mountain[i] = cell.terrain.isMountain();
@@ -90,6 +93,8 @@ final class MapSketch {
 		for(int i = 0; i < colors.length; i++) {
 			if(this.tooHigh[i]) {
 				colors[i] = TOO_HIGH;
+			} else if(this.empty[i]) {
+				colors[i] = RenderMode.VOID;
 			}
 		}
 		return colors;

@@ -36,6 +36,7 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.ClampToNearestUni
 import raccoonman.reterraforged.world.worldgen.densityfunction.ColumnCache;
 import raccoonman.reterraforged.world.worldgen.densityfunction.ConditionalFlatCache;
 import raccoonman.reterraforged.world.worldgen.densityfunction.LinearSplineFunction;
+import raccoonman.reterraforged.world.worldgen.densityfunction.ShapeFunction;
 import raccoonman.reterraforged.world.worldgen.densityfunction.tile.Tile;
 
 @Mixin(NoiseChunk.class)
@@ -123,7 +124,8 @@ class MixinNoiseChunk {
 				if(noiseSettings.minY() != -props.worldDepth || noiseSettings.height() != props.worldDepth + props.worldHeight) {
 					return fluidPicker;
 				}
-				int lavaLevel = props.lavaLevel;
+				// in the floating world nothing lies open
+				int lavaLevel = props.floatingIslands ? -props.worldDepth : props.lavaLevel;
 		        Aquifer.FluidStatus lava = new Aquifer.FluidStatus(lavaLevel, Blocks.LAVA.defaultBlockState());
 		        int seaLevel = noiseGeneratorSettings.seaLevel();
 		        Aquifer.FluidStatus defaultFluid = new Aquifer.FluidStatus(seaLevel, noiseGeneratorSettings.defaultFluid());
@@ -147,6 +149,10 @@ class MixinNoiseChunk {
 		if((Object) this.randomState instanceof RTFRandomState randomState) {
 			if(function instanceof CellSampler mapped) {
 				callback.setReturnValue(this.wrapCellSampler(mapped, randomState));
+				return;
+			}
+			if(function instanceof ShapeFunction shape) {
+				callback.setReturnValue(shape.inChunk(this.chunkX, this.chunkZ, this.chunk == null));
 				return;
 			}
 			// the rounded height of the offset reads the tile's cell of the column (children are wrapped first): the same

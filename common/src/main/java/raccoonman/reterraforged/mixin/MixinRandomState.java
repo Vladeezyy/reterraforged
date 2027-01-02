@@ -46,6 +46,7 @@ import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.NoiseFunction;
 import raccoonman.reterraforged.world.worldgen.densityfunction.RepeatedInput;
+import raccoonman.reterraforged.world.worldgen.densityfunction.ShapeFunction;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBClimateSampler;
@@ -108,11 +109,15 @@ class MixinRandomState {
 		// so a cache_once around it (Terralith's overworld/sloped_cheese) became several CacheOnce in a NoiseChunk. The one
 		// only read through compute keeps one value for the whole cell while the cell is filled: the terrain went in steps
 		// of 8 (D-42). lithostitched 1.8+ hides this with its MapAllCache, 1.7.2 on 1.21.11 does not have it.
-		Supplier<WorldLookup> lookup = () -> {
+		Supplier<GeneratorContext> generatorContext = () -> {
 			GeneratorContext context = this.generatorContext;
 			if(context == null && !this.ready) {
 				context = this.lazyContext();
 			}
+			return context;
+		};
+		Supplier<WorldLookup> lookup = () -> {
+			GeneratorContext context = generatorContext.get();
 			return context != null ? context.lookup : null;
 		};
 		this.densityFunctionWrapper = new DensityFunction.Visitor() {
@@ -130,6 +135,10 @@ class MixinRandomState {
 				if(function instanceof CellSampler.Marker marker) {
 					MixinRandomState.this.hasContext = true;
 					return new CellSampler(lookup, marker.field());
+				}
+				if(function instanceof ShapeFunction.Marker marker) {
+					MixinRandomState.this.hasContext = true;
+					return new ShapeFunction(generatorContext, marker.kind(), marker.input());
 				}
 				// the children are visited first: a range choice over the preset's terrain has met its cells by now
 				if(MixinRandomState.this.hasContext) {

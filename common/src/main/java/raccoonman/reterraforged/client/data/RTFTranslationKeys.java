@@ -293,6 +293,16 @@ public final class RTFTranslationKeys {
 	public static final String GUI_SLIDER_LARGE_LAKES = resolve("gui.slider.largeLakes");
 	public static final String GUI_SLIDER_ICE_SPIRES = resolve("gui.slider.iceSpires");
 	public static final String GUI_SLIDER_FAR_ISLANDS = resolve("gui.slider.farIslands");
+	public static final String GUI_SLIDER_UNDERGROUND_RIVERS = resolve("gui.slider.undergroundRivers");
+	public static final String GUI_SLIDER_GREAT_CAVERNS = resolve("gui.slider.greatCaverns");
+	public static final String GUI_SLIDER_LAVA_TUNNELS = resolve("gui.slider.lavaTunnels");
+	public static final String GUI_SLIDER_CAVE_SURFACE_GAP = resolve("gui.slider.caveSurfaceGap");
+	public static final String GUI_SLIDER_CAVE_THEMES = resolve("gui.slider.caveThemes");
+	public static final String GUI_SLIDER_SKY_ISLANDS = resolve("gui.slider.skyIslands");
+	public static final String GUI_BUTTON_FLOATING_ISLANDS = resolve("gui.button.floatingIslands");
+	public static final String GUI_SLIDER_TERRAIN_REGIONS = resolve("gui.slider.terrainRegions");
+	public static final String GUI_LABEL_UNDERGROUND_PLACES = resolve("gui.label.undergroundPlaces");
+	public static final String GUI_FLOATING_ISLANDS_PRESET_NAME = resolve("gui.preset.floatingIslands.name");
 	public static final String GUI_SLIDER_SHINGLE_BEACHES = resolve("gui.slider.shingleBeaches");
 	public static final String GUI_SLIDER_BLACK_BEACHES = resolve("gui.slider.blackBeaches");
 	public static final String GUI_SLIDER_SEA_STACKS = resolve("gui.slider.seaStacks");
