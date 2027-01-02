@@ -26,6 +26,10 @@ public class RTFFeatures {
 		register("volcano", VolcanoFeature.CODEC);
 		register("rocks", raccoonman.reterraforged.world.worldgen.rock.RocksFeature.CODEC);
 		register("waters", raccoonman.reterraforged.world.worldgen.water.WatersFeature.CODEC);
+		register("sky_islands", raccoonman.reterraforged.world.worldgen.sky.SkyIslandsFeature.CODEC);
+		register("loose_blocks", LooseBlocksFeature.CODEC);
+		register("underground", raccoonman.reterraforged.world.worldgen.underground.UndergroundFeature.CODEC);
+		register("cave_themes", raccoonman.reterraforged.world.worldgen.underground.CaveThemesFeature.CODEC);
 		register("plateau_gardens", PlateauGardensFeature.CODEC);
 		register("beaches", BeachesFeature.CODEC);
 	}

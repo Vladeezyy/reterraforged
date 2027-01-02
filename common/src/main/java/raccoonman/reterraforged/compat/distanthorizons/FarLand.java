@@ -1,6 +1,11 @@
 package raccoonman.reterraforged.compat.distanthorizons;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -12,6 +17,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.RandomState;
+import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.data.worldgen.preset.PresetPlacedFeatures;
 import raccoonman.reterraforged.world.worldgen.OverworldRegistries;
 import raccoonman.reterraforged.world.worldgen.GeneratorContext;
@@ -20,6 +26,7 @@ import raccoonman.reterraforged.world.worldgen.cell.Cell;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.feature.ErodeFeature;
+import raccoonman.reterraforged.world.worldgen.sky.FloatingLand;
 
 /**
  * What Distant Horizons 3.5+ gets wrong when it works out the far land of a ReTerraForged world from the seed (its rough
@@ -72,6 +79,10 @@ public final class FarLand {
 			return lakeLevel(context, cell, x, z) + 1;
 		}
 		int y = context.levels.scale(cell.height) + 1;
+		// an island in the air: DH draws a column down from it, a pillar in the sea; the sea is there until the chunks are
+		if (found > y && context.skyIslands != null && found >= context.skyIslands.climateFrom() && context.skyIslands.look(context.generator.getHeightmap(), x >> 4, z >> 4) != null) {
+			return y;
+		}
 		return Math.abs(y - found) <= STEP ? y : found;
 	}
 
@@ -97,6 +108,71 @@ public final class FarLand {
 			return top;
 		}
 		return ErodeFeature.farGround(config, context, cell, biome, new BlockPos.MutableBlockPos(x, yAboveSurface - 1, z), top, flat);
+	}
+
+	/** DH is about to make the column: in a floating world it needs the lowest block of the land there */
+	public static void column(RandomState randomState, int x, int z) {
+		GeneratorContext context = context(randomState);
+		FloatingLand land = context == null ? null : context.generator.getHeightmap().floatingLand();
+		if (land != null) {
+			FLOOR.get()[0] = land.bottom(CellSampler.cell(context.lookup, x, z), x, z) + context.preset.world().properties.worldDepth;
+		} else if (floating) {
+			FLOOR.get()[0] = 0;
+		}
+		floating |= land != null;
+	}
+
+	/**
+	 * DH's column of rock down to the bottom of the world (the first point, counted from there), cut off at the floor of the
+	 * floating land: air below. Its point class is no class of ours, so by handles.
+	 */
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	public static void cutColumn(List points) {
+		if (!floating || points.size() < 2) {
+			return;
+		}
+		int floor = FLOOR.get()[0];
+		Object ground = points.get(0), air = points.get(points.size() - 1);
+		try {
+			Point point = Point.of(ground.getClass());
+			int top = (int) point.top.invoke(ground);
+			// the last point is the air above everything
+			if (floor <= 0 || (int) point.bottom.invoke(ground) != 0 || top <= 1) {
+				return;
+			}
+			floor = Math.min(floor, top - 1);
+			Object biome = point.biome.invoke(ground);
+			points.set(0, point.create.invoke((byte) 0, (int) point.light.invoke(ground), (int) point.skyLight.invoke(ground), floor, top, point.block.invoke(ground), biome));
+			points.add(0, point.create.invoke((byte) 0, 0, 15, 0, floor, point.block.invoke(air), biome));
+		} catch (Throwable e) {
+			// another DH: its columns stay
+			floating = false;
+			RTFCommon.LOGGER.warn("[RTF] cannot cut Distant Horizons' columns at the bottom of the floating land", e);
+		}
+	}
+
+	// whether there has been a floating world: in all others nothing is asked or kept
+	private static volatile boolean floating;
+	private static final ThreadLocal<int[]> FLOOR = ThreadLocal.withInitial(() -> new int[1]);
+
+	private record Point(MethodHandle bottom, MethodHandle top, MethodHandle light, MethodHandle skyLight, MethodHandle block, MethodHandle biome, MethodHandle create) {
+		@Nullable
+		private static volatile Point point;
+
+		static Point of(Class<?> type) throws ReflectiveOperationException {
+			Point found = point;
+			if (found == null) {
+				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+				Method create = Arrays.stream(type.getMethods()).filter((method) -> method.getName().equals("create") && method.getParameterCount() == 7).findFirst().orElseThrow(NoSuchMethodException::new);
+				point = found = new Point(getter(lookup, type, "bottomYBlockPos"), getter(lookup, type, "topYBlockPos"), getter(lookup, type, "blockLightLevel"), getter(lookup, type, "skyLightLevel"),
+					getter(lookup, type, "blockStateWrapper"), getter(lookup, type, "biomeWrapper"), lookup.unreflect(create));
+			}
+			return found;
+		}
+
+		private static MethodHandle getter(MethodHandles.Lookup lookup, Class<?> type, String name) throws ReflectiveOperationException {
+			return lookup.unreflectGetter(type.getField(name));
+		}
 	}
 
 	private static int lakeLevel(GeneratorContext context, Cell cell, int x, int z) {

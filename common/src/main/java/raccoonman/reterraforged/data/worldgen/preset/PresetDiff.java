@@ -114,6 +114,7 @@ public final class PresetDiff {
 			presets.put("Frozen North", Presets::makeFrozenNorth);
 			presets.put("Desert Canyons", Presets::makeDesertCanyons);
 			presets.put("Vast Lands", Presets::makeVastLands);
+			presets.put("Floating Islands", Presets::makeFloatingIslands);
 			presets.put("Lite", Presets::makeLite);
 			// the Default up to 0.0.47 and the one of ReTerraForged 0.0.6, for older worlds
 			presets.put("Default 0.0.47", Presets::makePlainDefault);

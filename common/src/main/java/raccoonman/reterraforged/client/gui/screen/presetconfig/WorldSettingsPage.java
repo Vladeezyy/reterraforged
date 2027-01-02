@@ -44,6 +44,7 @@ public class WorldSettingsPage extends PresetEditorPage {
 	private Slider lavaLevel;
 	private Slider deepslateLevel;
 	private CycleButton<Boolean> oresFollowDepth;
+	private CycleButton<Boolean> floatingIslands;
 	private CycleButton<Boolean> generationFixes;
 	
 	public WorldSettingsPage(PresetConfigScreen screen, PresetEntry preset) {
@@ -215,6 +216,10 @@ public class WorldSettingsPage extends PresetEditorPage {
 			properties.oresFollowDepth = value;
 		});
 		
+		this.floatingIslands = PresetWidgets.createToggle(properties.floatingIslands, RTFTranslationKeys.GUI_BUTTON_FLOATING_ISLANDS, (button, value) -> {
+			properties.floatingIslands = value;
+			this.regenerate();
+		});
 		this.generationFixes = PresetWidgets.createToggle(properties.generationFixes, RTFTranslationKeys.GUI_BUTTON_GENERATION_FIXES, (button, value) -> {
 			properties.generationFixes = value;
 			// switched on for a new world: all the fixes of this version (an older preset's version was kept until now)
@@ -256,6 +261,7 @@ public class WorldSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.lavaLevel);
 		this.left.addWidget(this.deepslateLevel);
 		this.left.addWidget(this.oresFollowDepth);
+		this.left.addWidget(this.floatingIslands);
 		this.left.addWidget(this.generationFixes);
 	}
 

@@ -43,6 +43,10 @@ public class PresetPlacedFeatures {
 	public static final ResourceKey<PlacedFeature> VOLCANOES = createKey("volcanoes");
 	public static final ResourceKey<PlacedFeature> ROCKS = createKey("rocks");
 	public static final ResourceKey<PlacedFeature> WATERS = createKey("waters");
+	public static final ResourceKey<PlacedFeature> SKY_ISLANDS = createKey("sky_islands");
+	public static final ResourceKey<PlacedFeature> LOOSE_BLOCKS = createKey("loose_blocks");
+	public static final ResourceKey<PlacedFeature> UNDERGROUND = createKey("underground");
+	public static final ResourceKey<PlacedFeature> CAVE_THEMES = createKey("cave_themes");
 	public static final ResourceKey<PlacedFeature> PLATEAU_GARDENS = createKey("plateau_gardens");
 	public static final ResourceKey<PlacedFeature> OASIS_PLANTS = createKey("oasis_plants");
 	public static final ResourceKey<PlacedFeature> ICE_SHEETS = createKey("ice_sheets");
@@ -138,6 +142,18 @@ public class PresetPlacedFeatures {
 		}
 		if(miscellaneous.hasWaters()) {
 			PlacementUtils.register(ctx, WATERS, features.getOrThrow(PresetConfiguredFeatures.WATERS));
+		}
+		if(preset.world().properties.fixes(raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings.Properties.LOOSE_BLOCKS_VERSION)) {
+			PlacementUtils.register(ctx, LOOSE_BLOCKS, features.getOrThrow(PresetConfiguredFeatures.LOOSE_BLOCKS));
+		}
+		if(preset.caves().hasVoids()) {
+			PlacementUtils.register(ctx, UNDERGROUND, features.getOrThrow(PresetConfiguredFeatures.UNDERGROUND));
+		}
+		if(preset.miscellaneous().skyIslands > 0.0F) {
+			PlacementUtils.register(ctx, SKY_ISLANDS, features.getOrThrow(PresetConfiguredFeatures.SKY_ISLANDS));
+		}
+		if(preset.caves().caveThemes > 0.0F) {
+			PlacementUtils.register(ctx, CAVE_THEMES, features.getOrThrow(PresetConfiguredFeatures.CAVE_THEMES));
 		}
 		if(miscellaneous.hasVolcanoFeatures()) {
 			PlacementUtils.register(ctx, VOLCANOES, features.getOrThrow(PresetConfiguredFeatures.VOLCANOES));
