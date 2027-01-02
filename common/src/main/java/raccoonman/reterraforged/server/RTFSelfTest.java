@@ -602,6 +602,11 @@ public final class RTFSelfTest {
 		int generationVersion = fresh.lookupOrThrow(raccoonman.reterraforged.registries.RTFRegistries.PRESET).getOrThrow(Preset.KEY).value().world().properties.generationVersion;
 		String strataDepth = raccoonman.reterraforged.world.worldgen.noise.module.Noise.DIRECT_CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, fresh.lookupOrThrow(raccoonman.reterraforged.registries.RTFRegistries.NOISE).getOrThrow(raccoonman.reterraforged.data.worldgen.preset.PresetStrataNoise.STRATA_DEPTH).value()).getOrThrow().toString();
 		check("a new preset has generation version " + generationVersion + " of " + raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings.Properties.CURRENT_GENERATION_VERSION + ", its strata noise of the world's seed", generationVersion == raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings.Properties.CURRENT_GENERATION_VERSION && strataDepth.contains("\"seeded\":true"));
+		// the dimensions of mods (generation version 8)
+		if (level.registryAccess().lookupOrThrow(raccoonman.reterraforged.registries.RTFRegistries.PRESET).get(Preset.KEY).map((holder) -> holder.value().world().properties.fixes(8)).orElse(false)) {
+			List<String> wrong = RTFSharedTest.wrong(level);
+			check("the dimensions of mods keep Minecraft's climate and caves " + wrong, wrong.isEmpty());
+		}
 
 		// relief: surface heights over a 6 x 6 km area from the generator itself (no chunks are built for this)
 		var gen = level.getChunkSource().getGenerator();

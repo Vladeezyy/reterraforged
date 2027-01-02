@@ -18,6 +18,9 @@ public interface RTFRandomState {
 	@Nullable
 	GeneratorContext generatorContext();
 
+	// whether this state's router has the preset's ground: a dimension with one of its own gets Minecraft's climate and caves
+	boolean hasPresetGround();
+
 	// where the world spawn is searched from, null without a generator context
 	@Nullable
 	BlockPos spawnSearchCenter();

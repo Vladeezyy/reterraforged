@@ -13,6 +13,7 @@ public class RTFDensityFunctions {
 		register("clamp_to_nearest_unit", ClampToNearestUnit.CODEC);
 		register("linear_spline", LinearSplineFunction.CODEC);
 		register("shape", ShapeFunction.CODEC);
+		register("shared", SharedFunction.CODEC);
 	}
 	
 	public static CellSampler.Marker cell(CellSampler.Field field) {
