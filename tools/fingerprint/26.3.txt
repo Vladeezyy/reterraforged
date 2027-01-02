@@ -405,7 +405,7 @@ base -16384 -1024 101 minecraft:taiga
 base -16384 -512 64 minecraft:beach
 base -16384 0 55 minecraft:ocean
 base -16384 512 45 minecraft:ocean
-base -16384 1024 46 minecraft:ocean
+base -16384 1024 57 minecraft:ocean
 base -16384 1536 32 minecraft:ocean
 base -16384 2048 27 minecraft:lukewarm_ocean
 base -16384 2560 68 minecraft:savanna
@@ -623,7 +623,7 @@ base -14848 10752 163 minecraft:stony_peaks
 base -14848 11264 86 minecraft:savanna
 base -14848 11776 64 minecraft:beach
 base -14848 12288 41 minecraft:ocean
-base -14848 12800 24 minecraft:deep_cold_ocean
+base -14848 12800 85 minecraft:taiga
 base -14848 13312 35 minecraft:deep_cold_ocean
 base -14848 13824 46 minecraft:frozen_ocean
 base -14848 14336 19 minecraft:deep_cold_ocean
@@ -716,7 +716,7 @@ base -13824 -8192 34 minecraft:deep_ocean
 base -13824 -7680 34 minecraft:warm_ocean
 base -13824 -7168 43 minecraft:warm_ocean
 base -13824 -6656 16 minecraft:warm_ocean
-base -13824 -6144 45 minecraft:cold_ocean
+base -13824 -6144 55 minecraft:cold_ocean
 base -13824 -5632 46 minecraft:deep_ocean
 base -13824 -5120 20 minecraft:deep_cold_ocean
 base -13824 -4608 19 minecraft:deep_cold_ocean
@@ -963,7 +963,7 @@ base -11776 -14848 76 minecraft:savanna
 base -11776 -14336 61 minecraft:lukewarm_ocean
 base -11776 -13824 36 minecraft:deep_ocean
 base -11776 -13312 28 minecraft:deep_ocean
-base -11776 -12800 46 minecraft:ocean
+base -11776 -12800 65 minecraft:stony_shore
 base -11776 -12288 43 minecraft:ocean
 base -11776 -11776 92 minecraft:forest
 base -11776 -11264 34 minecraft:cold_ocean
@@ -1285,7 +1285,7 @@ base -9216 -16384 55 minecraft:ocean
 base -9216 -15872 48 minecraft:ocean
 base -9216 -15360 31 minecraft:deep_cold_ocean
 base -9216 -14848 42 minecraft:deep_lukewarm_ocean
-base -9216 -14336 46 minecraft:lukewarm_ocean
+base -9216 -14336 83 minecraft:savanna
 base -9216 -13824 27 minecraft:deep_cold_ocean
 base -9216 -13312 23 minecraft:deep_cold_ocean
 base -9216 -12800 34 minecraft:deep_ocean
@@ -1455,7 +1455,7 @@ base -8192 4096 140 minecraft:snowy_slopes
 base -8192 4608 122 minecraft:meadow
 base -8192 5120 128 minecraft:snowy_plains
 base -8192 5632 49 minecraft:frozen_ocean
-base -8192 6144 39 minecraft:deep_cold_ocean
+base -8192 6144 55 minecraft:cold_ocean
 base -8192 6656 37 minecraft:deep_cold_ocean
 base -8192 7168 48 minecraft:ocean
 base -8192 7680 55 minecraft:cold_ocean
@@ -1619,7 +1619,7 @@ base -6656 -11776 141 minecraft:grove
 base -6656 -11264 84 minecraft:forest
 base -6656 -10752 76 minecraft:snowy_taiga
 base -6656 -10240 69 minecraft:snowy_plains
-base -6656 -9728 76 minecraft:plains
+base -6656 -9728 73 minecraft:plains
 base -6656 -9216 124 minecraft:meadow
 base -6656 -8704 110 minecraft:plains
 base -6656 -8192 137 minecraft:grove
@@ -1736,7 +1736,7 @@ base -6144 14848 82 minecraft:snowy_taiga
 base -6144 15360 70 minecraft:taiga
 base -6144 15872 67 minecraft:old_growth_pine_taiga
 base -6144 16384 94 minecraft:old_growth_spruce_taiga
-base -5632 -16384 37 minecraft:deep_ocean
+base -5632 -16384 105 minecraft:plains
 base -5632 -15872 38 minecraft:deep_lukewarm_ocean
 base -5632 -15360 38 minecraft:warm_ocean
 base -5632 -14848 114 minecraft:bamboo_jungle
@@ -1758,7 +1758,7 @@ base -5632 -7168 32 minecraft:warm_ocean
 base -5632 -6656 22 minecraft:warm_ocean
 base -5632 -6144 24 minecraft:warm_ocean
 base -5632 -5632 39 minecraft:warm_ocean
-base -5632 -5120 30 minecraft:deep_ocean
+base -5632 -5120 31 minecraft:deep_ocean
 base -5632 -4608 28 minecraft:deep_ocean
 base -5632 -4096 44 minecraft:ocean
 base -5632 -3584 30 minecraft:deep_cold_ocean
@@ -2019,7 +2019,7 @@ base -3584 -6656 32 minecraft:warm_ocean
 base -3584 -6144 53 minecraft:warm_ocean
 base -3584 -5632 40 minecraft:lukewarm_ocean
 base -3584 -5120 22 minecraft:deep_cold_ocean
-base -3584 -4608 33 minecraft:deep_cold_ocean
+base -3584 -4608 38 minecraft:deep_cold_ocean
 base -3584 -4096 22 minecraft:deep_ocean
 base -3584 -3584 42 minecraft:deep_cold_ocean
 base -3584 -3072 31 minecraft:cold_ocean
@@ -2152,7 +2152,7 @@ base -2560 -5120 58 minecraft:ocean
 base -2560 -4608 47 minecraft:ocean
 base -2560 -4096 20 minecraft:deep_ocean
 base -2560 -3584 29 minecraft:deep_cold_ocean
-base -2560 -3072 19 minecraft:deep_cold_ocean
+base -2560 -3072 89 minecraft:taiga
 base -2560 -2560 47 minecraft:cold_ocean
 base -2560 -2048 39 minecraft:frozen_ocean
 base -2560 -1536 50 minecraft:frozen_ocean
@@ -2384,7 +2384,7 @@ base -1024 13824 31 minecraft:deep_cold_ocean
 base -1024 14336 23 minecraft:deep_cold_ocean
 base -1024 14848 34 minecraft:deep_frozen_ocean
 base -1024 15360 23 minecraft:deep_frozen_ocean
-base -1024 15872 46 minecraft:deep_cold_ocean
+base -1024 15872 57 minecraft:cold_ocean
 base -1024 16384 48 minecraft:cold_ocean
 base -512 -16384 64 minecraft:desert
 base -512 -15872 14 minecraft:warm_ocean
@@ -2428,7 +2428,7 @@ base -512 3072 26 minecraft:deep_ocean
 base -512 3584 33 minecraft:deep_ocean
 base -512 4096 34 minecraft:deep_ocean
 base -512 4608 18 minecraft:deep_ocean
-base -512 5120 38 minecraft:deep_cold_ocean
+base -512 5120 49 minecraft:cold_ocean
 base -512 5632 39 minecraft:deep_cold_ocean
 base -512 6144 38 minecraft:cold_ocean
 base -512 6656 45 minecraft:deep_frozen_ocean
@@ -2526,7 +2526,7 @@ base 512 -13312 58 minecraft:ocean
 base 512 -12800 72 minecraft:forest
 base 512 -12288 75 minecraft:plains
 base 512 -11776 102 minecraft:birch_forest
-base 512 -11264 99 minecraft:old_growth_spruce_taiga
+base 512 -11264 95 minecraft:old_growth_spruce_taiga
 base 512 -10752 86 minecraft:snowy_plains
 base 512 -10240 72 minecraft:forest
 base 512 -9728 88 minecraft:sunflower_plains
@@ -3061,7 +3061,7 @@ base 4608 -5632 64 minecraft:beach
 base 4608 -5120 57 minecraft:ocean
 base 4608 -4608 42 minecraft:ocean
 base 4608 -4096 40 minecraft:deep_cold_ocean
-base 4608 -3584 38 minecraft:deep_frozen_ocean
+base 4608 -3584 56 minecraft:frozen_ocean
 base 4608 -3072 37 minecraft:deep_frozen_ocean
 base 4608 -2560 64 minecraft:frozen_river
 base 4608 -2048 67 minecraft:forest
@@ -3104,7 +3104,7 @@ base 4608 16384 36 minecraft:deep_ocean
 base 5120 -16384 32 minecraft:deep_ocean
 base 5120 -15872 33 minecraft:deep_ocean
 base 5120 -15360 45 minecraft:warm_ocean
-base 5120 -14848 15 minecraft:deep_lukewarm_ocean
+base 5120 -14848 33 minecraft:deep_lukewarm_ocean
 base 5120 -14336 48 minecraft:lukewarm_ocean
 base 5120 -13824 46 minecraft:lukewarm_ocean
 base 5120 -13312 27 minecraft:ocean
@@ -3166,7 +3166,7 @@ base 5120 14848 34 minecraft:deep_frozen_ocean
 base 5120 15360 13 minecraft:deep_cold_ocean
 base 5120 15872 23 minecraft:deep_cold_ocean
 base 5120 16384 20 minecraft:deep_ocean
-base 5632 -16384 40 minecraft:deep_ocean
+base 5632 -16384 42 minecraft:deep_ocean
 base 5632 -15872 38 minecraft:deep_cold_ocean
 base 5632 -15360 43 minecraft:lukewarm_ocean
 base 5632 -14848 42 minecraft:deep_lukewarm_ocean
@@ -3381,7 +3381,7 @@ base 7168 -8192 35 minecraft:deep_cold_ocean
 base 7168 -7680 33 minecraft:ocean
 base 7168 -7168 34 minecraft:deep_ocean
 base 7168 -6656 22 minecraft:warm_ocean
-base 7168 -6144 21 minecraft:warm_ocean
+base 7168 -6144 22 minecraft:warm_ocean
 base 7168 -5632 17 minecraft:warm_ocean
 base 7168 -5120 60 minecraft:ocean
 base 7168 -4608 73 minecraft:forest
@@ -3411,7 +3411,7 @@ base 7168 7168 29 minecraft:deep_frozen_ocean
 base 7168 7680 48 minecraft:cold_ocean
 base 7168 8192 31 minecraft:deep_ocean
 base 7168 8704 32 minecraft:deep_ocean
-base 7168 9216 47 minecraft:cold_ocean
+base 7168 9216 65 minecraft:stony_shore
 base 7168 9728 26 minecraft:deep_cold_ocean
 base 7168 10240 50 minecraft:warm_ocean
 base 7168 10752 48 minecraft:warm_ocean
@@ -4021,7 +4021,7 @@ base 12288 -13312 40 minecraft:ocean
 base 12288 -12800 59 minecraft:ocean
 base 12288 -12288 69 minecraft:forest
 base 12288 -11776 147 minecraft:grove
-base 12288 -11264 77 minecraft:snowy_taiga
+base 12288 -11264 69 minecraft:snowy_plains
 base 12288 -10752 79 minecraft:plains
 base 12288 -10240 137 minecraft:grove
 base 12288 -9728 147 minecraft:grove
@@ -4128,7 +4128,7 @@ base 12800 8192 44 minecraft:ocean
 base 12800 8704 46 minecraft:deep_ocean
 base 12800 9216 28 minecraft:warm_ocean
 base 12800 9728 30 minecraft:warm_ocean
-base 12800 10240 49 minecraft:warm_ocean
+base 12800 10240 52 minecraft:warm_ocean
 base 12800 10752 34 minecraft:warm_ocean
 base 12800 11264 68 minecraft:sparse_jungle
 base 12800 11776 89 minecraft:dark_forest
