@@ -1,11 +1,13 @@
 package raccoonman.reterraforged.data.worldgen.preset;
 
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -13,6 +15,7 @@ import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.NoiseRouterData;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.OreVeinifier;
+import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.data.worldgen.preset.settings.CaveSettings;
@@ -23,6 +26,7 @@ import raccoonman.reterraforged.platform.ModLoaderUtil;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.RTFDensityFunctions;
 import raccoonman.reterraforged.world.worldgen.densityfunction.ShapeFunction;
+import raccoonman.reterraforged.world.worldgen.densityfunction.SharedFunction;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBCompat;
 
@@ -37,6 +41,7 @@ public class PresetNoiseRouterData {
 	// the offset of a surface at y 320, the top of a vanilla world: (320 / 128) - 1
 	private static final double VANILLA_OFFSET_MAX = 1.5D;
 	private static final int VANILLA_OFFSET_SAFE_HEIGHT = 320;
+	private static final int VANILLA_MIN_Y = -64;
 	private static final double UNDERGROUND_COMPAT_DEPTH_MIN = 0.2D;
 	private static final int CAVE_BIOME_COMPAT_Y_MAX = 48;
 	
@@ -52,9 +57,12 @@ public class PresetNoiseRouterData {
         int worldHeight = properties.worldHeight;
         int worldDepth = properties.worldDepth;
         
-        ctx.register(NoiseRouterData.CONTINENTS, RTFDensityFunctions.cell(CellSampler.Field.CONTINENT));
-        ctx.register(NoiseRouterData.EROSION, RTFDensityFunctions.cell(CellSampler.Field.EROSION));
-        ctx.register(NoiseRouterData.RIDGES, RTFDensityFunctions.cell(CellSampler.Field.WEIRDNESS));
+        DensityFunction shiftX = NoiseRouterData.getFunction(densityFunctions, vanilla("shift_x"));
+        DensityFunction shiftZ = NoiseRouterData.getFunction(densityFunctions, vanilla("shift_z"));
+        // generation version 8: what Minecraft has under these names goes along, for the dimensions of mods (SharedFunction)
+        share(preset, ctx, NoiseRouterData.CONTINENTS, RTFDensityFunctions.cell(CellSampler.Field.CONTINENT), () -> DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25D, noiseParams.getOrThrow(Noises.CONTINENTALNESS))));
+        share(preset, ctx, NoiseRouterData.EROSION, RTFDensityFunctions.cell(CellSampler.Field.EROSION), () -> DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25D, noiseParams.getOrThrow(Noises.EROSION))));
+        share(preset, ctx, NoiseRouterData.RIDGES, RTFDensityFunctions.cell(CellSampler.Field.WEIRDNESS), () -> DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25D, noiseParams.getOrThrow(Noises.RIDGE))));
 
         DensityFunction height = NoiseRouterData.registerAndWrap(ctx, HEIGHT, RTFDensityFunctions.cell(CellSampler.Field.HEIGHT));
         DensityFunction surface = DensityFunctions.add(DensityFunctions.constant(NoiseRouterData.GLOBAL_OFFSET - 0.5F), DensityFunctions.mul(RTFDensityFunctions.clampToNearestUnit(height, properties.terrainScaler()), DensityFunctions.constant(2.0D)));
@@ -66,18 +74,22 @@ public class PresetNoiseRouterData {
             offset = DensityFunctions.add(offset, DensityFunctions.max(DensityFunctions.add(DensityFunctions.constant(-VANILLA_OFFSET_MAX), surface), DensityFunctions.zero()));
         }
         ctx.register(NoiseRouterData.DEPTH, DensityFunctions.add(DensityFunctions.yClampedGradient(-worldDepth, worldHeight, yGradientRange(-worldDepth), yGradientRange(worldHeight)), offset));
-        ctx.register(NoiseRouterData.BASE_3D_NOISE_OVERWORLD, DensityFunctions.zero());
+        share(preset, ctx, NoiseRouterData.BASE_3D_NOISE_OVERWORLD, DensityFunctions.zero(), () -> BlendedNoise.createUnseeded(0.25D, 0.125D, 80.0D, 160.0D, 8.0D));
         ctx.register(NoiseRouterData.JAGGEDNESS, jaggednessPerformanceHack());
                 
-        ctx.register(NoiseRouterData.NOODLE, noodle(-worldDepth, worldHeight, 1.0F - caveSettings.noodleCaveProbability, densityFunctions, noiseParams));
-        ctx.register(NoiseRouterData.ENTRANCES, probabilityDensity(caveSettings.entranceCaveProbability, NoiseRouterData.entrances(densityFunctions, noiseParams)));
-        ctx.register(NoiseRouterData.SPAGHETTI_2D, probabilityDensity(caveSettings.spaghettiCaveProbability, spaghetti2D(-worldDepth, worldHeight, densityFunctions, noiseParams)));
+        share(preset, ctx, NoiseRouterData.NOODLE, noodle(-worldDepth, worldHeight, 1.0F - caveSettings.noodleCaveProbability, densityFunctions, noiseParams), () -> noodle(VANILLA_MIN_Y, VANILLA_OFFSET_SAFE_HEIGHT, 0.0F, densityFunctions, noiseParams));
+        share(preset, ctx, NoiseRouterData.ENTRANCES, probabilityDensity(caveSettings.entranceCaveProbability, NoiseRouterData.entrances(densityFunctions, noiseParams)), () -> NoiseRouterData.entrances(densityFunctions, noiseParams));
+        share(preset, ctx, NoiseRouterData.SPAGHETTI_2D, probabilityDensity(caveSettings.spaghettiCaveProbability, spaghetti2D(-worldDepth, worldHeight, densityFunctions, noiseParams)), () -> spaghetti2D(VANILLA_MIN_Y, VANILLA_OFFSET_SAFE_HEIGHT, densityFunctions, noiseParams));
         
         ctx.register(GRADIENT, RTFDensityFunctions.cell(CellSampler.Field.GRADIENT));
         ctx.register(HEIGHT_EROSION, RTFDensityFunctions.cell(CellSampler.Field.HEIGHT_EROSION));
         ctx.register(SEDIMENT, RTFDensityFunctions.cell(CellSampler.Field.SEDIMENT));
     }
     
+    private static void share(Preset preset, BootstrapContext<DensityFunction> ctx, ResourceKey<DensityFunction> name, DensityFunction function, Supplier<DensityFunction> vanilla) {
+        ctx.register(name, preset.world().properties.fixes(8) ? new SharedFunction(function, vanilla.get()) : function);
+    }
+
     protected static NoiseRouter overworld(Preset preset, HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise.NoiseParameters> noiseParams, HolderGetter<Noise> noises) {
     	WorldSettings worldSettings = preset.world();
     	WorldSettings.Properties properties = worldSettings.properties;
@@ -241,6 +253,10 @@ public class PresetNoiseRouterData {
     	return 1.0F + (-range / SCALER);
     }
     
+    private static ResourceKey<DensityFunction> vanilla(String name) {
+        return ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace(name));
+    }
+
     private static ResourceKey<DensityFunction> createKey(String string) {
         return ResourceKey.create(Registries.DENSITY_FUNCTION, RTFCommon.location(string));
     }

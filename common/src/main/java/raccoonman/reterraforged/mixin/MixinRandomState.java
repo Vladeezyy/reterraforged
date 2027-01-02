@@ -47,6 +47,7 @@ import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.NoiseFunction;
 import raccoonman.reterraforged.world.worldgen.densityfunction.RepeatedInput;
 import raccoonman.reterraforged.world.worldgen.densityfunction.ShapeFunction;
+import raccoonman.reterraforged.world.worldgen.densityfunction.SharedFunction;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noise;
 import raccoonman.reterraforged.world.worldgen.noise.module.Noises;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBClimateSampler;
@@ -152,7 +153,7 @@ class MixinRandomState {
 	            return visitor.visitNoise(noiseHolder);
 	        }
 		};
-		return original.call(router, this.densityFunctionWrapper);
+		return original.call(SharedFunction.choose(router), this.densityFunctionWrapper);
 	}
 
 	public synchronized void reterraforged$RTFRandomState$initialize(ServerLevel level) {
