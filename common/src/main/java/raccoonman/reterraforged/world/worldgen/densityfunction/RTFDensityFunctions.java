@@ -12,6 +12,7 @@ public class RTFDensityFunctions {
 		register("cell", CellSampler.Marker.CODEC);
 		register("clamp_to_nearest_unit", ClampToNearestUnit.CODEC);
 		register("linear_spline", LinearSplineFunction.CODEC);
+		register("shape", ShapeFunction.Marker.CODEC);
 	}
 	
 	public static CellSampler.Marker cell(CellSampler.Field field) {
@@ -20,6 +21,10 @@ public class RTFDensityFunctions {
 	
 	public static ClampToNearestUnit clampToNearestUnit(DensityFunction function, int resolution) {
 		return new ClampToNearestUnit(function, resolution);
+	}
+	
+	public static ShapeFunction.Marker shape(ShapeFunction.Kind kind, DensityFunction input) {
+		return new ShapeFunction.Marker(kind, input);
 	}
 	
 	private static void register(String name, MapCodec<? extends DensityFunction> type) {

@@ -205,7 +205,7 @@ public final class Waterfalls extends Sites<Waterfalls.Fall> {
 
 	@Override
 	@Nullable
-	Fall find(Heightmap heightmap, int cellX, int cellZ) {
+	protected Fall find(Heightmap heightmap, int cellX, int cellZ) {
 		Random random = new Random(cellX * 341873128712L + cellZ * 132897987541L + this.seed);
 		random.nextInt();
 		if (random.nextFloat() >= this.amount) {

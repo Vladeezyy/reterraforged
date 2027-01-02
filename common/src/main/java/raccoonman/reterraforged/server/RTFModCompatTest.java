@@ -37,6 +37,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -55,7 +56,7 @@ import raccoonman.reterraforged.world.worldgen.cell.heightmap.WorldLookup;
 /**
  * "rtf modcompat live <radius>" and then "rtf modcompat next 8" again and again: a player without a client visits a place of
  * every surface biome, and what really spawned around it is counted (mods with a spawner of their own, Cobblemon).
- * "rtf modcompat structures|mobs <radius in chunks>" (with -Drtf.selftest=true): the structures and the natural spawns of all
+ * "rtf modcompat structures|mobs|blocks <radius in chunks>" (with -Drtf.selftest=true): the structures and the natural spawns of all
  * mods in this world, to compare with a vanilla world of the same seed (NOPRESET=1, tools/comparemods.py). Structures: every
  * place of every set around 0 0 is tried as the game does, no chunk is built, then the nearest of each is built. Mobs: in
  * a few places of every biome the game's own checks (light, height, block, collision) for every mob of the biome's list,
@@ -81,7 +82,7 @@ public final class RTFModCompatTest {
 				return r;
 			}
 			STEPS.clear();
-			List<String> lines = what.equals("mobs") ? mobs(server.overworld(), radius) : structures(server.overworld(), radius, what.equals("beaches"));
+			List<String> lines = what.equals("mobs") ? mobs(server.overworld(), radius) : what.equals("blocks") ? blocks(server.overworld(), radius) : structures(server.overworld(), radius, what.equals("beaches"));
 			STEPS.add(() -> {
 				Files.write(server.getServerDirectory().toAbsolutePath().resolve("rtf-modcompat-" + what + ".txt"), lines);
 				RTFCommon.LOGGER.info("[RTF modcompat] {} done, {} lines", what, lines.size());
@@ -273,8 +274,8 @@ public final class RTFModCompatTest {
 		String error = "-";
 	}
 
-	// up to two places of each biome, not beside each other
-	private static Map<String, List<BlockPos>> findSites(ServerLevel level, int radius, boolean surface) {
+	// up to so many places of each biome, not beside each other
+	private static Map<String, List<BlockPos>> findSites(ServerLevel level, int radius, boolean surface, int most) {
 		GeneratorContext ctx = (Object) level.getChunkSource().randomState() instanceof RTFRandomState rtf ? rtf.generatorContext() : null;
 		Map<String, List<BlockPos>> sites = new TreeMap<>();
 		Cell cell = new Cell();
@@ -290,16 +291,71 @@ public final class RTFModCompatTest {
 				String biome = level.getUncachedNoiseBiome(x >> 2, at >> 2, z >> 2).unwrapKey().get().location().toString();
 				List<BlockPos> list = sites.computeIfAbsent(biome, (k) -> new ArrayList<>());
 				BlockPos pos = new BlockPos(x, at, z);
-				if (list.size() < 2 && list.stream().allMatch((p) -> p.distSqr(pos) > 400 * 400)) list.add(pos);
+				if (list.size() < most && list.stream().allMatch((p) -> p.distSqr(pos) > 400 * 400)) list.add(pos);
 			}
 		}
 		return sites;
 	}
 
+	private static final class Placed {
+		final Set<String> biomes = new HashSet<>();
+		long surface, below, loose, hanging, sum;
+		int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+	}
+
+	// the blocks of mods (ores, plants, trees, stones) in nine chunks at up to three places of every biome: how many, how high,
+	// how many cannot stay where they are (loose) and how many touch nothing (hanging)
+	private static List<String> blocks(ServerLevel level, int radius) {
+		Map<String, List<BlockPos>> sites = findSites(level, radius, true, 3);
+		Map<String, Placed> placed = new TreeMap<>();
+		int[] chunks = new int[1];
+		sites.forEach((biome, list) -> list.forEach((site) -> STEPS.add(() -> {
+			int cx = site.getX() >> 4, cz = site.getZ() >> 4;
+			for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.getChunk(cx + x, cz + z, ChunkStatus.FULL, true);
+			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+			for (int i = cx - 1; i <= cx + 1; i++) for (int j = cz - 1; j <= cz + 1; j++) {
+				chunks[0]++;
+				var chunk = level.getChunk(i, j);
+				for (int k = 0; k < chunk.getSectionsCount(); k++) {
+					var section = chunk.getSection(k);
+					if (section.hasOnlyAir() || !section.maybeHas((state) -> !name(state).startsWith("minecraft:"))) continue;
+					int bottom = net.minecraft.core.SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(k));
+					for (int n = 0; n < 4096; n++) {
+						BlockState state = section.getBlockState(n & 15, n >> 8, n >> 4 & 15);
+						String name = name(state);
+						if (name.startsWith("minecraft:")) continue;
+						pos.set((i << 4) + (n & 15), bottom + (n >> 8), (j << 4) + (n >> 4 & 15));
+						Placed p = placed.computeIfAbsent(name, (key) -> new Placed());
+						p.biomes.add(biome);
+						p.low = Math.min(p.low, pos.getY());
+						p.high = Math.max(p.high, pos.getY());
+						p.sum += pos.getY();
+						if (pos.getY() >= level.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ()) - 1) p.surface++;
+						else p.below++;
+						if (!state.canSurvive(level, pos)) p.loose++;
+						boolean touches = false;
+						for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) touches |= !level.getBlockState(pos.relative(side)).isAir();
+						if (!touches) p.hanging++;
+					}
+				}
+			}
+		})));
+		List<String> lines = new ArrayList<>();
+		STEPS.add(() -> {
+			placed.forEach((name, p) -> lines.add(String.format(Locale.ROOT, "%s biomes=%d surface=%d below=%d y=%d..%d..%d loose=%d hanging=%d", name, p.biomes.size(), p.surface, p.below, p.low, p.sum / (p.surface + p.below), p.high, p.loose, p.hanging)));
+			lines.add("# radius " + radius + ", " + chunks[0] + " chunks, biomes found " + sites.keySet());
+		});
+		return lines;
+	}
+
+	private static String name(BlockState state) {
+		return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+	}
+
 	private static List<String> mobs(ServerLevel level, int radius) {
 		ChunkGenerator generator = level.getChunkSource().getGenerator();
 		GeneratorContext ctx = (Object) level.getChunkSource().randomState() instanceof RTFRandomState rtf ? rtf.generatorContext() : null;
-		Map<String, List<BlockPos>> sites = findSites(level, radius, false);
+		Map<String, List<BlockPos>> sites = findSites(level, radius, false, 2);
 		Map<EntityType<?>, Spawns> spawns = new java.util.HashMap<>();
 		for (Holder<Biome> biome : generator.getBiomeSource().possibleBiomes()) {
 			for (MobCategory category : MobCategory.values()) for (SpawnerData data : biome.value().getMobSettings().getMobs(category).unwrap()) {
@@ -363,7 +419,7 @@ public final class RTFModCompatTest {
 		LIVE.clear();
 		SEEN.clear();
 		live = -1;
-		findSites(level, radius, true).forEach((biome, list) -> LIVE.add(Map.entry(biome, list.getFirst())));
+		findSites(level, radius, true, 2).forEach((biome, list) -> LIVE.add(Map.entry(biome, list.getFirst())));
 		return LIVE.size() + " places";
 	}
 

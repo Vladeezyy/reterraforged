@@ -40,7 +40,11 @@ public final class PlaceFinder {
 		HOT_SPRINGS("hot_springs", "field of hot springs", "Hot Springs"),
 		LARGE_LAKE("large_lake", "large lake", "Large Lakes"),
 		ICE_SPIRES("ice_spires", "group of ice spires", "Ice Spires"),
-		FAR_ISLAND("far_island", "far island", "Far Islands");
+		FAR_ISLAND("far_island", "far island", "Far Islands"),
+		UNDERGROUND_RIVER("underground_river", "underground river", "Underground Rivers"),
+		GREAT_CAVERN("great_cavern", "great cavern", "Great Caverns"),
+		LAVA_TUNNEL("lava_tunnel", "lava tunnel", "Lava Tunnels"),
+		SKY_ISLAND("sky_island", "sky island", "Sky Islands");
 
 		public final String id;
 		public final String title;
@@ -104,6 +108,10 @@ public final class PlaceFinder {
 			case LARGE_LAKE -> misc.largeLakes > 0.0F;
 			case ICE_SPIRES -> misc.iceSpires > 0.0F;
 			case FAR_ISLAND -> misc.farIslands > 0.0F;
+			case UNDERGROUND_RIVER -> ctx.underground != null && ctx.underground.rivers != null;
+			case GREAT_CAVERN -> ctx.underground != null && ctx.underground.caverns != null;
+			case SKY_ISLAND -> ctx.skyIslands != null;
+			case LAVA_TUNNEL -> ctx.underground != null && ctx.underground.lavaTunnels != null;
 		};
 	}
 
@@ -220,6 +228,29 @@ public final class PlaceFinder {
 			case FAR_ISLAND: {
 				var island = heightmap.farIslands() == null ? null : heightmap.farIslands().nearest(x, z, radius, null, stopped);
 				return island == null ? null : at(ctx, Math.round(island.x()), Math.round(island.z()));
+			}
+			case UNDERGROUND_RIVER:
+			case LAVA_TUNNEL: {
+				var tunnels = ctx.underground == null ? null : kind == Kind.LAVA_TUNNEL ? ctx.underground.lavaTunnels : ctx.underground.rivers;
+				int[] place = tunnels == null ? null : tunnels.nearest(ctx, x, z, radius, stopped);
+				return place == null ? null : new Place(place[0], place[1], place[2]);
+			}
+			case SKY_ISLAND: {
+				var group = ctx.skyIslands == null ? null : ctx.skyIslands.nearest(heightmap, x, z, radius, stopped, (each) -> true);
+				if (group == null) {
+					return null;
+				}
+				int[] place = group.place();
+				return new Place(place[0], place[1], place[2]);
+			}
+			case GREAT_CAVERN: {
+				var caverns = ctx.underground == null ? null : ctx.underground.caverns;
+				var cavern = caverns == null ? null : caverns.nearest(heightmap, x, z, radius, stopped, (each) -> true);
+				if (cavern == null) {
+					return null;
+				}
+				int[] place = cavern.place();
+				return new Place(place[0], place[1], place[2]);
 			}
 			case TILTED_STRATA: {
 				var strata = heightmap.rocks() == null ? null : heightmap.rocks().tiltedStrata();

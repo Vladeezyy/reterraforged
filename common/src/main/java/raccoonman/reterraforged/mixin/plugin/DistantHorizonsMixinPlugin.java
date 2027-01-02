@@ -38,7 +38,7 @@ public class DistantHorizonsMixinPlugin implements IMixinConfigPlugin {
 	// listed here and not in the config: a missing class (DH before 3.5) is then no warning in the log
 	@Override
 	public List<String> getMixins() {
-		return ModLoaderUtil.isLoaded("distanthorizons") && exists(HEIGHT_FINDER) ? List.of("MixinRoughSurfaceHeightFinder", "MixinRoughSurfaceBlockRequest") : null;
+		return ModLoaderUtil.isLoaded("distanthorizons") && exists(HEIGHT_FINDER) ? List.of("MixinRoughSurfaceHeightFinder", "MixinRoughSurfaceBlockRequest", "MixinRoughSurfaceGenerator") : null;
 	}
 
 	private static boolean exists(String name) {

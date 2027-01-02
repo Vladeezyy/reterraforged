@@ -86,6 +86,9 @@ public class WorldFilters {
         }
         // last: on the beaches the corrections spread
         this.shores.apply(tile, regionX, regionZ, 1);
+        if (this.heightmap.floatingLand() != null) {
+        	this.heightmap.floatingLand().apply(tile, (tile.getBlockX() - border) * zoom + translateX, (tile.getBlockZ() - border) * zoom + translateZ, zoom);
+        }
     }
     
     private void applyRequiredFilters(Filterable map, int seedX, int seedZ) {

@@ -21,6 +21,7 @@ import net.minecraft.world.level.material.Fluids;
 import raccoonman.reterraforged.RTFCommon;
 import raccoonman.reterraforged.world.worldgen.RTFRandomState;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Oases;
+import raccoonman.reterraforged.world.worldgen.sky.SkyIslands;
 
 /**
  * "rtf places atoll|oasis|..." (with -Drtf.selftest=true, also what "/reterraforged locate" knows): the nearest one built: its blocks and biomes, a map from above with
@@ -81,6 +82,12 @@ public final class RTFPlacesTest {
 				z = oasis.z();
 				reach = 56;
 			}
+		}
+		if (kind.equals("floating")) {
+			return RTFSkyTest.run(server, level, s.generatorContext(), kind, level.getSharedSpawnPos().getX(), level.getSharedSpawnPos().getZ(), 24);
+		}
+		if (kind.equals("underground")) {
+			return RTFUndergroundTest.survey(server, level, s.generatorContext());
 		}
 		var landmark = PlaceFinder.Kind.of(kind);
 		if (reach == 0 && landmark != null) {
@@ -153,6 +160,15 @@ public final class RTFPlacesTest {
 						break search;
 					}
 				}
+			}
+			if (place != null && landmark == PlaceFinder.Kind.SKY_ISLAND) {
+				// one with a pond: its water has the most to go wrong
+				var wet = s.generatorContext().skyIslands.nearest(s.generatorContext().generator.getHeightmap(), 0, 0, 12_000, () -> false, SkyIslands.Group::hasWater);
+				int[] at = wet == null ? new int[] { place.x(), place.y(), place.z() } : wet.place();
+				return RTFSkyTest.run(server, level, s.generatorContext(), kind, at[0], at[2], 20);
+			}
+			if (place != null && (landmark == PlaceFinder.Kind.UNDERGROUND_RIVER || landmark == PlaceFinder.Kind.GREAT_CAVERN || landmark == PlaceFinder.Kind.LAVA_TUNNEL)) {
+				return RTFUndergroundTest.run(server, level, s.generatorContext(), kind, place);
 			}
 			if (place != null) {
 				x = place.x();

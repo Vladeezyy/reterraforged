@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The structures or natural spawns of mods in a ReTerraForged world against a vanilla one ("rtf modcompat", MODCOMPAT of
+"""The structures, natural spawns or blocks of mods in a ReTerraForged world against a vanilla one ("rtf modcompat", MODCOMPAT of
 servertest.sh): comparemods.py <rtf file> <vanilla file>. Lists what is only in the vanilla world, much rarer, or placed worse."""
 import re, sys
 
@@ -42,6 +42,12 @@ for name in sorted(rtf.keys() | van.keys()):
                 notes.append(f'{who} floating/buried {f[0]}/{f[1]} of {f[2]}')
             if d.get('errors', '0') != '0' or d.get('floating/buried/pieces', '').startswith('ERROR'):
                 notes.append(f'{who} errors')
+    elif 'loose' in a or 'loose' in b:
+        # the same share of them in a vanilla world is the mod's own way
+        for k in ('loose', 'hanging'):
+            p, q = int(a.get(k, 0)), int(b.get(k, 0))
+            if p > 5 and p * max(y, 1) > 3 * max(q, 1) * x:
+                notes.append(f'{k} {p} of {x}, vanilla {q} of {y}')
     elif a.get('error', '-') != '-':
         notes.append('error ' + a['error'])
     if notes:

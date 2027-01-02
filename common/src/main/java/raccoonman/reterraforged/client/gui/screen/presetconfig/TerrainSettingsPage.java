@@ -21,6 +21,7 @@ public class TerrainSettingsPage extends PresetEditorPage {
 	private Slider globalVerticalScale;
 	private Slider globalHorizontalScale;
 	private Slider terrainSize;
+	private Slider terrainRegions;
 	private CycleButton<Boolean> fancyMountains;
 	private CycleButton<Boolean> legacyMountainScaling;
 	
@@ -116,6 +117,11 @@ public class TerrainSettingsPage extends PresetEditorPage {
 		});
 		this.terrainSize = PresetWidgets.createFloatSlider(general.terrainSize, 0.25F, 4.0F, RTFTranslationKeys.GUI_SLIDER_TERRAIN_SIZE, (slider, value) -> {
 			general.terrainSize = (float) slider.scaleValue(value);
+			this.regenerate();
+			return value;
+		});
+		this.terrainRegions = PresetWidgets.createFloatSlider(general.terrainRegions, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_TERRAIN_REGIONS, (slider, value) -> {
+			general.terrainRegions = (float) slider.scaleValue(value);
 			this.regenerate();
 			return value;
 		});
@@ -377,6 +383,7 @@ public class TerrainSettingsPage extends PresetEditorPage {
 		this.left.addWidget(this.globalVerticalScale);
 		this.left.addWidget(this.globalHorizontalScale);
 		this.left.addWidget(this.terrainSize);
+		this.left.addWidget(this.terrainRegions);
 		this.left.addWidget(this.fancyMountains);
 		this.left.addWidget(this.legacyMountainScaling);
 

@@ -167,7 +167,8 @@ public final class RTFWorldChecks {
 			if (Float.floatToIntBits(low.height) == Float.floatToIntBits(mid.height)) same++;
 		}
 		check.accept("the columns nearer than 2^24 blocks are as before (" + same + "/" + near + ")", same == near);
-		if (!fixed) return;
+		// a floating world is cut into its pieces after the tile: nothing to compare
+		if (!fixed || RTFSelfTest.floating(level)) return;
 		// a tile past the line without erosion and smoothing: the heights of the lookup, odd columns too
 		int matched = 0, cells = 0;
 		try {
@@ -302,7 +303,7 @@ public final class RTFWorldChecks {
 
 	// the strata decorator of "Default" lays bands of granite, diorite, andesite and stone under the ground (rtf strata)
 	private static void strata(ServerLevel level, BiConsumer<String, Boolean> check) {
-		if (!((Object) level.getChunkSource().randomState() instanceof RTFRandomState s) || s.preset() == null || !s.preset().miscellaneous().strataDecorator) return;
+		if (!((Object) level.getChunkSource().randomState() instanceof RTFRandomState s) || s.preset() == null || !s.preset().miscellaneous().strataDecorator || RTFSelfTest.floating(level)) return;
 		BlockPos spawn = level.getSharedSpawnPos();
 		RTFStrataTest.Result result = RTFStrataTest.sample(level, ((spawn.getX() + 2000) >> 4) - 2, (spawn.getZ() >> 4) - 2, 4);
 		check.accept("the strata lay rock bands under the ground (" + result.describe() + ")", result.rock().size() >= 3 && result.layers() >= 2);

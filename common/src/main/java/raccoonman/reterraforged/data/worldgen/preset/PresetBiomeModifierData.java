@@ -34,6 +34,10 @@ public class PresetBiomeModifierData {
 	public static final ResourceKey<BiomeModifier> ADD_VOLCANOES = createKey("add_volcanoes");
 	public static final ResourceKey<BiomeModifier> ADD_ROCKS = createKey("add_rocks");
 	public static final ResourceKey<BiomeModifier> ADD_WATERS = createKey("add_waters");
+	public static final ResourceKey<BiomeModifier> ADD_SKY_ISLANDS = createKey("add_sky_islands");
+	public static final ResourceKey<BiomeModifier> ADD_LOOSE_BLOCKS = createKey("add_loose_blocks");
+	public static final ResourceKey<BiomeModifier> ADD_UNDERGROUND = createKey("add_underground");
+	public static final ResourceKey<BiomeModifier> ADD_CAVE_THEMES = createKey("add_cave_themes");
 	public static final ResourceKey<BiomeModifier> ADD_PLATEAU_GARDENS = createKey("add_plateau_gardens");
 	public static final ResourceKey<BiomeModifier> ADD_OASIS_PLANTS = createKey("add_oasis_plants");
 	public static final ResourceKey<BiomeModifier> ADD_ICE_SHEETS = createKey("add_ice_sheets");
@@ -222,6 +226,18 @@ public class PresetBiomeModifierData {
 		}
 		if(miscellaneous.hasWaters()) {
 			ctx.register(ADD_WATERS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.WATERS)));
+		}
+		if(preset.world().properties.fixes(raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings.Properties.LOOSE_BLOCKS_VERSION)) {
+			ctx.register(ADD_LOOSE_BLOCKS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.LOOSE_BLOCKS)));
+		}
+		if(preset.caves().hasVoids()) {
+			ctx.register(ADD_UNDERGROUND, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.UNDERGROUND)));
+		}
+		if(preset.miscellaneous().skyIslands > 0.0F) {
+			ctx.register(ADD_SKY_ISLANDS, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.SKY_ISLANDS)));
+		}
+		if(preset.caves().caveThemes > 0.0F) {
+			ctx.register(ADD_CAVE_THEMES, prepend(GenerationStep.Decoration.UNDERGROUND_DECORATION, placedFeatures.getOrThrow(PresetPlacedFeatures.CAVE_THEMES)));
 		}
 		if(miscellaneous.hasVolcanoFeatures()) {
 			ctx.register(ADD_VOLCANOES, prepend(GenerationStep.Decoration.RAW_GENERATION, placedFeatures.getOrThrow(PresetPlacedFeatures.VOLCANOES)));
