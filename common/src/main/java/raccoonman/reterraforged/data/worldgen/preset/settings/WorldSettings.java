@@ -116,7 +116,7 @@ public class WorldSettings {
     	// 5 (0.0.46) no peaks biomes on low ground (#74);
     	// 6 (0.0.47) the whole cone of a volcano and its crater are volcano terrain (#76); 7 (0.0.49) the dunes and
     	// the dry rivers lie on their desert, not a tile border (16 blocks) beside it; 8 (0.0.50) no single blocks hanging
-    	// in the air where a cave comes out of the ground.
+    	// in the air where a cave comes out of the ground; the dimensions of mods keep Minecraft's climate and caves (SharedFunction).
     	// Raise it with every fix that changes a world
     	public static final int CURRENT_GENERATION_VERSION = 8;
     	public static final int BIOME_BALANCE_VERSION = 3;
