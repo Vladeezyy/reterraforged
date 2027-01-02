@@ -134,7 +134,8 @@ class MixinNoiseBasedChunkGenerator {
 		if(noiseGeneratorSettings.noiseSettings().minY() != -props.worldDepth || noiseGeneratorSettings.noiseSettings().height() != props.worldDepth + props.worldHeight) {
 			return fluidPicker;
 		}
-		int lavaLevel = props.lavaLevel;
+		// in the floating world nothing lies open
+		int lavaLevel = props.floatingIslands ? -props.worldDepth : props.lavaLevel;
 		Aquifer.FluidStatus lava = new Aquifer.FluidStatus(lavaLevel, Blocks.LAVA.defaultBlockState());
 		int seaLevel = noiseGeneratorSettings.seaLevel();
 		Aquifer.FluidStatus defaultFluid = new Aquifer.FluidStatus(seaLevel, noiseGeneratorSettings.defaultFluid());

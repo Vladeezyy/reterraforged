@@ -362,6 +362,10 @@ public final class RTFSelfTest {
 			String result = RTFPlacesTest.run(ctx.getSource().getServer(), StringArgument.getString(ctx, "kind"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
 			return 1;
+		}))).then(Commands.literal("hanging").then(Commands.argument("biome", net.minecraft.commands.arguments.IdentifierArgument.id()).executes(ctx -> {
+			String result = RTFHangingTest.run(ctx.getSource().getServer(), net.minecraft.commands.arguments.IdentifierArgument.getId(ctx, "biome").toString());
+			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+			return 1;
 		}))).then(Commands.literal("seafloor").then(Commands.argument("radius", IntegerArgument.integer(512, 65536)).then(Commands.argument("preset", StringArgument.greedyString()).executes(ctx -> {
 			String result = RTFSeaFloorTest.run(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "radius"), StringArgument.getString(ctx, "preset"));
 			ctx.getSource().sendSuccess(() -> Component.literal(result), false);
@@ -474,11 +478,17 @@ public final class RTFSelfTest {
 	private BlockPos saplingGround(ServerLevel level, int x, int z, int size) {
 		for (int cx = (x >> 4) - 1; cx <= ((x + size) >> 4) + 1; cx++) for (int cz = (z >> 4) - 1; cz <= ((z + size) >> 4) + 1; cz++) full(level, cx, cz);
 		BlockPos ground = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+		// over the gaps of a floating world: a clod in the air
+		if (ground.getY() < level.getMinY() + 5) ground = ground.atY(100);
 		for (int dx = 0; dx < size; dx++) for (int dz = 0; dz < size; dz++) {
 			level.setBlock(ground.offset(dx, -1, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
 			for (int dy = 0; dy < 3; dy++) level.setBlock(ground.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 3);
 		}
 		return ground;
+	}
+
+	static boolean floating(ServerLevel level) {
+		return (Object) level.getChunkSource().randomState() instanceof RTFRandomState s && s.preset() != null && s.preset().world().properties.floatingIslands;
 	}
 
 	private static ChunkAccess full(ServerLevel level, int cx, int cz) {
@@ -617,8 +627,10 @@ public final class RTFSelfTest {
 		check("terrain has relief (ground " + min + " .. " + max + ")", max - min >= 40);
 		// the generator's sea level: Level.getSeaLevel() is 63 on 1.21.1 whatever the preset sets
 		check("terrain reaches above sea level (" + gen.getSeaLevel() + ")", max > gen.getSeaLevel() + 20);
-		check("there is water (" + water + "/" + samples + ")", water > 0 && water < samples);
-		check("terrain stays inside the world height", min > level.getMinY() + 5 && max < level.getMaxY() - 4);
+		boolean floating = floating(level);
+		if (floating) check("a floating world has no sea (" + water + "/" + samples + ") and nothing between its pieces", water == 0 && min == level.getMinY());
+		else check("there is water (" + water + "/" + samples + ")", water > 0 && water < samples);
+		check("terrain stays inside the world height", (floating || min > level.getMinY() + 5) && max < level.getMaxY() - 4);
 
 		// bedrock floor of the overworld is whole
 		ChunkAccess spawnChunk = full(level, 0, 0);
@@ -626,7 +638,7 @@ public final class RTFSelfTest {
 		for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
 			if (!spawnChunk.getBlockState(new BlockPos(x, level.getMinY(), z)).is(Blocks.BEDROCK)) holes++;
 		}
-		check("overworld bedrock floor is whole (holes: " + holes + ")", holes == 0);
+		check(floating ? "a floating world has no bedrock floor" : "overworld bedrock floor is whole (holes: " + holes + ")", holes == (floating ? 256 : 0));
 
 		// spawn on dry land
 		// (a player appears at a random safe spot within the spawn radius: the spawn block itself and at least a quarter

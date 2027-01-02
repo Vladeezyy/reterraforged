@@ -9,6 +9,7 @@ import raccoonman.reterraforged.world.worldgen.cell.biome.type.BiomeType;
 import raccoonman.reterraforged.world.worldgen.cell.heightmap.Levels;
 import raccoonman.reterraforged.world.worldgen.cell.terrain.TerrainType;
 import raccoonman.reterraforged.world.worldgen.noise.NoiseUtil;
+import raccoonman.reterraforged.world.worldgen.sky.FloatingLand;
 
 public enum RenderMode {
     // the maps drawn as a whole (isWhole, MapSketch); a point alone has the colour of its biome type
@@ -183,8 +184,14 @@ public enum RenderMode {
         }
     };
 
+    // the air between the pieces of a floating world
+    static final int VOID = rgba(176, 205, 235);
+
     // topY: the world's top. Terrain above it (cut flat there in the world) is magenta in every mode (#12)
     public int getColor(Cell cell, Levels levels, int topY) {
+        if (FloatingLand.isVoid(cell)) {
+            return VOID;
+        }
         int y = levels.scale(cell.height);
         if (y > topY) {
             return rgba(230, 30, 200);
@@ -208,6 +215,9 @@ public enum RenderMode {
     public int getColor(Cell cell, Levels levels, int topY, PreviewBiomes biomes) {
         if (this != BIOMES || biomes == null) {
             return this.getColor(cell, levels, topY);
+        }
+        if (FloatingLand.isVoid(cell)) {
+            return VOID;
         }
         int y = levels.scale(cell.height);
         if (y > topY) {

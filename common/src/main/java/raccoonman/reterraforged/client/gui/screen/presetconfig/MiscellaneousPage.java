@@ -64,6 +64,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 	private Slider largeLakes;
 	private Slider iceSpires;
 	private Slider farIslands;
+	private Slider skyIslands;
 	private Slider shingleBeaches;
 	private Slider blackBeaches;
 	private Slider seaStacks;
@@ -282,6 +283,10 @@ public class MiscellaneousPage extends PresetEditorPage {
 			this.regenerate();
 			return value;
 		});
+		this.skyIslands = PresetWidgets.createFloatSlider(miscellaneous.skyIslands, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_SKY_ISLANDS, (slider, value) -> {
+			miscellaneous.skyIslands = (float) slider.scaleValue(value);
+			return value;
+		});
 		this.calderaLakes = PresetWidgets.createFloatSlider(miscellaneous.calderaLakes, 0.0F, 1.0F, RTFTranslationKeys.GUI_SLIDER_CALDERA_LAKES, (slider, value) -> {
 			miscellaneous.calderaLakes = (float) slider.scaleValue(value);
 			this.regenerate();
@@ -418,6 +423,7 @@ public class MiscellaneousPage extends PresetEditorPage {
 		this.left.addWidget(this.oceanRidges);
 		this.left.addWidget(this.atolls);
 		this.left.addWidget(this.farIslands);
+		this.left.addWidget(this.skyIslands);
 		this.left.addWidget(this.vanillaSprings);
 		this.left.addWidget(this.canyonWaterfalls);
 		this.left.addWidget(this.largeLakes);

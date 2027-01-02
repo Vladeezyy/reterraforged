@@ -52,6 +52,24 @@ public record Preset(WorldSettings world, SurfaceSettings surface, CaveSettings 
 		return new Preset(this.world.copy(), this.surface.copy(), this.caves.copy(), this.climate.copy(), this.terrain.copy(), this.island.copy(), this.fakeWaterBiomes.copy(), this.rivers.copy(), this.filters.copy(), this.structures.copy(), this.miscellaneous.copy());
 	}
 
+	/** What the generator uses: this, in a world of floating islands without all that needs the sea, rivers or deep rock */
+	public Preset withoutSea() {
+		if (!this.world.properties.floatingIslands) {
+			return this;
+		}
+		Preset preset = this.copy();
+		MiscellaneousSettings miscellaneous = preset.miscellaneous();
+		miscellaneous.seaStacks = miscellaneous.iceSheets = miscellaneous.atolls = miscellaneous.oceanRidges = miscellaneous.shallowSeas = 0.0F;
+		miscellaneous.farIslands = miscellaneous.skyIslands = miscellaneous.fjords = miscellaneous.coastalCliffs = miscellaneous.beachWidth = 0.0F;
+		miscellaneous.undercutCliffs = miscellaneous.canyonWaterfalls = miscellaneous.largeLakes = miscellaneous.calderaLakes = 0.0F;
+		preset.caves().undergroundRivers = preset.caves().greatCaverns = preset.caves().lavaTunnels = 0.0F;
+		preset.island().enableArchipelago = false;
+		preset.rivers().lakes.chance = preset.rivers().wetlands.chance = preset.rivers().deltas.chance = 0.0F;
+		// none: it would hang in the air
+		preset.world().properties.lavaLevel = -preset.world().properties.worldDepth;
+		return preset;
+	}
+
 	@SuppressWarnings("unchecked")
 	public HolderLookup.Provider buildPatch(RegistryAccess registries) {
 		RegistrySetBuilder builder = new RegistrySetBuilder();
@@ -97,8 +115,9 @@ public record Preset(WorldSettings world, SurfaceSettings surface, CaveSettings 
 	}
 	
 	private <T> void addPatch(RegistrySetBuilder builder, ResourceKey<? extends Registry<T>> key, Patch<T> patch) {
+    	Preset preset = key.equals(RTFRegistries.PRESET) ? this : this.withoutSea();
     	builder.add(key, (ctx) -> {
-    		patch.apply(this, ctx);
+    		patch.apply(preset, ctx);
     	});
     }
     

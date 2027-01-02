@@ -30,13 +30,13 @@ public class PresetNoiseGeneratorSettings {
 		// 26.4: no default block, the material rule ends with stone (PresetSurfaceRuleData)
 		ctx.register(NoiseGeneratorSettings.OVERWORLD, new NoiseGeneratorSettings(
 			NoiseSettings.create(-worldDepth, worldDepth + worldHeight), 
-			Blocks.WATER.defaultBlockState(), 
+			(properties.floatingIslands ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 
 			PresetNoiseRouterData.overworld(preset, densityFunctions, noiseParams),
 			PresetSurfaceRuleData.overworld(preset, ctx.lookup(Registries.MATERIAL_RULE), ctx.lookup(Registries.BIOME), noises),
 			PresetNoiseRouterData.spawnTarget(preset, densityFunctions), 
 			properties.seaLevel, 
 			false, 
-			Optional.of(PresetNoiseRouterData.aquifers(densityFunctions, noiseParams)), 
+			properties.floatingIslands ? Optional.empty() : Optional.of(PresetNoiseRouterData.aquifers(preset, densityFunctions, noiseParams)), 
 			// the legacy random source of ReTerraForged 0.0.6 (surface, aquifers, ore veins)
 			true,
 			NoiseGeneratorSettings.DebugFunctions.EMPTY

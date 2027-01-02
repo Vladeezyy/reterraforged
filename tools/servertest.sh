@@ -44,6 +44,7 @@
 # MONUMENTS=<radius> the ocean monuments against the ocean, in both worlds ("rtf monuments", #80).
 # SEAFLOOR="<radius> <preset>|<radius> <preset>..." the sea of presets (shelf, depths) and maps of it (run/server-<loader>/seafloor-*.png, "rtf seafloor").
 # PLACES="atoll oasis" the nearest one built: blocks, biomes, leaks, a map (run/server-<loader>/rtf-place-*.png, "rtf places").
+# HANGING="minecraft:badlands ..." blocks that hang in the air where the biome is ("rtf hanging").
 # SNOWLINE=1 with PRESET=set:miscellaneous().snowLine.enabled=true;...: the snow above the line ("rtf snowline", also in the self test).
 # SNOWHEIGHTS=1 how high the mountains of each climate are in the presets with a snow line ("rtf snowheights", #79).
 # HIGHGROUND=<spots> what the flat high ground is made of (rock, soil, snow, trees, biomes) by its height above the sea ("rtf highground", #52).
@@ -400,6 +401,12 @@ for loader in $LOADERS; do
         echo "rtf places $place" >> "$dir/console.in"
         wait_for "$dir/console.log" "RTF places\\] $place" 300
         grep -o "RTF places\\] $place.*" "$dir/console.log" | tail -1 | sed 's/^/  /'
+    done
+    # HANGING="minecraft:badlands ...": blocks over the ground that touch nothing
+    for biome in $HANGING; do
+        echo "rtf hanging $biome" >> "$dir/console.in"
+        wait_for "$dir/console.log" "RTF hanging\\] $biome" 300
+        grep -o "RTF hanging\\] $biome.*" "$dir/console.log" | tail -1 | sed 's/^/  /'
     done
     # SNOWLINE=1: the snow of the mountain highest above the preset's snow line
     if [ -n "$SNOWLINE" ]; then

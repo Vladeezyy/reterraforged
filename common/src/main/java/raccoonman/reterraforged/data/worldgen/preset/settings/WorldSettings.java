@@ -115,13 +115,15 @@ public class WorldSettings {
     	// rest of the land's, mangroves in the wet lowlands of the savannas, the torridonian hills' windswept biomes; 4 (0.0.43) river basins on the endless continent (#70);
     	// 5 (0.0.46) no peaks biomes on low ground (#74);
     	// 6 (0.0.47) the whole cone of a volcano and its crater are volcano terrain (#76); 7 (0.0.49) the dunes and
-    	// the dry rivers lie on their desert, not a tile border (16 blocks) beside it.
+    	// the dry rivers lie on their desert, not a tile border (16 blocks) beside it; 8 (0.0.50) no single blocks hanging
+    	// in the air where a cave comes out of the ground.
     	// Raise it with every fix that changes a world
-    	public static final int CURRENT_GENERATION_VERSION = 7;
+    	public static final int CURRENT_GENERATION_VERSION = 8;
     	public static final int BIOME_BALANCE_VERSION = 3;
     	public static final int LOW_GROUND_VERSION = 5;
     	public static final int VOLCANO_CONE_VERSION = 6;
     	public static final int DESERT_GROUND_VERSION = 7;
+    	public static final int LOOSE_BLOCKS_VERSION = 8;
     	
     	public static final Codec<Properties> CODEC = RecordCodecBuilder.create(instance -> instance.group(
     		SpawnType.CODEC.fieldOf("spawnType").forGetter((o) -> o.spawnType),
@@ -140,13 +142,16 @@ public class WorldSettings {
     		Codec.BOOL.optionalFieldOf("generationFixes", false).forGetter((o) -> o.generationFixes),
     		// none in a preset saved before 0.0.32: the world of its datapack keeps the fixes it was made with (0 is not
     		// written, so such a preset saved again stays the same file)
-    		Codec.INT.optionalFieldOf("generationVersion", 0).forGetter((o) -> o.generationVersion)
-    	).apply(instance, (spawnType, worldHeight, worldDepth, seaLevel, oceanDepth, lavaLevel, altitudeCoolingFollowsHeight, deepslateLevel, oresFollowDepth, generationFixes, generationVersion) -> {
+    		Codec.INT.optionalFieldOf("generationVersion", 0).forGetter((o) -> o.generationVersion),
+    		// added in 0.0.50, off for presets saved before
+    		Codec.BOOL.optionalFieldOf("floatingIslands", false).forGetter((o) -> o.floatingIslands)
+    	).apply(instance, (spawnType, worldHeight, worldDepth, seaLevel, oceanDepth, lavaLevel, altitudeCoolingFollowsHeight, deepslateLevel, oresFollowDepth, generationFixes, generationVersion, floatingIslands) -> {
     		Properties properties = new Properties(spawnType, worldHeight, worldDepth, seaLevel, oceanDepth, lavaLevel, altitudeCoolingFollowsHeight);
     		properties.deepslateLevel = deepslateLevel;
     		properties.oresFollowDepth = oresFollowDepth;
     		properties.generationFixes = generationFixes;
     		properties.generationVersion = generationVersion;
+    		properties.floatingIslands = floatingIslands;
     		return properties;
     	}));
     	
@@ -169,6 +174,8 @@ public class WorldSettings {
         public boolean generationFixes = true;
         // which of the later fixes a world has (CURRENT_GENERATION_VERSION); only read with generationFixes on
         public int generationVersion = CURRENT_GENERATION_VERSION;
+        // the land in pieces that float in the air, no sea and nothing below (FloatingLand)
+        public boolean floatingIslands;
         
         public Properties(SpawnType spawnType, int worldHeight, int worldDepth, int seaLevel, int lavaLevel) {
         	this(spawnType, worldHeight, worldDepth, seaLevel, DEFAULT_OCEAN_DEPTH, lavaLevel);
@@ -194,6 +201,7 @@ public class WorldSettings {
         	copy.oresFollowDepth = this.oresFollowDepth;
         	copy.generationFixes = this.generationFixes;
         	copy.generationVersion = this.generationVersion;
+        	copy.floatingIslands = this.floatingIslands;
         	return copy;
         }
 

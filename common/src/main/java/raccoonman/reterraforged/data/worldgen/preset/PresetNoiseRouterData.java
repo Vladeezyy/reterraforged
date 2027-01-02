@@ -22,6 +22,7 @@ import raccoonman.reterraforged.data.worldgen.preset.settings.WorldSettings;
 import raccoonman.reterraforged.platform.ModLoaderUtil;
 import raccoonman.reterraforged.world.worldgen.densityfunction.CellSampler;
 import raccoonman.reterraforged.world.worldgen.densityfunction.RTFDensityFunctions;
+import raccoonman.reterraforged.world.worldgen.densityfunction.ShapeFunction;
 import raccoonman.reterraforged.world.worldgen.terrablender.TBCompat;
 
 // 26.3: the overworld functions are named by NoiseRouterData.OVERWORLD_FUNCTIONS, the router has no aquifer and ore
@@ -104,24 +105,53 @@ public class PresetNoiseRouterData {
 
         DensityFunction slopedCheeseRange = DensityFunctions.mul(DensityFunctions.rangeChoice(slopedCheese, -1000000.0F, cheeseCaveDepthOffset, entrances, DensityFunctions.linearUpscale(slideOverworld(underground(caves.cheeseCaveProbability, densityFunctions, noiseParams, slopedCheese), -worldDepth), CELL_WIDTH, CELL_HEIGHT)), DensityFunctions.constant(0.64F)).squeeze();
         // the structure terrain adaptation, added to every router by NoiseChunk before 26.3
-        DensityFunction finalDensity = DensityFunctions.add(DensityFunctions.min(slopedCheeseRange, NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.NOODLE)), DensityFunctions.beardifier());
+        DensityFunction terrain = DensityFunctions.min(slopedCheeseRange, NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.NOODLE));
+        if(caves.caveSurfaceGap > 0) {
+            // right under the ground nothing but the ground itself; the depth is 0 there and grows by 1 in 128 blocks
+            DensityFunction ragged = DensityFunctions.mul(DensityFunctions.constant(caves.caveSurfaceGap * 0.25F * UNIT), DensityFunctions.linearUpscale(DensityFunctions.noise(noiseParams.getOrThrow(Noises.SURFACE), 1.0D, 0.0D), CELL_WIDTH, CELL_HEIGHT));
+            DensityFunction ground = DensityFunctions.mul(slopedCheese, DensityFunctions.constant(0.64F)).squeeze();
+            terrain = DensityFunctions.rangeChoice(DensityFunctions.add(depth, ragged), -1000000.0F, caves.caveSurfaceGap * UNIT, ground, terrain);
+        }
+        if(caves.hasVoids()) {
+            terrain = RTFDensityFunctions.shape(ShapeFunction.Kind.VOIDS, terrain);
+        }
+        if(properties.floatingIslands) {
+            terrain = RTFDensityFunctions.shape(ShapeFunction.Kind.FLOATING, terrain);
+        }
+        DensityFunction temperature = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.temperature());
+        DensityFunction vegetation = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.vegetation());
+        DensityFunction continents = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.continents());
+        DensityFunction erosion = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.erosion());
+        DensityFunction ridges = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.RIDGES);
+        if(preset.miscellaneous().skyIslands > 0.0F) {
+            terrain = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY, terrain);
+            temperature = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_TEMPERATURE, temperature);
+            vegetation = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_MOISTURE, vegetation);
+            continents = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_CONTINENTS, continents);
+            erosion = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_EROSION, erosion);
+            ridges = RTFDensityFunctions.shape(ShapeFunction.Kind.SKY_RIDGES, ridges);
+        }
+        DensityFunction finalDensity = DensityFunctions.add(terrain, DensityFunctions.beardifier());
         DensityFunction y = NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.Y);
         return new NoiseRouter(
-        	NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.temperature()),
-        	NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.vegetation()),
-        	NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.continents()),
-        	NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.erosion()),
+        	temperature,
+        	vegetation,
+        	continents,
+        	erosion,
         	climateDepth(caves, depth, y, worldDepth),
-        	NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.RIDGES),
+        	ridges,
         	NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.chunkSurfaceLevel()),
         	finalDensity
         );
 	}
 
     // the aquifer noises as before 26.3; the deep dark region keeps aquifers out of it like in vanilla
-    protected static Aquifer.Config aquifers(HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise> noiseParams) {
+    protected static Aquifer.Config aquifers(Preset preset, HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise> noiseParams) {
     	DensityFunction aquiferBarrier = DensityFunctions.noise(noiseParams.getOrThrow(Noises.AQUIFER_BARRIER), 0.5);
         DensityFunction aquiferFluidLevelFloodedness = DensityFunctions.noise(noiseParams.getOrThrow(Noises.AQUIFER_FLUID_LEVEL_FLOODEDNESS), 0.67);
+        if(preset.caves().hasVoids()) {
+            aquiferFluidLevelFloodedness = RTFDensityFunctions.shape(ShapeFunction.Kind.DRY, aquiferFluidLevelFloodedness);
+        }
         DensityFunction aquiferFluidLevelSpread = DensityFunctions.noise(noiseParams.getOrThrow(Noises.AQUIFER_FLUID_LEVEL_SPREAD), 0.7142857142857143);
         DensityFunction aquiferLava = DensityFunctions.noise(noiseParams.getOrThrow(Noises.AQUIFER_LAVA));
         DensityFunction exclusion = OverworldBiomeBuilder.deepDarkRegion(NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.erosion()), NoiseRouterData.getFunction(densityFunctions, NoiseRouterData.OVERWORLD_FUNCTIONS.depth()));
